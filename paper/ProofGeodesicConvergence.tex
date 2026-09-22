@@ -1,0 +1,839 @@
+\section{Introduction}
+
+The dynamic formulation of optimal transport for the squared
+Wasserstein distance consists in minimizing a kinetic action under the continuity
+equation \cite{BB2000}.  This formulation is also the basis of the
+minimizing-movement construction of diffusion equations \cite{JKO98}.  
+Several generalizations of the Benamou-Brenier formulas were introduced in the literature, such as unbalanced optimal transport, martingale optimal transport. Another formulation has been recently introduced in \cite{MRSS}
+which considers
+\begin{equation}\label{eq:intro-diffusive-continuity}
+  \partial_t\rho=\partial_{xx}m
+\end{equation}
+on the torus.  If \(m=\rho\kappa\), the field \(\kappa\) is a signed
+diffusion coefficient.  The associated action
+\(
+  \frac12\int_0^1\int_{\T}\rho\kappa^2\,\dd x\,\dd t
+\)
+defines, up to this factor \(1/2\), the diffusive-transport distance studied
+in \cite{MRSS}.
+Follow-up articles by the same group of authors were interested in a spatial-discretization of this formulation, which preserves some monotonicity properties. However, tools developed for the numerical approach \cite{BB2000} have the potential to be applied to this problem. 
+In this paper, we explore a time-discrete formulation and prove a $\Gamma$-convergence result of a time-discretized functional for this action. Then, we propose new numerical schemes, extending \cite{BB2000}.
+
+\section{Geodesics}
+\label{sec:sort-of-gamma-convergence}
+%=====================================================================
+\subsection{Continuum and time-discrete actions}
+\label{sec:continuum}
+Let \(\T=\R/\mathbb Z\), and let \(\Pp(\T)\) denote the probability
+measures on \(\T\).  For a finite positive measure \(\mu\) and a finite
+signed measure \(m\), set
+\begin{equation}\label{eq:action-density}
+  \A(\mu,m)
+  =
+  \begin{cases}
+    \displaystyle
+    \frac12\int_\T
+      \left|\frac{\dd m}{\dd\mu}\right|^2\,\dd\mu,
+      &m\ll\mu,\\[1ex]
+    +\infty,&\text{otherwise}.
+  \end{cases}
+\end{equation}
+Let \(L\) be a real Fourier multiplier with symbol \(p(k)\), normalized by
+\(p(0)=0\).
+\begin{definition}[Admissible pair]\label{def:admissible-pair}
+An admissible pair is a weakly continuous curve
+\(\mu\in C_{\mathrm w}([0,1];\Pp(\T))\) and a weakly measurable family
+\(m_t\in\M(\T)\), defined for almost every \(t\), such that
+\[
+  \int_0^1 |m_t|(\T)\,\dd t<\infty,
+  \qquad
+  \partial_t\mu_t=Lm_t
+\]
+in distributions.  Equivalently, for every
+\(\varphi\in C_c^\infty((0,1)\times\T)\),
+\begin{equation}\label{eq:continuity-weak}
+  \int_0^1\!\!\int_\T \partial_t\varphi\,\dd\mu_t\,\dd t
+  +
+  \int_0^1\!\!\int_\T L^*\varphi\,\dd m_t\,\dd t=0.
+\end{equation}
+\end{definition}
+It is useful to distinguish this curve from its associated space--time
+measures
+\begin{equation}\label{eq:space-time-measures}
+  R=\dd t\otimes\mu_t,
+  \qquad
+  M(B)=\int_0^1m_t(B_t)\,\dd t .
+\end{equation}
+Thus \(R\) is a positive measure whose time marginal is Lebesgue measure,
+whereas \(M\) is a signed measure and has no prescribed time marginal.
+For a positive measure \(R\) and a signed measure \(M\) on
+\([0,1]\times\T\), define
+\begin{equation}\label{eq:space-time-action}
+  \mathfrak A(R,M)
+  =
+  \begin{cases}
+    \displaystyle
+    \frac12\int
+      \left|\frac{\dd M}{\dd R}\right|^2\,\dd R,
+      &M\ll R,\\[1ex]
+    +\infty,&\text{otherwise}.
+  \end{cases}
+\end{equation}
+\begin{lemma}[Perspective action]\label{lem:space-time-action}
+On every compact space \(Q\),
+\begin{equation}\label{eq:space-time-duality}
+  \mathfrak A(R,M)
+  =
+  \sup_{b\in C(Q)}
+  \left\{
+    \int_Q b\,\dd M-\frac12\int_Q b^2\,\dd R
+  \right\}.
+\end{equation}
+Consequently \(\mathfrak A\) is jointly convex and weakly lower
+semicontinuous.  If \(R=\dd t\otimes\mu_t\) and
+\(\mathfrak A(R,M)<\infty\), then
+\[
+  M=\dd t\otimes m_t,
+  \qquad
+  \mathfrak A(R,M)=\int_0^1\A(\mu_t,m_t)\,\dd t
+\]
+for a weakly measurable family \(m_t\ll\mu_t\).
+\end{lemma}
+\begin{proof}
+Formula \eqref{eq:space-time-duality} follows by completing the square when
+\(M\ll R\), followed by truncation and approximation of
+\(\dd M/\dd R\) in \(L^2(R)\).  If \(M\not\ll R\), continuous functions
+concentrated near a set on which \(R\) vanishes and \(M\) does not show
+that the supremum is infinite.  The formula is a supremum of continuous
+affine functions of \((R,M)\), which proves convexity and lower
+semicontinuity.  In the finite-action case, write \(M=vR\).  Then
+\(m_t=v(t,\cdot)\mu_t\) gives the asserted disintegration, and Fubini's
+theorem gives the action identity.
+\end{proof}
+For endpoints \(\mu^0,\mu^1\in\Pp(\T)\), let
+\begin{equation}\label{eq:continuum-value}
+  \E_L(\mu^0,\mu^1)
+  =
+  \inf\left\{
+    \int_0^1\A(\mu_t,m_t)\,\dd t:
+    (\mu,m)\text{ admissible},\
+    \mu_0=\mu^0,\ \mu_1=\mu^1
+  \right\}.
+\end{equation}
+\begin{remark}[The two principal examples]\label{rem:two-operators}
+For \(L=-\partial_x\), the constraint is the continuity equation and
+\(2\E_L=W_2^2\).  For \(L=\partial_{xx}\), it is the diffusive continuity
+equation and \(2\E_L\) is the squared diffusive-transport distance, with
+the normalization of \cite{MRSS}.  The identity operator is not
+mass-preserving and therefore does not belong to the present state space.
+\end{remark}
+Let \(N\ge1\), \(h=N^{-1}\), and \(t_j=jh\).  A discrete path consists of
+\(\nu^0,\ldots,\nu^N\in\Pp(\T)\) and
+\(m^0,\ldots,m^{N-1}\in\M(\T)\), with
+\[
+  Lm^j=\nu^{j+1}-\nu^j.
+\]
+Writing \(\bar\nu^j=(\nu^j+\nu^{j+1})/2\), define
+\begin{equation}\label{eq:time-discrete-value}
+  \E_{L,N}(\mu^0,\mu^1)
+  =
+  \inf
+  \left\{
+    \sum_{j=0}^{N-1}\frac1h\A(\bar\nu^j,m^j):
+    \nu^0=\mu^0,\ \nu^N=\mu^1,\
+    Lm^j=\nu^{j+1}-\nu^j
+  \right\}.
+\end{equation}
+Here \(m^j\) is the momentum integrated over the \(j\)-th time cell.  If
+the nodes are interpolated affinely and the momentum is set equal to
+\(m^j/h\) on that cell, the constraint holds exactly.  The only
+approximation in \eqref{eq:time-discrete-value} is therefore the midpoint
+evaluation of the density in the action.
+\subsection{Assumptions on the operator}
+\label{sec:operator-hypotheses}
+We use the following hypotheses.
+\begin{enumerate}[label=\textup{(H\arabic*)},ref=H\arabic*]
+\item\label{hyp:real}
+  \(p(-k)=\overline{p(k)}\) and \(p(0)=0\).
+\item\label{hyp:order}
+  There are \(C>0\) and an integer \(r\ge1\) such that
+  \[
+    |p(k)|\le C(1+|k|)^r
+    \qquad(k\in\mathbb Z).
+  \]
+\item\label{hyp:regularizing-semigroup}
+  The operator \(L\) generates a weakly continuous convolution Markov
+  semigroup
+  \[
+    P_s\lambda=\pi_s*\lambda,
+    \qquad
+    \widehat{\pi_s}(k)=e^{sp(k)}.
+  \]
+  For every \(s>0\), \(\pi_s\) is a smooth strictly positive probability
+  density, \(P_s\lambda\rightharpoonup\lambda\) as \(s\downarrow0\), and
+  \(\partial_sP_s\lambda=LP_s\lambda\) in distributions.  Moreover, there
+  are \(C_*\ge1\) and \(\beta\in[0,1)\) such that
+  \begin{equation}\label{eq:kernel-comparison}
+    \pi_s(x)\le
+    C_*\left(\frac ts\right)^\beta\pi_t(x)
+    \qquad(0<s\le t\le1,\ x\in\T).
+  \end{equation}
+\end{enumerate}
+Set
+\begin{equation}\label{eq:semigroup-theta}
+  \Theta_*=\frac{C_*}{1-\beta}.
+\end{equation}
+The smoothing and Markov properties alone regularize the interior of a
+curve.  The comparison \eqref{eq:kernel-comparison} is the additional
+estimate needed in the first and last discrete cells, where an endpoint
+may be singular.
+Let \(\mathcal X=C_{\mathrm w}([0,1];\Pp(\T))\), with uniform weak
+convergence.  A convenient compatible metric is
+\[
+  d_{\mathcal X}(\mu,\eta)
+  =
+  \sup_{t\in[0,1]}d_{-(r+2)}(\mu_t,\eta_t),
+  \qquad
+  d_{-(r+2)}(\alpha,\beta)
+  =
+  \sup_{\|\varphi\|_{C^{r+2}}\le1}
+  \int_\T\varphi\,\dd(\alpha-\beta).
+\]
+Indeed, the unit ball of \(C^{r+2}(\T)\) is relatively compact in
+\(C(\T)\), so this metric induces weak convergence on \(\Pp(\T)\).
+Define \(\mathcal F:\mathcal X\to[0,+\infty]\) by minimizing the continuum
+action over momenta, with the prescribed endpoints, and define
+\(\mathcal F_N\) by minimizing the sum in
+\eqref{eq:time-discrete-value} when the curve is the affine interpolation
+of \(N+1\) admissible nodes.  Set both functionals to \(+\infty\) when the
+corresponding conditions fail.  Thus
+\[
+  \inf_{\mathcal X}\mathcal F=\E_L(\mu^0,\mu^1),
+  \qquad
+  \inf_{\mathcal X}\mathcal F_N=\E_{L,N}(\mu^0,\mu^1).
+\]
+\subsection{Regularization and endpoint connectors}
+\label{sec:semigroup-regularization}
+We first record three elementary consequences of
+\eqref{eq:space-time-duality}.  Whenever the displayed integrals are
+defined and \(c>0\),
+\begin{align}
+  \A(c\mu,m)&=c^{-1}\A(\mu,m),
+  &
+  \A(\mu,c m)&=c^2\A(\mu,m),
+  \label{eq:action-homogeneity}\\
+  \mu_1\le\mu_2
+  &\quad\Longrightarrow\quad
+  \A(\mu_2,m)\le\A(\mu_1,m),
+  \label{eq:action-monotonicity}\\
+  \A\left(\int\mu_\omega\,\dd\vartheta,
+           \int m_\omega\,\dd\vartheta\right)
+  &\le
+  \int\A(\mu_\omega,m_\omega)\,\dd\vartheta .
+  \label{eq:action-mixture}
+\end{align}
+In particular, averaging translations gives
+\begin{equation}\label{eq:action-contraction}
+  \A(P_s\mu,P_s m)\le\A(\mu,m).
+\end{equation}
+\begin{lemma}[Regularization of the inner curve]
+\label{lem:inner-regularization}
+Let \((\mu,m)\) be an admissible finite-action pair.  For every
+\(\varepsilon>0\), there is an admissible pair
+\((\widehat\mu,\widehat m)\), with the same endpoints, such that
+\begin{equation}\label{eq:inner-regularization-estimate}
+  d_{\mathcal X}(\widehat\mu,\mu)\le\varepsilon,
+  \qquad
+  \int_0^1\A(\widehat\mu_t,\widehat m_t)\,\dd t
+  \le
+  (1+\varepsilon)
+  \int_0^1\A(\mu_t,m_t)\,\dd t.
+\end{equation}
+The two components are smooth in time in the weak sense and stationary
+near \(t=0,1\); in particular \(\widehat\mu_t\in\Pp(\T)\) for every \(t\)
+and, for every \(k\ge1\),
+\begin{equation}\label{eq:inner-time-derivatives}
+  \sup_{t\in[0,1]}|\partial_t^k\widehat\mu_t|(\T)<\infty .
+\end{equation}
+For each \(a>0\),
+\[
+  (P_a\widehat\mu_t,P_a\widehat m_t)
+\]
+has smooth densities on \([0,1]\times\T\), its density is bounded below
+by \(\min_\T\pi_a>0\), and
+\[
+  \int_0^1\A(P_a\widehat\mu_t,P_a\widehat m_t)\,\dd t
+  \le
+  \int_0^1\A(\widehat\mu_t,\widehat m_t)\,\dd t.
+\]
+\end{lemma}
+\begin{proof}
+Choose a smooth nondecreasing map
+\(\sigma:[0,1]\to[0,1]\) which is constant near both endpoints and
+satisfies
+\[
+  \sigma(0)=0,\quad \sigma(1)=1,\quad
+  d_{\mathcal X}(\mu\mathbin{\circ}\sigma,\mu)\le\varepsilon/2,\quad
+  0\le\sigma'\le1+\varepsilon .
+\]
+Such a map is obtained by taking the endpoint plateaux sufficiently short
+and integrating a smooth nonnegative derivative of total mass one; the
+metric estimate then follows from the uniform continuity of \(\mu\).
+Set
+\[
+  \mu^\sigma_t=\mu_{\sigma(t)},
+  \qquad
+  m^\sigma_t=\sigma'(t)m_{\sigma(t)}.
+\]
+Since \(\mu_t=\mu_0+L\int_0^tm_s\,\dd s\) in distributions, we have
+\(\mu^\sigma_t=\mu_0+L\int_0^{\sigma(t)}m_s\,\dd s\), and
+\(t\mapsto\int_0^{\sigma(t)}m_s\,\dd s\) is absolutely continuous, being the
+composition of an absolutely continuous map with a monotone \(C^1\) map, with
+derivative \(\sigma'(t)m_{\sigma(t)}\) for almost every \(t\); hence
+\(\partial_t\mu^\sigma=Lm^\sigma\).  The momentum vanishes on
+\(\{\sigma'=0\}\), which contains the two plateaux, and on \(\{\sigma'>0\}\)
+the change of variables \(u=\sigma(t)\) gives
+\[
+  \int_0^1\A(\mu^\sigma_t,m^\sigma_t)\,\dd t
+  \le
+  \|\sigma'\|_\infty
+  \int_0^1\A(\mu_t,m_t)\,\dd t.
+\]
+Extend the pair outside \([0,1]\) by the constant endpoint densities and
+zero momentum.  Convolve both components in time with a smooth
+nonnegative mollifier \(\varrho\) whose support is smaller than the plateau
+width.  Call the result \((\widehat\mu,\widehat m)\).  The convolution
+preserves the endpoints and the equation.  Joint convexity and Fubini's
+theorem show that it does not increase the integrated action.  Each
+\(\widehat\mu_t\) is an average of probability measures, hence a probability
+measure, and \(\partial_t^k\widehat\mu_t\) is the time convolution of
+\(\mu^\sigma\) with \(\varrho^{(k)}\), so
+\(\sup_t|\partial^k_t\widehat\mu_t|(\T)\le\|\varrho^{(k)}\|_{L^1}\), which is
+\eqref{eq:inner-time-derivatives}.  By choosing
+the time-mollification scale after \(\sigma\), uniform weak continuity of
+\(\mu\) gives the first inequality in
+\eqref{eq:inner-regularization-estimate}.
+Finally apply \(P_a\) to both components.  It commutes with \(L\), and
+\eqref{eq:action-contraction} proves the action estimate.  Time
+smoothness comes from the first convolution.  Space smoothness follows
+from convolution with \(\pi_a\), and
+\[
+  P_a\widehat\mu_t(x)
+  =
+  \int_\T\pi_a(x-y)\,\dd\widehat\mu_t(y)
+  \ge\min_\T\pi_a .
+\]
+\end{proof}
+\begin{lemma}[Semigroup connectors]
+\label{lem:semigroup-connectors}
+Let \(\lambda\in\Pp(\T)\).  For \(a\in(0,1]\), the continuum pair
+\[
+  \mu_t=P_t\lambda,\qquad m_t=P_t\lambda,
+  \qquad 0\le t\le a,
+\]
+joins \(\lambda\) to \(P_a\lambda\), satisfies
+\(\partial_t\mu_t=Lm_t\), and has action \(a/2\).
+Equivalently, on the unit interval the pair
+\[
+  \mu_t=P_{at}\lambda,\qquad m_t=aP_{at}\lambda
+\]
+has action \(a^2/2\).  Time reversal gives a connector in the opposite
+direction with the same action.
+Let now \(h>0\) and \(K\ge1\) satisfy \(Kh\le1\).
+For \(j=0,\ldots,K\), set
+\[
+  \nu^j=P_{jh}\lambda,
+  \qquad
+  m^j=\int_{jh}^{(j+1)h}P_s\lambda\,\dd s
+  \quad(j<K).
+\]
+Then \(Lm^j=\nu^{j+1}-\nu^j\), and
+\begin{equation}\label{eq:discrete-semigroup-cost}
+  \sum_{j=0}^{K-1}\frac1h
+  \A\left(\frac{\nu^j+\nu^{j+1}}2,m^j\right)
+  \le\Theta_*Kh.
+\end{equation}
+The reversed connector from \(P_{Kh}\lambda\) to \(\lambda\), with the
+sign of the momentum reversed, has the same cost.
+\end{lemma}
+\begin{proof}
+The continuum assertion follows immediately from the generator identity;
+since \(m_t=\mu_t\), its action density equals \(1/2\).
+The constraint follows by integrating
+\(\partial_sP_s\lambda=LP_s\lambda\).  Put
+\[
+  \widetilde\nu^j
+  =
+  \frac1h\int_{jh}^{(j+1)h}P_s\lambda\,\dd s.
+\]
+Since \(m^j=h\widetilde\nu^j\),
+\begin{equation}\label{eq:connector-average-action}
+  \frac1h\A(\widetilde\nu^j,m^j)=\frac h2.
+\end{equation}
+For \(0<s\le(j+1)h\), hypothesis
+\eqref{eq:kernel-comparison}, convolved with \(\lambda\), gives
+\[
+  P_s\lambda
+  \le
+  C_*\left(\frac{(j+1)h}{s}\right)^\beta
+  P_{(j+1)h}\lambda.
+\]
+Integration yields
+\[
+  \widetilde\nu^j
+  \le
+  \frac{C_*(j+1)}{1-\beta}
+  \left[
+    1-\left(\frac{j}{j+1}\right)^{1-\beta}
+  \right]P_{(j+1)h}\lambda
+  \le\Theta_*P_{(j+1)h}\lambda.
+\]
+Indeed, with \(u=j/(j+1)\), one has \(u^{1-\beta}\ge u\), and hence
+\[
+  (j+1)\left[
+    1-\left(\frac{j}{j+1}\right)^{1-\beta}
+  \right]
+  \le
+  (j+1)\left(1-\frac{j}{j+1}\right)=1.
+\]
+Since
+\[
+  \frac{\nu^j+\nu^{j+1}}2
+  \ge\frac12P_{(j+1)h}\lambda
+  \ge\frac1{2\Theta_*}\widetilde\nu^j,
+\]
+\eqref{eq:action-homogeneity}--\eqref{eq:action-monotonicity} and
+\eqref{eq:connector-average-action} show that the \(j\)-th cost is at
+most \(\Theta_*h\).  Summation proves
+\eqref{eq:discrete-semigroup-cost}.
+\end{proof}
+\subsection{The \texorpdfstring{\(\Gamma\)}{Gamma}-convergence theorem}
+\label{sec:gamma-convergence}
+\begin{theorem}[Time-semidiscrete convergence]
+\label{thm:time-discrete-convergence}
+Assume \ref{hyp:real}--\ref{hyp:regularizing-semigroup}, and suppose that
+\(\E_L(\mu^0,\mu^1)<\infty\).  Then
+\(\mathcal F_N\) \(\Gamma\)-converges to \(\mathcal F\) on
+\(\mathcal X\).  The family is equicoercive, and
+\begin{equation}\label{eq:value-convergence}
+  \lim_{N\to\infty}\E_{L,N}(\mu^0,\mu^1)
+  =
+  \E_L(\mu^0,\mu^1).
+\end{equation}
+The continuum infimum and, for all sufficiently large \(N\), the discrete
+infima are attained.  Every cluster point of an asymptotically minimizing
+sequence of discrete paths is a continuum minimizer.
+\end{theorem}
+\begin{proof}
+\emph{Step 1: compactness and the liminf inequality.}
+The growth assumption on \(p\) gives
+\begin{equation}\label{eq:Lstar-bound}
+  \|L^*\varphi\|_\infty
+  \le C_L\|\varphi\|_{C^{r+2}}.
+\end{equation}
+Indeed \(|\widehat\varphi(k)|\le\|\varphi\|_{C^{r+2}}(2\pi|k|)^{-(r+2)}\), so
+\ref{hyp:order} makes the Fourier series of \(L^*\varphi\) absolutely
+convergent for every \(\varphi\in C^{r+2}(\T)\); both sides of
+\(\int\varphi\,\dd(Lm)=\int L^*\varphi\,\dd m\) are
+\(\|\cdot\|_{C^{r+2}}\)-continuous in \(\varphi\), so that identity extends
+from \(C^\infty(\T)\) to the competitors in \(d_{-(r+2)}\).
+If \(\liminf_N\mathcal F_N(\mu_N)<\infty\), pass to a subsequence realizing
+this liminf and choose momenta whose costs are within \(N^{-1}\) of
+\(\mathcal F_N(\mu_N)\).  Their total actions are bounded by some \(K\).
+Write
+\[
+  e_j=\frac1h\A(\bar\nu^j,m^j),
+  \qquad
+  \sum_je_j\le K.
+\]
+Since \(\bar\nu^j\) is a probability measure,
+\begin{equation}\label{eq:action-cs}
+  |m^j|(\T)\le\sqrt{2\A(\bar\nu^j,m^j)}
+  =\sqrt{2he_j}.
+\end{equation}
+Summing the discrete equation, using \eqref{eq:Lstar-bound}, and applying
+Cauchy--Schwarz gives, for the affine interpolation,
+\begin{equation}\label{eq:holder-estimate}
+  d_{-(r+2)}(\nu_N(t),\nu_N(s))
+  \le C_L\sqrt{2K}\sqrt{|t-s|+2h}.
+\end{equation}
+Given \(\varepsilon>0\), choose \(\delta>0\) with
+\(C_L\sqrt{2K}\sqrt{2\delta}\le\varepsilon\) and then \(N_0\) with
+\(2N_0^{-1}\le\delta\); by \eqref{eq:holder-estimate} the interpolants with
+\(N\ge N_0\) share the modulus \(\varepsilon\) at scale \(\delta\), so, because
+\(\Pp(\T)\) is compact, Arzel\`a--Ascoli applies to that tail.  The finitely
+many indices below \(N_0\) cause no difficulty: for each of them all
+affine interpolants form the compact image of
+\(\Pp(\T)^{N+1}\).  Hence the full family is equicoercive.
+Set \(\widetilde m_N(t)=m^j/h\) and
+\(\bar\nu_N(t)=\bar\nu^j\) on the \(j\)-th cell.  Estimate
+\eqref{eq:action-cs} gives
+\[
+  \int_0^1|\widetilde m_N(t)|(\T)\,\dd t
+  =\sum_j|m^j|(\T)\le\sqrt{2K}.
+\]
+Thus the associated signed space--time measures are weakly compact, and
+after extraction \(\dd t\otimes\widetilde m_N(t)\rightharpoonup M\).  On the
+\(j\)-th cell the midpoint and the affine density interpolations differ by
+at most \(C_L|m^j|(\T)\le C_L\sqrt{2hK}\) in \(d_{-(r+2)}\); since
+\(\mu_N\to\mu\) in \(\mathcal X\), they have the same limit and no further
+extraction is needed for
+\[
+  \dd t\otimes\bar\nu_N(t)\rightharpoonup
+  \dd t\otimes\mu_t.
+\]
+On each time cell, homogeneity gives
+\begin{equation}\label{eq:discrete-space-time-action}
+  \mathfrak A(
+    \dd t\otimes\bar\nu_N,
+    \dd t\otimes\widetilde m_N)
+  =
+  \sum_{j=0}^{N-1}\frac1h\A(\bar\nu^j,m^j).
+\end{equation}
+The pair \((\mu_N,\widetilde m_N)\) satisfies \eqref{eq:continuity-weak}
+exactly, so passing to the limit there shows that the limit measures satisfy
+the equation.  Weak lower semicontinuity of \(\mathfrak A\)
+(Lemma~\ref{lem:space-time-action}), applied along
+\((\dd t\otimes\bar\nu_N,\dd t\otimes\widetilde m_N)
+\rightharpoonup(\dd t\otimes\mu_t,M)\), together with the disintegration
+\(M=\dd t\otimes m_t\) of the same lemma, gives
+\[
+  \mathcal F(\mu)
+  \le
+  \int_0^1\A(\mu_t,m_t)\,\dd t
+  \le
+  \liminf_{N\to\infty}\mathcal F_N(\mu_N).
+\]
+Uniform convergence in time preserves both endpoints.  This proves the
+\(\Gamma\)-liminf inequality as well as compactness of bounded sublevels.
+\emph{Step 2: construction of a recovery sequence.}
+Fix \(\mu\in\mathcal X\) with \(\mathcal F(\mu)<\infty\), and choose
+\(\eta_\ell\downarrow0\) and \(a_\ell\downarrow0\), with
+\(a_\ell<1/4\).  For every \(\ell\), choose an admissible momentum
+\(m^\ell\) such that
+\[
+  \int_0^1\A(\mu_t,m^\ell_t)\,\dd t
+  \le\mathcal F(\mu)+\eta_\ell.
+\]
+Apply Lemma~\ref{lem:inner-regularization} with
+\(\varepsilon=\eta_\ell\) to each pair \((\mu,m^\ell)\).  We obtain a
+time-smooth pair
+\((\widehat\mu^\ell,\widehat m^\ell)\), with the same endpoints, such that
+\begin{equation}\label{eq:regularized-inner-bound}
+  d_{\mathcal X}(\widehat\mu^\ell,\mu)\le\eta_\ell,
+  \qquad
+  I_\ell:=
+  \int_0^1
+  \A(\widehat\mu^\ell_t,\widehat m^\ell_t)\,\dd t
+  \le(1+\eta_\ell)
+     \bigl(\mathcal F(\mu)+\eta_\ell\bigr).
+\end{equation}
+Fix \(\ell\) temporarily.  For \(N\) large, let
+\[
+  h=N^{-1},
+  \qquad
+  K=\lceil a_\ell N\rceil,
+  \qquad
+  \tau=Kh,
+  \qquad
+  J=N-2K.
+\]
+Use Lemma~\ref{lem:semigroup-connectors} on the first \(K\) cells to join
+\(\mu^0\) to \(P_\tau\mu^0\), and use the reversed connector on the last
+\(K\) cells to join \(P_\tau\mu^1\) to \(\mu^1\).  On the middle cells set
+\begin{equation}\label{eq:middle-discrete-construction}
+  \begin{aligned}
+    \nu^{K+i}
+    &=
+    P_\tau\widehat\mu^\ell_{i/J},
+    &&i=0,\ldots,J,\\
+    m^{K+i}
+    &=
+    P_\tau
+    \int_{i/J}^{(i+1)/J}\widehat m^\ell_s\,\dd s,
+    &&i=0,\ldots,J-1.
+  \end{aligned}
+\end{equation}
+The values at both junctions agree, and all discrete constraints hold
+exactly.
+The middle interval has length \(1-2\tau=Jh\).  For fixed \(\ell\), the
+densities \(P_\tau\widehat\mu^\ell_s\) have a common positive floor and
+uniform time derivatives when \(N\) is large, because
+\[
+  P_\tau=P_{a_\ell}P_{\tau-a_\ell}.
+\]
+Indeed, \(P_{\tau-a_\ell}\widehat\mu^\ell_s\) is a probability measure, so
+the floor is at least \(\min_\T\pi_{a_\ell}\).  The time derivatives of
+\(\widehat\mu^\ell\) are bounded families of signed measures by
+\eqref{eq:inner-time-derivatives}, and
+convolution with \(\pi_{a_\ell}\) bounds their densities uniformly.
+For example,
+\[
+  \sup_{\tau\ge a_\ell}\sup_{s\in[0,1]}
+  \left\|
+    \partial_{ss}P_\tau\widehat\mu^\ell_s
+  \right\|_\infty
+  \le
+  \|\pi_{a_\ell}\|_\infty
+  \sup_{s\in[0,1]}
+  |\partial_{ss}\widehat\mu^\ell_s|(\T)
+  <\infty.
+\]
+We give the cell calculation explicitly.  Put
+\[
+  \rho_s=P_\tau\widehat\mu^\ell_s,\qquad
+  w_s=P_\tau\widehat m^\ell_s,\qquad
+  s_i=\frac{i}{J},
+\]
+and define the cell averages
+\[
+  \widetilde\nu^i
+  =
+  J\int_{s_i}^{s_{i+1}}\rho_s\,\dd s,
+  \qquad
+  \widetilde w^i
+  =
+  J\int_{s_i}^{s_{i+1}}w_s\,\dd s.
+\]
+Thus \(m^{K+i}=J^{-1}\widetilde w^i\).  Joint convexity and homogeneity
+give
+\begin{equation}\label{eq:middle-cell-jensen}
+  \frac1h\A(\widetilde\nu^i,m^{K+i})
+  \le
+  \frac1{1-2\tau}
+  \int_{s_i}^{s_{i+1}}\A(\rho_s,w_s)\,\dd s.
+\end{equation}
+Identifying the smoothed measures with their densities, the trapezoidal
+estimate gives
+\[
+  \left\|
+    \widetilde\nu^i
+    -
+    \frac{\nu^{K+i}+\nu^{K+i+1}}2
+  \right\|_\infty
+  \le
+  \frac1{12J^2}
+  \sup_{s\in[0,1]}\|\partial_{ss}\rho_s\|_\infty,
+\]
+and the positive floor therefore gives a constant \(C_\ell\), independent
+of \(N\), such that
+\[
+  \widetilde\nu^i
+  \le
+  (1+C_\ell J^{-2})
+  \frac{\nu^{K+i}+\nu^{K+i+1}}2 .
+\]
+Combining this inequality with \eqref{eq:middle-cell-jensen}, and then
+summing over \(i\), yields
+\begin{equation}\label{eq:middle-discrete-bound}
+  \sum_{i=0}^{J-1}\frac1h
+  \A\left(
+    \frac{\nu^{K+i}+\nu^{K+i+1}}2,
+    m^{K+i}
+  \right)
+  \le
+  \frac{1+C_\ell J^{-2}}{1-2\tau}\,I_\ell .
+\end{equation}
+Here we also used the contraction \eqref{eq:action-contraction}.  Adding
+the connector estimates gives
+\begin{equation}\label{eq:full-recovery-bound}
+  \mathcal F_N(\mu_{\ell,N})
+  \le
+  2\Theta_*\tau
+  +
+  \frac{1+C_\ell J^{-2}}{1-2\tau}\,I_\ell ,
+\end{equation}
+where \(\mu_{\ell,N}\) is the affine interpolation of the constructed
+nodes.
+Let \(q=r+2\ge1\), and let \(d_\T\) denote the geodesic distance on the
+torus.  Two facts will be used repeatedly: convolution with a probability
+measure does not increase \(\|\cdot\|_{C^q}\), so that
+\(d_{-q}(P_s\alpha,P_s\beta)\le d_{-q}(\alpha,\beta)\), and the semigroup
+approximation is uniform over the varying probability measures,
+\begin{equation}\label{eq:uniform-semigroup-approximation}
+  \sup_{\lambda\in\Pp(\T)}
+  d_{-q}(P_a\lambda,\lambda)
+  \le
+  \int_\T d_\T(y,0)\,\pi_a(y)\,\dd y
+  \longrightarrow0.
+\end{equation}
+For fixed \(\ell\), as \(N\to\infty\), these interpolants converge in
+\(\mathcal X\) to
+\begin{equation}\label{eq:concatenated-recovery-curve}
+  \gamma^\ell_t
+  =
+  \begin{cases}
+    P_t\mu^0,
+      &0\le t\le a_\ell,\\[1ex]
+    \displaystyle
+    P_{a_\ell}\widehat\mu^\ell_{
+      \frac{t-a_\ell}{1-2a_\ell}},
+      &a_\ell\le t\le1-a_\ell,\\[2ex]
+    P_{1-t}\mu^1,
+      &1-a_\ell\le t\le1.
+  \end{cases}
+\end{equation}
+Indeed \(0\le\tau-a_\ell\le h\), so the nodes converge:
+\(\sup_sd_{-q}(P_\tau\widehat\mu^\ell_s,P_{a_\ell}\widehat\mu^\ell_s)
+\le\sup_\lambda d_{-q}(P_{\tau-a_\ell}\lambda,\lambda)\to0\) by the
+contraction and \eqref{eq:uniform-semigroup-approximation}.  Moreover
+\(d_{-q}(P_\tau\widehat\mu^\ell_s,P_\tau\widehat\mu^\ell_{s'})
+\le\sup_t|\partial_t\widehat\mu^\ell_t|(\T)\,|s-s'|\) by
+\eqref{eq:inner-time-derivatives} and the contraction, and
+\(d_{-q}(P_t\mu^i,P_{t'}\mu^i)\le\sup_\lambda
+d_{-q}(P_{|t-t'|}\lambda,\lambda)\); both are uniform in \(\tau\) and
+control the affine interpolation error at scale \(h\).
+Weak continuity of the semigroup, uniform weak continuity of \(\mu\), and
+\eqref{eq:regularized-inner-bound} imply
+\[
+  d_{\mathcal X}(\gamma^\ell,\mu)\longrightarrow0.
+\]
+Indeed,
+\[
+  \left|
+    \frac{t-a_\ell}{1-2a_\ell}-t
+  \right|
+  \le\frac{a_\ell}{1-2a_\ell},
+\]
+so, together with \eqref{eq:uniform-semigroup-approximation} and the
+uniform continuity of the fixed curve \(\mu\), these estimates prove the
+convergence on the middle interval.  On the two
+shrinking connector intervals, put \(s=t\), \(i=0\) at the initial end
+and \(s=1-t\), \(i=1\) at the final end, and use
+\[
+  d_{-q}(P_s\mu^i,\mu_t)
+  \le d_{-q}(P_s\mu^i,\mu^i)+d_{-q}(\mu^i,\mu_t).
+\]
+It remains to choose one sequence rather than two successive limits.
+Choose increasing integers \(N_\ell\) so that, for every \(N\ge N_\ell\),
+\[
+  2\lceil a_\ell N\rceil<N,
+  \qquad
+  d_{\mathcal X}(\mu_{\ell,N},\gamma^\ell)\le\eta_\ell,
+  \qquad
+  C_\ell J^{-2}\le\eta_\ell,
+  \qquad
+  |\tau-a_\ell|\le\eta_\ell.
+\]
+After increasing them once more, assume \(N_{\ell+1}>N_\ell\), and put
+\[
+  \ell(N)=\max\{\ell:N_\ell\le N\},
+  \qquad
+  \mu_N=\mu_{\ell(N),N}.
+\]
+Define the finitely many terms with \(N<N_1\) arbitrarily.
+Then \(\ell(N)\to\infty\), hence \(\mu_N\to\mu\) in \(\mathcal X\).
+Using \eqref{eq:regularized-inner-bound} and
+\eqref{eq:full-recovery-bound} gives
+\[
+  \limsup_{N\to\infty}\mathcal F_N(\mu_N)
+  \le\mathcal F(\mu).
+\]
+This is the curve-wise \(\Gamma\)-limsup inequality.
+\emph{Step 3: minima and minimizers.}
+The two \(\Gamma\)-inequalities and equicoercivity imply
+\eqref{eq:value-convergence}.  For completeness, the continuum infimum is
+attained by the direct method.  Indeed, every bounded-action admissible
+family satisfies
+\[
+  d_{-(r+2)}(\mu_t,\mu_s)
+  \le
+  C_L\sqrt{2|t-s|
+    \int_s^t\A(\mu_q,m_q)\,\dd q}.
+\]
+Arzel\`a--Ascoli, weak compactness of the space--time momenta, and
+Lemma~\ref{lem:space-time-action} then give a minimizing pair.
+The recovery construction supplies a finite discrete competitor for all
+sufficiently large \(N\).  At a fixed such \(N\), the density nodes range
+in the compact set \(\Pp(\T)^{N-1}\), while
+\eqref{eq:action-cs} bounds every momentum in total variation along a
+minimizing sequence.  Sequential weak compactness and lower
+semicontinuity give a discrete minimizer.  The affine constraints are
+closed under this convergence: for every smooth \(\varphi\), hypothesis
+\ref{hyp:order} gives \(L^*\varphi\in C(\T)\), and hence
+\(\int L^*\varphi\,\dd m_n\to\int L^*\varphi\,\dd m\).
+Finally, equicoercivity and the liminf inequality identify every cluster
+point of asymptotically minimizing discrete paths as a continuum minimizer.
+\end{proof}
+\begin{proposition}[The diffusive operator]
+\label{prop:heat-semigroup-hypotheses}
+For \(L=\partial_{xx}\), hypothesis
+\ref{hyp:regularizing-semigroup} holds with
+\[
+  C_*=1,
+  \qquad
+  \beta=\frac12,
+  \qquad
+  \Theta_*=2.
+\]
+Consequently Theorem~\ref{thm:time-discrete-convergence} applies to the
+diffusive action for arbitrary probability endpoints.
+\end{proposition}
+\begin{proof}
+The semigroup is convolution with the periodic heat kernel
+\[
+  \pi_s(x)
+  =
+  \sum_{n\in\mathbb Z}
+  \frac1{\sqrt{4\pi s}}
+  \exp\left(-\frac{|x+n|^2}{4s}\right).
+\]
+It is a smooth strictly positive probability density, it converges weakly
+to \(\delta_0\), and its Fourier coefficients are
+\(e^{-4\pi^2k^2s}\).  For \(0<s\le t\), each term in the sum satisfies
+\[
+  \frac{(4\pi s)^{-1/2}e^{-|x+n|^2/(4s)}}
+       {(4\pi t)^{-1/2}e^{-|x+n|^2/(4t)}}
+  \le\left(\frac ts\right)^{1/2}.
+\]
+Summation proves \eqref{eq:kernel-comparison}.
+The symbol \(p(k)=-4\pi^2k^2\) also satisfies
+\ref{hyp:real}--\ref{hyp:order}.
+It remains only to note that the continuum value is finite.  Fix
+\(a\in(0,1/2)\).  On \([0,a]\), the pair
+\[
+  \mu_t=P_t\mu^0,
+  \qquad
+  m_t=P_t\mu^0
+\]
+joins \(\mu^0\) to \(P_a\mu^0\) with action \(a/2\).  Use the reversed
+connector
+\[
+  \mu_t=P_{1-t}\mu^1,
+  \qquad
+  m_t=-P_{1-t}\mu^1
+\]
+on \([1-a,1]\).  Write
+\(P_a\mu^i=\rho_i\,\dd x\).  The functions \(\rho_i\) are smooth and
+strictly positive, so
+\[
+  \rho_s=(1-s)\rho_0+s\rho_1
+\]
+has a uniform positive lower bound.  The smooth mean-zero function
+\(\rho_1-\rho_0\) lies in the range of \(\partial_{xx}\); if \(w\) is its
+smooth periodic mean-zero inverse, then
+\[
+  \partial_s\rho_s=\partial_{xx}w,
+  \qquad
+  \int_0^1\A(\rho_s\,\dd x,w\,\dd x)\,\dd s<\infty.
+\]
+On \([a,1-a]\), set
+\[
+  s=\frac{t-a}{1-2a},
+  \qquad
+  \mu_t=\rho_s\,\dd x,
+  \qquad
+  m_t=\frac{w}{1-2a}\,\dd x.
+\]
+This middle pair has finite action and matches the two connectors, proving
+finiteness.
+\end{proof}
+\begin{remark}[Scope]\label{rem:gamma-scope}
+The theorem concerns time discretization only; it contains no spatial
+discretization or Fourier-grid limit.  It also uses the semigroup generated
+by the same \(L\) that occurs in the constraint.  For
+\(L=-\partial_x\), this semigroup is translation and does not regularize.
+The Wasserstein case therefore requires its usual, separate
+regularization and endpoint-reconnection argument
+\cite[Section~8.1]{AGS}.
+\end{remark}

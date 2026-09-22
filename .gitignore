@@ -1,0 +1,15 @@
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*-blx.bib
+*.run.xml
+*.npz
+results/
+__pycache__/
+.ipynb_checkpoints/
