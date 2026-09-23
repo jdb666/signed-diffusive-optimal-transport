@@ -209,7 +209,7 @@ The entropy contributes a zeroth-order term to the Hessian of one step, so by
 Proposition~\ref{prop:frozen-spectrum}(ii) its condition number is bounded
 independently of \(M\); the geodesic problem has no such term.  The full
 machinery of Section~\ref{sec:newton} is therefore not needed here: in the same
-chart, a warm-started limited-memory quasi-Newton solve per step also reaches
+parametrization, a warm-started limited-memory quasi-Newton solve per step also reaches
 the flows of this section, three to four times slower and with per-step gaps
 around \(10^{-12}\) instead of \(10^{-16}\).  The runs reported here use the
 Newton step, whose advantage grows as the first step is made smaller: at
@@ -228,7 +228,7 @@ no node in the transient at all, a geometric grid resolves the transient and
 lags in the tail, and a geometric grid whose step is capped at a multiple of
 \((2\pi)^{-4}\), the slowest linearized relaxation time, is accurate in both
 regimes.  A geodesic calls for the opposite choice: on the certified
-\emph{peaked} path the action of a slab deviates from the mean by at most
+\emph{peaked} path the action of a time slice deviates from the mean by at most
 \(0.02\,\%\), so the path is traversed at constant speed and a uniform grid is
 the natural one.
 \end{remark}

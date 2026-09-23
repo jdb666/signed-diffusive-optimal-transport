@@ -1,0 +1,136 @@
+
+\section{A user's guide to the code}
+\label{app:code}
+
+The computations of Sections~\ref{ssec:firstcomparison} and~\ref{sec:numerics}
+come from a solver module, a set of command-line drivers, and two notebooks,
+one for the geodesics and one for the gradient flow.  The notebooks call the
+same modules as the drivers, so an interactive run and a command-line run are
+the same computation.  Everything named below is in the directory \texttt{code}
+of \url{https://github.com/jdb666/signed-diffusive-optimal-transport}, which also
+holds the sources of this paper.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabular}{@{}p{0.34\textwidth}p{0.58\textwidth}@{}}
+\toprule
+file & role\\
+\midrule
+\texttt{geodesic\_newton\_cg.py} & the solver: positive model, preconditioner,
+  conjugate gradient, Algorithms~\ref{alg:newton} and~\ref{alg:proc}\\
+\texttt{run\_newton\_benchmark\_suite.py} & the geodesic problems: endpoint
+  families, solve, dual certification, Douglas--Rachford baseline\\
+\texttt{run\_jko\_sweep.py} & the gradient flow with a quasi-Newton solve per
+  time node, on any prescribed time grid\\
+\texttt{make\_paper\_figures.py} & Figures~\ref{fig:density},
+  \ref{fig:field} and~\ref{fig:profiles} from the computed paths\\
+\texttt{analysis\_sign\_changes.py} & the field at its sign changes and its
+  distribution (Table~\ref{tab:signchange})\\
+\texttt{experiment\_weighted\_prec.py} & replaces the preconditioner
+  by the exact inverse of Proposition~\ref{prop:block-inverse}\\
+\texttt{experiment\_jko\_newton.py} & the same flow with a preconditioned
+  Newton step per time node, used for the runs of Section~\ref{ssec:jko}, and
+  the comparison of Remark~\ref{rem:jkoeasier}\\
+\texttt{OT-GEODESIC.ipynb} & the geodesic experiments of
+  Sections~\ref{ssec:firstcomparison} and~\ref{ssec:geodesics}\\
+\texttt{OT-JKO.ipynb} & the gradient-flow experiments of
+  Section~\ref{ssec:jko}\\
+\bottomrule
+\end{tabular}
+\caption{The files used in this paper.}
+\label{tab:files}
+\end{table}
+
+\paragraph{Reproducing the reported runs.}
+Every table and figure comes from one of the two notebooks; the drivers below
+produce the same numbers without an interactive session.  The geodesic driver
+writes, for every case, a \texttt{.npz} holding the path, the momenta and the
+grid, and prints one line per outer iteration and one certified bracket per
+case; the flow driver writes one \texttt{.npz} per exponent.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabular}{@{}p{0.30\textwidth}p{0.62\textwidth}@{}}
+\toprule
+output & produced by\\
+\midrule
+Tables~\ref{tab:newton}, \ref{tab:dr}, \ref{tab:dr-rate}
+  & \texttt{OT-GEODESIC.ipynb}, or
+    \texttt{run\_newton\_benchmark\_suite.py -{}-M 63 -{}-N 64}\\
+  & \texttt{\phantom{run\_newton\_benchmark\_suite.py} -{}-gtol-normalized 1e-8
+    -{}-proximal-maxit 25000}\\
+Table~\ref{tab:kapparefine}
+  & the refinement cell of \texttt{OT-GEODESIC.ipynb}, or the same command with
+    \texttt{-{}-M 31|63|127|255 -{}-metrics DIFFUSIVE -{}-proximal-maxit 0}\\
+Figures~\ref{fig:density}--\ref{fig:profiles}
+  & \texttt{OT-GEODESIC.ipynb}, or \texttt{make\_paper\_figures.py <dir>}\\
+Table~\ref{tab:signchange}
+  & \texttt{OT-GEODESIC.ipynb}, or
+    \texttt{analysis\_sign\_changes.py <dir>/*.npz}\\
+Tables~\ref{tab:jko}, \ref{tab:minprinciple} and
+  Figures~\ref{fig:jkoprofiles}, \ref{fig:jkomin}
+  & \texttt{OT-JKO.ipynb}\\
+Tables~\ref{tab:jkosweep}, \ref{tab:timegrid} and
+  Figures~\ref{fig:jkosweep}, \ref{fig:jkotime}, \ref{fig:jkoflow}
+  & \texttt{OT-JKO.ipynb}\\
+Remark~\ref{rem:logtime}
+  & \texttt{OT-JKO.ipynb} (speeds and arc length) and \texttt{OT-GEODESIC.ipynb}
+    (the action of each time slice)\\
+Remark~\ref{rem:jkoeasier}
+  & \texttt{experiment\_jko\_newton.py -{}-save <prefix>}\\
+\bottomrule
+\end{tabular}
+\caption{How each reported quantity is produced.}
+\label{tab:repro}
+\end{table}
+
+\paragraph{The geodesic notebook.}
+\texttt{OT-GEODESIC.ipynb} solves the three endpoint families in the two
+metrics, certifies each of them, and then prints the brackets, writes the three
+figures and the statistics of the field.  The six solves and the six
+certificates take about three minutes on four threads.  Four things are meant
+to be changed, the first three in the configuration cell: \texttt{settings.M}
+and \texttt{settings.N}; \texttt{settings.cushion};
+\texttt{settings.proximal\_maxit}, zero by default, which switches on the
+Douglas--Rachford baseline and adds about twenty seconds per case; and the flag
+\texttt{REFINE} of the last cell, which reruns the three diffusive families on
+four spatial grids, about twenty minutes, most of it at \(M=255\).
+
+\paragraph{The gradient-flow notebook.}
+\texttt{OT-JKO.ipynb} runs the four data \eqref{eq:matthes-datum} on the
+logarithmic grid, one certificate per step, then measures the distance between
+the flows, compares three time grids against a reference with \(400\) steps,
+and shows the flow \(m=16\) and the failure of the minimum principle.  The four
+flows take about a minute, and the time-grid study about as much again.  The
+configuration cell holds the exponents, the number of spatial nodes, the number
+of steps and the two ends of the time grid; the grids of the comparison are
+built in their own cell, where another schedule can be added.
+
+\paragraph{The options that change the answer.}
+\texttt{-{}-M} and \texttt{-{}-N} are the spatial and temporal grids.
+\texttt{-{}-cushion} is added to each endpoint datum before normalization and
+sets how small the density becomes in the tails; Section~\ref{sec:slow}
+explains why the solver is sensitive to it, and the runs of this paper use
+\(10^{-2}\).  \texttt{-{}-gtol-normalized} is the tolerance
+\(\varepsilon_g\) on the mesh-normalized gradient, \texttt{-{}-newton-maxit}
+and \texttt{-{}-cg-maxit} the outer and inner caps, \texttt{-{}-dual-maxit} the
+iterations per stage of the dual continuation, and \texttt{-{}-proximal-maxit}
+the budget of the Douglas--Rachford baseline, zero to skip it.  The notebook
+sets the same quantities as fields of one \texttt{settings} object.
+
+\paragraph{Reading the output.}
+An iteration line gives the value, the infinity norm of the gauge-projected
+gradient, the phase, and the number of conjugate-gradient iterations of the
+step; \texttt{Gram} marks a step of the global phase and \texttt{exact} a
+Newton step.  A run that prints \texttt{CG} at its cap on most steps is limited
+by the inner solve, which is the behaviour described at the end of
+Section~\ref{sec:slow}.  The final line of a case is its certified bracket.
+
+\paragraph{Two practical points.}
+The geodesic driver fails when writing its \texttt{summary.json} because the
+metadata it assembles contains tensors; the numerical results are unaffected,
+since the paths are written first and the brackets are printed, but a run has
+to be read from its log and its \texttt{.npz} files.  The notebook keeps its
+records in memory and does not go through that file.  And the dual continuation
+costs a few seconds per case whatever the size of the primal solve, so short
+runs are dominated by certification.

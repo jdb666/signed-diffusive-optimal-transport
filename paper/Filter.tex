@@ -1,0 +1,161 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\newcommand{\T}{\mathbb T}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathcal E}
+\newcommand{\Pp}{\mathcal P}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\dx}{\Delta x}
+\newcommand{\red}[1]{\textcolor{red}{#1}}
+
+\title{Reading the manuscript against the summary\\[2pt]
+  \large What conflicts, and what the summary leaves out}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\noindent
+Red is the text at issue.  Part~\ref{sec:conflict} lists the places where the
+manuscript and the summary say different things; Part~\ref{sec:missing} lists
+the notions the manuscript needs and the summary never introduces, so that a
+reader of the summary alone stops there.  Line numbers refer to the current
+PDFs.
+
+\section{Where the two texts disagree}
+\label{sec:conflict}
+
+\begin{description}[style=unboxed,leftmargin=0pt]
+
+\item[The solver of the gradient flow.]  Summary, the block on the JKO step:
+  \red{``The preconditioned Newton--Krylov machinery is not compulsory
+  \dots\ A warm-started limited-memory quasi-Newton works. solve per step is
+  enough.''}  Section~6 of the manuscript now reads ``one preconditioned
+  Newton solve per step'', and Remark~6.1 states that the quasi-Newton solve is
+  three to four times slower with per-step gaps around \(10^{-12}\) instead of
+  \(10^{-16}\).  The summary still presents the quasi-Newton solve as the
+  method of record, and the sentence is broken by an edit.
+
+\item[Nodal masses or sampled densities.]  Summary, the spectral paragraph:
+  \red{``densities carried as nodal masses''}.  The manuscript works with
+  \(\langle f,g\rangle=\dx\sum_if_ig_i\) and
+  \(\Pp_M=\{\nu:\nu_i>0,\ \langle\nu,\one\rangle=1\}\): the unknown is a
+  density sampled at the nodes, the mass of a node being \(\dx\,\nu_i\).  The
+  two conventions differ by a factor \(\dx\) in every weight.
+
+\item[Why positivity costs nothing.]  Summary: \red{``The perspective function
+  \(m^2/\bar\nu\) is non-differentiable exactly at \(\bar\nu=0\), so we restrict
+  to solutions where \(\bar\nu>0\).''}  As it stands this restricts the problem
+  for the convenience of the method.  The manuscript proves that it does not:
+  the infimum over positive paths is the infimum when vacuum is allowed
+  (Proposition~5.1), and a finite action forces \(m\equiv0\) on an interval of
+  vacuum (Remark~4.3), so no exchange crosses it.  Without one of those two
+  sentences the summary concedes a point the paper does not.
+
+\item[Slab or time slice.]  \emph{Settled}: the manuscript said
+  \red{slab} in Sections~5 and~6 and in Appendix~A and \emph{time slice}
+  elsewhere; it now says \emph{time slice} throughout, as the summary does.
+
+\item[The certified gap of the flow.]  Summary: \red{``every step is bracketed
+  separately''}, with no qualification.  Table~6 of the manuscript now records
+  negative excursions reaching \(-2\cdot10^{-8}\) at the last steps, where the
+  step value itself is of order \(10^{-9}\).  The bracket is a bracket up to
+  the roundoff of the transforms, which is now the binding limit.
+
+\end{description}
+
+\section{Notions the manuscript needs and the summary omits}
+\label{sec:missing}
+
+\begin{description}[style=unboxed,leftmargin=0pt]
+
+\item[The class of operators.]  \red{Hypotheses (H1)--(H3): \(p(-k)=\overline{p(k)}\),
+  \(|p(k)|\le C(1+|k|)^r\), and \(L\) generating a regularising convolution
+  Markov semigroup with \(\pi_s\le C_*(t/s)^\beta\pi_t\), \(\Theta_*=C_*/(1-\beta)\).}
+  The summary states Theorem~1 for \(\partial_{xx}\) alone, so it never says
+  what the theory covers, nor that \(\partial_{xx}\) satisfies the hypotheses
+  with \(C_*=1\), \(\beta=\frac12\) (Proposition~2.7).
+
+\item[The space--time formulation.]  \red{\(R=\dd t\otimes\mu_t\), \(M\), the
+  action \(\mathfrak A(R,M)\), the duality against \(L^*\varphi\), and the
+  metric \(d_{\mathcal X}=\sup_t d_{-(r+2)}\) that makes ``uniform weak
+  convergence'' a metric statement.}  Every compactness argument behind
+  Theorem~1 lives there.
+
+\item[What the splitting is.]  \red{The decomposition \(F+\iota_{\mathcal K}\)
+  with the auxiliary variable \(q=\omega\), the exact proximal map of the
+  perspective, and the projection onto \(\mathcal K\); the fact that the
+  splitting treats vacuum exactly and converges for every step size.}  The
+  summary asserts that splittings fail without saying what they are or why they
+  are the natural method for a non-smooth problem.
+
+\item[Why one step size cannot serve two ends of the spectrum.]  \red{The
+  reflected proximal map acts on an eigenvector of eigenvalue \(\lambda\) by
+  \((1-\gamma\lambda)/(1+\gamma\lambda)\), and no \(\gamma\) brings both
+  extremes below \((\sqrt\kappa-1)/(\sqrt\kappa+1)\) (Lemma~4.9).}  The summary
+  asserts the conclusion.
+
+\item[Curvature at small density.]  \red{Proposition~4.8: the Hessian in a
+  direction localised at a depleted node is bounded below by \(1/(2\rho_i)\).}
+  This is the quantitative form of ``stiff wherever the density is small''.
+
+\item[Where the preconditioner comes from.]  \red{Proposition~5.3:
+  \(H^{-1}=LM_\omega L^*\) exactly.}  The symbol~(9) of the summary is that
+  inverse with the weight replaced by a single number; without the exact
+  inverse it looks like a guess.
+
+\item[The algorithm.]  \red{Algorithms~1 and~2: the forcing term
+  \(\eta=\|g\|/\|g_0\|\), the ratio test \(r>0\) to accept and \(r>3/4\) to
+  stay local, the probe re-armed after a factor-four decrease of the gradient,
+  the fallback to the preconditioned gradient.}  The summary compresses the
+  method to ``the model used far from the solution, with a line search''.
+
+\item[The mechanism of the diffusive geodesic.]  \red{Section~6.1 in full: the
+  flux is \(-\partial_xm\), so a peak cannot translate; \(\kappa\) takes two
+  values of opposite sign, one on each arc, with
+  \(\langle\kappa^j,\one\rangle=0\) fixing their ratio; its sign changes sit in
+  the lowest few percent of the density (Table~4) and the distribution of
+  \(\kappa\) is unchanged under refinement (Table~5); Figures~1--3.}  This is
+  the physical content of the paper and the summary contains none of it.
+
+\item[How the dual is maximised.]  \red{The softmin continuation
+  \(\gamma=10^3,\dots,10^9\), each stage retained only when the exact
+  functional improves.}  The summary says the dual is nonsmooth and stops
+  there, so the reader cannot see how a nonsmooth concave functional is
+  maximised without spoiling the bound.
+
+\item[The gradient-flow results.]  \red{Table~6 (entropy decay, per-step gaps,
+  gauge residual), Table~7 (the flows forget the exponent), Table~9 and the
+  failure of the minimum principle.}  The summary mentions the minimum
+  principle in a subordinate clause and reports none of the four flows.
+
+\item[What the floor assumes.]  \red{(F): \(\rho^\tau_k\ge c_T\) uniformly in
+  \(k\) and \(\tau\), used to turn the weighted action estimate into an
+  \(H^2\) bound, to make the quadratic defect vanish, to justify two-sided
+  variations, and to transfer compactness from \(f'(\rho_\tau)\) to
+  \(\rho_\tau\).}  The summary says a floor is needed; the four uses are what
+  make it hard to remove.
+
+\item[Reproducibility.]  \red{Appendix~A: which command or notebook cell
+  produces each table and figure.}  Nothing in the summary points at the code.
+
+\end{description}
+
+\section*{One remark that belongs to neither list}
+
+The summary's sentence \red{``In the sequel we will work with a smooth
+objective function and design a Newton-Krylov method''} now sits after the
+heading \emph{Restriction to positive densities and elimination of the
+momentum}, rather than at the end of the block on the splitting where it was
+written.  An edit moved the heading, not the sentence.
+
+\end{document}

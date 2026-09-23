@@ -1,0 +1,765 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage[backref=true, backrefstyle=three, hyperref=true, maxcitenames=3,
+  maxbibnames=50, style=alphabetic, backend=bibtex]{biblatex}
+\addbibresource{biblio.bib}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{definition}[theorem]{Definition}
+
+\newcommand{\T}{\mathbb T}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Pp}{\mathcal P}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\E}{\mathcal E}
+\newcommand{\Cop}{\mathcal C}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\dx}{\Delta x}
+\newcommand{\DivDiv}{\operatorname{div}\operatorname{Div}}
+\newcommand{\Torus}{\mathbb T^d}
+\newcommand{\Pcal}{\mathcal P}
+\newcommand{\Mcal}{\mathcal M}
+\newcommand{\Fcal}{\mathcal F}
+\newcommand{\Acal}{\mathcal A}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\fr}{\mathrm{fr}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1 \rVert}
+\newcommand{\abs}[1]{\lvert #1 \rvert}
+\newcommand{\Range}{\operatorname{Range}}
+\newcommand{\ones}{\mathbf 1}
+\newcommand{\weakto}{\rightharpoonup}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\prox}{\operatorname{prox}}
+\newcommand{\ri}{\operatorname{ri}}
+\newcommand{\sym}{\mathrm{sym}}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+
+\title{Signed Diffusive Optimal Transport: Discrete Geodesics and Gradient Flows}
+\author{Aymeric Baradat \and Jean-David Benamou \and Fran\c{c}ois-Xavier Vialard}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The diffusive transport distance of Matthes, Rott and Schlichting replaces the
+continuity equation of optimal transport by \(\partial_t\rho=\partial_{xx}m\).
+Its geodesics and its gradient flows are convex variational problems, and this
+paper makes them computable.  We discretise the action in time, prove that the
+discrete problems \(\Gamma\)-converge to the continuous one, and show that the
+proximal splittings used for optimal transport do not reach a useful accuracy
+on this metric: their rate is sublinear, and the reason is visible in the
+spectrum of the reduced Hessian, which grows like the fourth power of the
+spatial frequency instead of the second.  Eliminating the momentum leaves a
+smooth convex function of the path; a change of variables makes it
+unconstrained at the price of convexity, without moving its minimisers; and the
+Hessian of that function, preconditioned in the Fourier basis, gives a
+Newton--Krylov method whose every run ends with a certified bracket on the
+value.  The same construction runs the DLSS equation as a gradient flow.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+For the squared Wasserstein distance, the dynamic formulation of Benamou and
+Brenier \cite{BB2000} minimises a kinetic action under the continuity equation,
+and it is the basis of the minimising-movement construction of diffusion
+equations \cite{JKO98}.  Matthes, Rott and Schlichting \cite{MRSS} have
+introduced a distance of the same shape in which mass is moved by a second
+derivative,
+\[
+  \partial_t\rho=\partial_{xx}m,
+\]
+so that the flux is \(-\partial_xm\) rather than \(m\).  Writing
+\(m=\rho\kappa\), the field \(\kappa\) is a diffusion coefficient of
+unrestricted sign: the evolution diffuses where \(\kappa>0\) and
+anti-diffuses where \(\kappa<0\).  The companion paper of the same group
+\cite{MRSSdlss} discretises the DLSS equation in space through this metric and
+observes that a genuinely variational treatment would need an efficient
+discretisation of the metric itself.  That is what we provide here.
+
+The paper answers three questions, in this order.  \emph{Does the time-discrete
+problem converge?}  Section~\ref{sec:time} states the \(\Gamma\)-convergence,
+proved in Appendix~\ref{app:geodesic}.  \emph{Why do the usual methods fail?}
+Section~\ref{sec:splitting} measures a proximal splitting on this metric and
+Section~\ref{sec:slow} traces its behaviour to the spectrum of the Hessian,
+which the momentum elimination of Section~\ref{sec:reduced} makes explicit.
+\emph{What works instead?}  Section~\ref{sec:newton} gives the method: an
+exponential change of variables, a preconditioned Newton step, and a dual
+bracket that bounds the value of every run.  Sections~\ref{sec:geodesics}
+and~\ref{sec:flow} report the computations.
+
+\section{The variational problem}
+\label{sec:problem}
+
+Let \(\T=\R/\mathbb Z\) and let \(\Pp(\T)\) be the probability measures on
+\(\T\).  For a finite positive measure \(\mu\) and a finite signed measure
+\(m\), set
+\begin{equation}\label{eq:action}
+  \A(\mu,m)=\frac12\int_\T\Bigl|\frac{\dd m}{\dd\mu}\Bigr|^2\dd\mu
+  \qquad(+\infty\text{ unless }m\ll\mu).
+\end{equation}
+Let \(L\) be a real Fourier multiplier with symbol \(p(k)\) normalised by
+\(p(0)=0\), so that \(L\) preserves mass.  An \emph{admissible pair} is a
+weakly continuous curve \(\mu\in C_{\mathrm w}([0,1];\Pp(\T))\) and a weakly
+measurable family \(m_t\in\M(\T)\) with \(\int_0^1|m_t|(\T)\,\dd t<\infty\) and
+\(\partial_t\mu_t=Lm_t\) in the sense of distributions.  The geodesic problem
+between two prescribed endpoints is
+\begin{equation}\label{eq:continuum}
+  \E_L(\mu^0,\mu^1)
+  =\inf\Bigl\{\int_0^1\A(\mu_t,m_t)\,\dd t
+   \ :\ (\mu,m)\ \text{admissible},\ \mu_0=\mu^0,\ \mu_1=\mu^1\Bigr\}.
+\end{equation}
+
+For \(L=-\partial_x\) the constraint is the continuity equation and
+\(2\E_L=W_2^2\).  For \(L=\partial_{xx}\) it is the diffusive continuity
+equation, \(2\E_L\) is the squared diffusive transport distance of \cite{MRSS},
+and \eqref{eq:action} reads \(\frac12\iint\rho\kappa^2\) with
+\(m=\rho\kappa\).  Both are treated throughout; the second is the one that is
+hard.
+
+\section{Discretisation in time}
+\label{sec:time}
+
+Let \(N\ge1\), \(h=1/N\) and \(t_j=jh\).  A discrete path consists of
+\(\nu^0,\dots,\nu^N\in\Pp(\T)\) and \(m^0,\dots,m^{N-1}\in\M(\T)\) with
+\(Lm^j=\nu^{j+1}-\nu^j\).  Writing \(\bar\nu^j=(\nu^j+\nu^{j+1})/2\),
+\begin{equation}\label{eq:discrete}
+  \E_{L,N}(\mu^0,\mu^1)
+  =\inf\Bigl\{\sum_{j=0}^{N-1}\frac1h\,\A(\bar\nu^j,m^j)
+   \ :\ \nu^0=\mu^0,\ \nu^N=\mu^1,\ Lm^j=\nu^{j+1}-\nu^j\Bigr\}.
+\end{equation}
+Interpolating the nodes affinely and taking the constant momentum \(m^j/h\) on
+the cell gives \(\partial_t\mu_t=Lm_t\) at every time: the constraint is not
+approximated.  What is modified is the action, the density being evaluated at
+the midpoint instead of integrated across the cell.  Reading a discrete path as
+that interpolation, \eqref{eq:discrete} and \eqref{eq:continuum} are
+functionals on \(C_{\mathrm w}([0,1];\Pp(\T))\), equal to \(+\infty\) off their
+admissible sets.
+
+\begin{theorem}[Time-discrete convergence]\label{thm:gamma}
+Let \(L=\partial_{xx}\).  For all \(\mu^0,\mu^1\in\Pp(\T)\) the discrete
+actions are equicoercive and \(\Gamma\)-converge to the continuum action.  In
+particular \(\E_{L,N}(\mu^0,\mu^1)\to\E_L(\mu^0,\mu^1)<\infty\), the infima are
+attained for \(N\) large, and every cluster point of an asymptotically
+minimising sequence of discrete paths is a continuum minimiser.
+\end{theorem}
+
+The theorem holds for every operator whose symbol grows polynomially and whose
+semigroup is a regularising Markov semigroup with a comparison between its
+kernels at two times; \(\partial_{xx}\) satisfies those hypotheses with
+explicit constants.  Both the general statement and the verification are in
+Appendix~\ref{app:geodesic}.  No rate is proved: the only modification of the
+functional is a midpoint rule, and the computed values do increase like
+\(h^2\), but the infimum also runs over interpolated paths only, so the two
+effects are not separated.
+
+\section{The spatial grid}
+\label{sec:space}
+
+The space is discretised by \(M\) equispaced points, grid functions carrying
+the inner product \(\langle f,g\rangle=\dx\sum_if_ig_i\), and
+\[
+  \Pp_M=\{\nu\in\R^M:\nu_i>0,\ \langle\nu,\one\rangle=1\}
+\]
+for the positive densities of unit mass.  The operator \(L\) acts as the Fourier multiplier
+\begin{equation}\label{eq:grid-symbol}
+  p(-k)=\overline{p(k)},\qquad p(0)=0,\qquad p(k)\ne0\ (k\ne0),
+\end{equation}
+truncated to \(|k|\le K=(M-1)/2\); its kernel is
+the constants, its range the zero-mean functions, and \(\Cop=L^{-1}\) is its
+inverse there.  The structure of \eqref{eq:discrete} survives: the constraint
+holds exactly on each time slice, with the same midpoint weight, and the
+discrete problem is convex.  Convergence as \(M\to\infty\) is not proved, here
+or elsewhere for this metric.
+
+\section{A proximal splitting is not enough}
+\label{sec:splitting}
+
+The discrete problem is convex, finite dimensional and non-smooth: its
+integrand is the perspective \(m^2/(2\omega)\), which is not differentiable
+where the density vanishes.  The classical methods for problems of this form
+are proximal splittings \cite{FortinGlowinski83,BB2000,LionsMercier,PPO2014,ChambollePock11}:
+they converge for every step size, they treat vacuum exactly, and their
+proximal maps are explicit here (Appendix~\ref{app:technical}).  On the
+diffusive metric they do not reach a useful accuracy.
+
+Let \(g(\ell)\) be the certified relative gap of the Douglas--Rachford iterate
+after \(\ell\) iterations, on the \emph{peaked} pair at \(M=63\), \(N=64\),
+with the splitting run past the wall time of the Newton solves and both
+measured against the same certified lower bound.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabular}{llccccc}
+\toprule
+metric & method & feasible \(J\) & residual & rel.\ gap & time & min.\ affine \(\nu\)\\
+\midrule
+\(W_2\) & Newton--Krylov & \(8.595940\cdot10^{-2}\) & \(4.4\cdot10^{-8}\) & \(2.4\cdot10^{-5}\) & \(17.2\) s & ---\\
+\(W_2\) & Douglas--Rachford & \(8.613500\cdot10^{-2}\) & \(1.2\cdot10^{-3}\) & \(2.1\cdot10^{-3}\) & \(19.1\) s & \(1.5\cdot10^{-2}\)\\
+\addlinespace
+diffusive & Newton--Krylov & \(1.533851\cdot10^{-3}\) & \(9.3\cdot10^{-9}\) & \(9.0\cdot10^{-5}\) & \(12.7\) s & ---\\
+diffusive & Douglas--Rachford & \(1.694021\cdot10^{-3}\) & \(3.1\cdot10^{-2}\) & \(9.5\cdot10^{-2}\) & \(19.2\) s & \(-1.1\cdot10^{-2}\)\\
+\bottomrule
+\end{tabular}
+\caption{The \emph{peaked} pair at \(M=63\), \(N=64\), against the same
+certified lower bound.  ``Residual'' is the mesh-normalized gradient for the
+Newton runs and the relative fixed-point residual for the splitting; comparing
+it with the next column shows that neither residual bounds the objective error.
+The last column is the smallest density of the splitting iterate before its
+projection onto the simplex; the Newton iterates are positive by construction.}
+\label{tab:dr}
+\end{table}
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+metric & \(g(2k)/g(k)\) over the last four doublings & fit \(g(k)\)
+  & \(k\) for \(g=10^{-5}\) & wall time \\
+\midrule
+\(W_2\) & \(1.75,\ 2.01,\ 2.71,\ 3.34\) & \(1.9\cdot10^{4}\,k^{-1.58}\) & \(7.6\cdot10^{5}\) & \(10\) min\\
+diffusive & \(1.01,\ 2.41,\ 2.19,\ 1.98\) & \(3.2\cdot10^{3}\,k^{-1.03}\) & \(1.8\cdot10^{8}\) & \(38\) h\\
+\bottomrule
+\end{tabular}
+\caption{Douglas--Rachford on the \emph{peaked} pair.  Here \(k\) is the
+iteration count and \(g(k)\) the certified relative gap of the iterate.  The
+second column gives \(g(2k)/g(k)\) at \(k=1.6\cdot10^3,\ 3.1\cdot10^3,\
+6.2\cdot10^3,\ 1.25\cdot10^4\); the third the power law fitted over the last
+\(2\cdot10^4\) iterations; the last two the iteration count and the wall time
+that fit extrapolates for \(g=10^{-5}\), against \(17.2\) and \(12.7\) seconds
+for the corresponding Newton solves.  The decay is sublinear in \(k\), so more
+time does not compensate.}
+\label{tab:dr-rate}
+\end{table}
+
+On the diffusive metric doubling the iterations halves the gap.  The decay is
+sublinear in \(\ell\), so accuracy cannot be bought with time: the fit
+extrapolates \(1.8\cdot10^{8}\) iterations, thirty-eight hours, for a gap of
+\(10^{-5}\), against thirteen seconds for the method of
+Section~\ref{sec:newton}.  The iterate is also infeasible, its smallest density
+reaching \(-1.1\cdot10^{-2}\) before projection.
+
+The reason is not an implementation detail, and the rest of this section and
+the next make it explicit.  It is easier to see once the momentum is gone.
+
+\section{Eliminating the momentum}
+\label{sec:reduced}
+
+The perspective is non-differentiable exactly where \(\bar\nu=0\), and we work
+with positive paths.  This costs nothing: the infimum over positive paths is
+the infimum when vacuum is allowed (Proposition~\ref{prop:softmax}), and on an
+interval of vacuum a finite action forces \(m\equiv0\), so no exchange crosses
+it.
+
+Since \(p(0)=0\) and \(\Delta\nu^j=\nu^{j+1}-\nu^j\) has zero mean, the
+constraint determines the momentum up to one constant per time slice,
+\[
+  m^j=\Cop\Delta\nu^j+c^j,\qquad c^j\in\R,
+\]
+and the cost of the slice is a quadratic in that scalar, minimised at the
+\(1/\bar\nu^j\)-weighted mean of \(\Cop\Delta\nu^j\).  Substituting it leaves a
+function of the path alone.
+
+\begin{proposition}[The reduced objective]\label{prop:reduced}
+On positive paths the minimisation over the momenta is attained and
+\begin{equation}\label{eq:reduced}
+  J(\nu)=\sum_{j=0}^{N-1}\frac1{2h}\bigl\|\Cop\Delta\nu^j\bigr\|^2_{\bar\nu^j},
+  \qquad
+  \|f\|^2_\omega=\min_{c\in\R}\Bigl\langle\frac{(f+c)^2}{\omega},\one\Bigr\rangle,
+\end{equation}
+has the same minimisers and the same value as \eqref{eq:discrete}; it is
+smooth and convex, with second variation
+\begin{equation}\label{eq:hessian}
+  J''(\nu)[w,w]=\sum_{j=0}^{N-1}\frac1h
+  \Bigl\|\Cop\Delta w^j-\frac h2\,\kappa^j(w^j+w^{j+1})\Bigr\|^2_{\bar\nu^j},
+  \qquad \kappa^j=\frac{m^j}{h\bar\nu^j},
+\end{equation}
+a sum of squares.
+\end{proposition}
+
+\section{The curvature of the reduced problem}
+\label{sec:slow}
+
+At the constant path \(\nu^j\equiv\one\) the Hessian \eqref{eq:hessian}
+diagonalises in the sine transform in time and the Fourier transform in space.
+
+\begin{proposition}[Spectrum at the constant path]\label{prop:spectrum}
+The eigenvectors are \(\sin(\pi nj/N)\,e_k\) with \(e_k\) a real Fourier mode,
+and
+\begin{equation}\label{eq:spectrum}
+  \lambda_{k,n}=\frac1h\,|p(k)|^{-2}\,4\sin^2\!\Bigl(\frac{\pi n}{2N}\Bigr),
+  \qquad 1\le|k|\le K,\quad 1\le n\le N-1 .
+\end{equation}
+The condition number is \(\kappa=(p_{\max}/p_{\min})^2\cot^2(\pi/2N)\), that is
+\(K^2\cot^2(\pi/2N)\) for \(L=-\partial_x\) and \(K^4\cot^2(\pi/2N)\) for
+\(L=\partial_{xx}\).
+\end{proposition}
+
+At \(M=127\), \(N=64\) this makes \(\sqrt\kappa\) equal to \(2.6\cdot10^3\) for
+\(W_2\) and \(1.6\cdot10^5\) for the diffusive metric: inverting a second-order
+operator instead of a first-order one multiplies it by \(K\).  A large
+\(\kappa\) means that some directions are very flat while others are stiff, and
+a splitting has a single scalar step size for all of them --- a step that moves
+the flat directions is far too large for the stiff ones, and no step size
+escapes both (Appendix~\ref{app:technical}).
+
+Both factors in \eqref{eq:spectrum} belong to constant-coefficient operators
+and can be preconditioned.  The weight \(1/\bar\nu\) cannot: it is stiff
+wherever the density is small, and as a multiplication operator it couples all
+the modes.
+
+\begin{proposition}[Fourier preconditioners do not reach the weights]
+\label{prop:fourier}
+If the density is \(\varepsilon\) at two points and of order one at two others
+the same distance apart, then for every Fourier multiplier used as a
+preconditioner the preconditioned condition number is at least
+\(1/\varepsilon\).
+\end{proposition}
+
+The proof, and the curvature of order \(1/\nu_i\) carried by a depleted node,
+are in Appendix~\ref{app:technical}.  Vacuum, not the grid, then sets the
+conditioning.
+
+\section{The method}
+\label{sec:newton}
+
+\subsection{An exponential change of variables}
+
+Write each free node of the grid as
+\begin{equation}\label{eq:softmax}
+  \nu=\mathcal S(\psi)=\frac{e^{\psi}}{\langle e^{\psi},\one\rangle},
+  \qquad
+  D\mathcal S(\psi)u=\nu\odot u-\nu\,\langle\nu,u\rangle,
+\end{equation}
+\(\odot\) being the pointwise product.  Positivity is then built in, no
+constraint is left, \(J\circ\mathcal S\) is smooth on the whole space, and the
+objective is untouched --- unlike a barrier, which solves a perturbed problem
+and has to be driven to zero \cite{FaccaTodeschiNataleBenzi24,NataleTodeschi21,NataleTodeschi22}.
+Convexity is lost, and nothing else is.
+
+\begin{proposition}[The parametrization moves nothing]\label{prop:softmax}
+\(\mathcal S\) is a diffeomorphism from the mean-zero logits onto \(\Pp_M\);
+the critical points of \(J\circ\mathcal S\) are exactly the minimisers of
+\(J\); the two infima coincide, and are unchanged when vacuum is allowed; and
+at a critical point
+\(\nabla^2(J\circ\mathcal S)=D\mathcal S^{*}J''D\mathcal S\).
+\end{proposition}
+
+The curvature carried by a node with \(\nu_i\) small becomes of order
+\(\nu_i\) instead of \(1/\nu_i\): vacuum turns from a stiff direction into a
+flat one, and is pushed to infinity in \(\psi\).
+
+\subsection{A global model and a local Newton step}
+
+Away from a critical point the Hessian in the variables \(\psi\) is
+\[
+  \nabla^2(J\circ\mathcal S)(\psi)[u,u]
+  =J''(\nu)[D\mathcal S u,D\mathcal S u]
+   +\bigl\langle\nabla J(\nu),D^2\mathcal S(\psi)[u,u]\bigr\rangle .
+\]
+The first term is a Gram form, positive semidefinite at every \(\psi\) because
+\(J''\) is positive on admissible paths, and its constant-coefficient part is
+the spectrum \eqref{eq:spectrum}; it is the model used far from the solution,
+with a line search.  The second has no sign and is kept only once the iterate
+has reached a neighbourhood where the full Hessian is reliable, which is where
+the step becomes the Newton step; since it vanishes at the solution the two
+models agree there.  The preconditioner is the space--time multiplier
+\begin{equation}\label{eq:precond}
+  \langle\nu\rangle\,\frac{\dx}{h}\,4\sin^2\!\Bigl(\frac{\pi n}{2N}\Bigr)|p(k)|^{-2}
+  +\dx\,h\,\langle\bar\nu\kappa^2\rangle\cos^2\!\Bigl(\frac{\pi n}{2N}\Bigr),
+\end{equation}
+the exact inverse of the weighted Gram operator with its weight replaced by a
+single number (Appendix~\ref{app:technical}), floored at \(10^{-3}\) of its
+largest entry.  Algorithms and parameters are in
+Appendix~\ref{app:algorithms}.
+
+\subsection{What certifies a run}
+
+The gradient certifies nothing here.  In these variables it is screened by the
+density, \(\nabla(J\circ\mathcal S)=D\mathcal S\,\nabla J\), so a stationarity
+defect of order one at a node where \(\nu_i=10^{-8}\) enters the gradient at
+size \(10^{-8}\); and the problem is not strongly convex, so no gradient bounds
+the distance from the computed value to the optimum.  Duality does.  Dualising
+\eqref{eq:discrete} with multipliers \(\chi^j\), the momentum minimises out
+pointwise, \(m^j=-h\bar\nu^jL^{*}\chi^j\), what is left is linear in each
+interior node, and the minimum of a linear form on the simplex is its smallest
+entry: the dual functional
+\begin{equation}\label{eq:dual-functional}
+  \mathcal D(\chi)=\text{(endpoint terms)}+\sum_{k}\min_i R^k_i,
+  \qquad
+  R^k=\chi^k-\chi^{k-1}-\frac h4\bigl((L^*\chi^{k-1})^2+(L^*\chi^k)^2\bigr),
+\end{equation}
+is explicit.
+
+\begin{proposition}[Fixed-grid certificate]\label{prop:certificate}
+\(\mathcal D(\chi)\le J_*\le J(\nu)\) for every \(\chi\) and every feasible
+pair, the upper bound being the action of the computed path; and
+\(J_*=\sup_\chi\mathcal D(\chi)\).
+\end{proposition}
+
+The reported number is the relative width of that bracket: a bound on the
+value, for the fixed grid, needing nothing from the gradient.  \(\mathcal D\)
+is not used as a solver --- it is nonsmooth, one minimum per time slice, and it
+returns no path.
+
+\subsection{The six runs}
+\label{ssec:firstcomparison}
+
+Three endpoint pairs on the torus, in the two metrics, at \(M=63\), \(N=64\):
+\emph{peaked}, a narrow Gaussian sent to its antipode; \emph{creneau}, an
+indicator displaced; \emph{diffuse}, a broad Gaussian compressed.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabular}{llccccr}
+\toprule
+metric & case & upper bound & lower bound & rel.\ gap & outer & products \\
+\midrule
+\(W_2\) & peaked  & \(8.595940\cdot10^{-2}\) & \(8.595731\cdot10^{-2}\) & \(2.4\cdot10^{-5}\) & \(160\) & \(58\,823\)\\
+\(W_2\) & creneau & \(6.505132\cdot10^{-2}\) & \(6.435832\cdot10^{-2}\) & \(1.1\cdot10^{-2}\) & \(160\) & \(46\,269\)\\
+\(W_2\) & diffuse & \(3.531298\cdot10^{-3}\) & \(3.531072\cdot10^{-3}\) & \(6.4\cdot10^{-5}\) & \(4\)   & \(694\)\\
+\midrule
+diffusive & peaked  & \(1.533851\cdot10^{-3}\) & \(1.533713\cdot10^{-3}\) & \(9.0\cdot10^{-5}\) & \(117\) & \(41\,085\)\\
+diffusive & creneau & \(1.680451\cdot10^{-3}\) & \(1.679785\cdot10^{-3}\) & \(4.0\cdot10^{-4}\) & \(144\) & \(43\,973\)\\
+diffusive & diffuse & \(6.321705\cdot10^{-5}\) & \(6.305976\cdot10^{-5}\) & \(2.5\cdot10^{-3}\) & \(6\)   & \(1\,835\)\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{tabular}{llcccc}
+\toprule
+metric & case & primal & dual & final \(\|\nabla\Phi\|\) & stopped by\\
+\midrule
+\(W_2\) & peaked  & \(17.2\) s & \(5.1\) s & \(4.4\cdot10^{-8}\) & \(k_{\max}\)\\
+\(W_2\) & creneau & \(14.0\) s & \(5.9\) s & \(1.0\cdot10^{-5}\) & \(k_{\max}\)\\
+\(W_2\) & diffuse & \(0.5\) s  & \(5.4\) s & \(4.8\cdot10^{-9}\) & \(\varepsilon_g\)\\
+\midrule
+diffusive & peaked  & \(12.7\) s & \(4.9\) s & \(9.3\cdot10^{-9}\) & \(\varepsilon_g\)\\
+diffusive & creneau & \(13.0\) s & \(4.9\) s & \(9.4\cdot10^{-9}\) & \(\varepsilon_g\)\\
+diffusive & diffuse & \(0.6\) s  & \(4.8\) s & \(6.8\cdot10^{-9}\) & \(\varepsilon_g\)\\
+\bottomrule
+\end{tabular}
+\caption{Algorithm~\ref{alg:newton} at \(M=63\), \(N=64\).  Above: the
+certified brackets, the number of outer iterations and the number of
+Hessian--vector products.  Below: the times of the primal solve and of the
+certification, the final mesh-normalized gradient, and whether the run stopped
+on the gradient tolerance or on the iteration cap.  Single machine, four
+threads, PyTorch 2.6.0.}
+\label{tab:newton}
+\end{table}
+
+On the peaked pair this is the wall clock of the splitting of
+Section~\ref{sec:splitting} for a gap three orders of magnitude smaller on the
+diffusive metric, with an iterate that stays feasible throughout.
+
+\section{What a diffusive geodesic looks like}
+\label{sec:geodesics}
+\label{ssec:geodesics}
+\label{sec:numerics}
+
+In this metric the flux is not the momentum: mass moves with \(-\partial_xm\),
+so a peak cannot translate.  The initial structure is dismantled where it
+stands and the target assembled where it stands, through a broad intermediate
+state.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figGEO_density.pdf}
+\caption{The six certified paths of Table~\ref{tab:newton}, \(\log_{10}\nu\),
+with \(W_2\) on the top row and the diffusive metric on the bottom row.}
+\label{fig:density}
+\end{figure}
+
+The exchange is carried by \(\kappa=m/(h\bar\nu)\), a velocity in \(W_2\) and a
+signed diffusivity here.  It takes two values of opposite sign, one on each arc
+joining the endpoints, with \(\langle\kappa^j,\one\rangle=0\) fixing their
+ratio: one arc diffuses and the other anti-diffuses.  Its sign changes sit
+where the density is smallest, because the constant eliminated in
+Section~\ref{sec:reduced} is a \(1/\bar\nu\)-weighted mean and places a zero of
+\(m^j\) near the minima of \(\bar\nu^j\).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figGEO_field.pdf}
+\caption{The eliminated field \(m/(h\omega)\) for the same six runs, with its
+zero level in black: a velocity on the top row, a signed diffusivity on the
+bottom row.  The scale of each panel is saturated at the \(98\)th percentile of
+the modulus.}
+\label{fig:field}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figGEO_profiles.pdf}
+\caption{Sections of \(\kappa\) at three times for the three diffusive runs.}
+\label{fig:profiles}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{3}{c}{diffusive} & \multicolumn{3}{c}{\(W_2\)}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+& peaked & creneau & diffuse & peaked & creneau & diffuse\\
+\midrule
+median & \(3.2\,\%\) & \(3.2\,\%\) & \(3.2\,\%\) & \(49.2\,\%\) & \(41.1\,\%\) & \(50.8\,\%\)\\
+\(q_{90}\) & \(6.5\,\%\) & \(9.7\,\%\) & \(40.3\,\%\) & \(81.1\,\%\) & \(72.6\,\%\) & \(100\,\%\)\\
+\midrule
+median \(|m/(h\omega)|\) & \(0.054\) & \(0.060\) & \(0.011\) & \(0.245\) & \(0.252\) & \(0.099\)\\
+\(q_{90}\) & \(0.081\) & \(0.104\) & \(0.021\) & \(0.441\) & \(0.380\) & \(0.159\)\\
+\(\max\) & \(0.148\) & \(0.207\) & \(0.051\) & \(0.519\) & \(0.780\) & \(0.162\)\\
+\bottomrule
+\end{tabular}
+\caption{Top: rank of the density at the sign changes of the field within its
+time slice, \(0\,\%\) being the smallest density of the slice.  Bottom: the
+distribution of the field itself.  Six runs of Table~\ref{tab:newton},
+\(M=63\), \(N=64\).}
+\label{tab:signchange}
+\end{table}
+
+What is intrinsic is the field, not the depth of the depressions that
+accompany its zeros: under refinement the distribution of \(\kappa\) is
+unchanged to three digits while the smallest density visits several orders of
+magnitude without a trend.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabular}{llcccc}
+\toprule
+family & & \(M=31\) & \(M=63\) & \(M=127\) & \(M=255\)\\
+\midrule
+peaked & median \(|\kappa|\) & \(0.0535\) & \(0.0537\) & \(0.0536\) & \(0.0537\)\\
+       & \(q_{90}|\kappa|\)  & \(0.0804\) & \(0.0807\) & \(0.0810\) & \(0.0808\)\\
+       & \(\max|\kappa|\)    & \(0.148\)  & \(0.148\)  & \(0.148\)  & \(0.148\)\\
+       & \(\min\nu\)         & \(8\cdot10^{-6}\) & \(2\cdot10^{-5}\) & \(5\cdot10^{-5}\) & \(5\cdot10^{-6}\)\\
+\addlinespace
+creneau & median \(|\kappa|\) & \(0.0596\) & \(0.0595\) & \(0.0595\) & \(0.0595\)\\
+        & \(q_{90}|\kappa|\)  & \(0.1051\) & \(0.1043\) & \(0.1049\) & \(0.1050\)\\
+        & \(\max|\kappa|\)    & \(0.204\)  & \(0.207\)  & \(0.205\)  & \(0.206\)\\
+        & \(\min\nu\)         & \(1\cdot10^{-5}\) & \(9\cdot10^{-6}\) & \(2\cdot10^{-5}\) & \(8\cdot10^{-6}\)\\
+\addlinespace
+diffuse & median \(|\kappa|\) & \(0.0113\) & \(0.0113\) & \(0.0113\) & \(0.0113\)\\
+        & \(q_{90}|\kappa|\)  & \(0.0212\) & \(0.0212\) & \(0.0211\) & \(0.0212\)\\
+        & \(\max|\kappa|\)    & \(0.052\)  & \(0.051\)  & \(0.051\)  & \(0.051\)\\
+        & \(\min\nu\)         & \(4\cdot10^{-4}\) & \(3\cdot10^{-4}\) & \(2\cdot10^{-4}\) & \(4\cdot10^{-4}\)\\
+\bottomrule
+\end{tabular}
+\caption{The three diffusive families under spatial refinement at \(N=64\),
+every run certified to a relative gap below \(10^{-3}\).}
+\label{tab:kapparefine}
+\end{table}
+
+\section{The gradient flow}
+\label{sec:flow}
+\label{ssec:jko}
+
+One step of the scheme minimises
+\begin{equation}\label{eq:jko}
+  \rho_{k+1}\in\operatorname*{argmin}_{\rho\in\Pp(\T)}
+  \Bigl\{\frac1{2\tau}\mathsf D_{\fr}^2(\rho_k,\rho)+\Fcal(\rho)\Bigr\},
+  \qquad
+  \mathsf D_{\fr}^2(\mu,\nu)=\inf\Bigl\{\int_\T\frac{m^2}{\nu}:\partial_{xx}m=\nu-\mu\Bigr\},
+\end{equation}
+the case \(N=1\) of \eqref{eq:discrete} with the weight frozen at the arrival
+density.  No geodesic is solved inside a step.  Under the hypotheses of
+Appendix~\ref{app:jko} and a positivity floor uniform in \(\tau\), the
+piecewise-constant interpolation converges to a weak solution of
+\(\partial_t\rho+\partial_{xx}(\rho\,\partial_{xx}\xi)=0\) with
+\(\xi=V+W*\rho+f'(\rho)\); for the Boltzmann entropy this is the DLSS equation.
+The floor is assumed, not derived.
+
+We use the periodic data of \cite{MRSSdlss},
+\begin{equation}\label{eq:matthes-datum}
+  \nu_0(x)=Z^{-1}\Bigl(\sqrt\varepsilon
+  +\bigl[\tfrac12(1+\cos2\pi x)\bigr]^{m}\Bigr)^{2},
+  \qquad\varepsilon=10^{-3},\quad m\in\{2,4,8,16\},
+\end{equation}
+at \(M=128\) with \(48\) steps on a logarithmic grid from \(10^{-6}\) to
+\(10^{-2}\), one preconditioned Newton solve per step, every step certified
+separately.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabular}{ccccccc}
+\toprule
+\(m\) & contrast & \(E(0)\) & \(E(T)\) & \(\max\) gap & median gap & gauge residual\\
+\midrule
+\(16\) & \(1064\) & \(1.7238\) & \(1.02\cdot10^{-9}\) & \(2.6\cdot10^{-8}\) & \(4.3\cdot10^{-16}\) & \(6.6\cdot10^{-12}\)\\
+\(8\)  & \(1064\) & \(1.4055\) & \(1.02\cdot10^{-9}\) & \(1.6\cdot10^{-8}\) & \(4.6\cdot10^{-16}\) & \(5.8\cdot10^{-12}\)\\
+\(4\)  & \(1064\) & \(1.0899\) & \(9.92\cdot10^{-10}\) & \(1.9\cdot10^{-7}\) & \(4.0\cdot10^{-16}\) & \(2.5\cdot10^{-12}\)\\
+\(2\)  & \(1064\) & \(0.7869\) & \(9.16\cdot10^{-10}\) & \(8.8\cdot10^{-9}\) & \(4.9\cdot10^{-16}\) & \(1.5\cdot10^{-12}\)\\
+\bottomrule
+\end{tabular}
+\caption{The four data \eqref{eq:matthes-datum} at \(M=128\), \(48\)
+logarithmic steps.  ``Gap'' is the per-step certified relative gap.  Its most
+negative value is \(-2\cdot10^{-8}\), reached at the last steps, where the step
+value itself is of order \(10^{-9}\): that is the roundoff of the transforms,
+visible because the primal solves are exact to machine precision.  The gauge
+residual is \(\max_k|\langle\kappa^k,\one\rangle|\).}
+\label{tab:jko}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figJKO_sweep.png}
+\caption{The four data \eqref{eq:matthes-datum} and their flows.  Left: the
+initial densities; the exponent sets the width of the bump, the contrast being
+the same for all four.  Middle: the certified relative gap of every step.
+Right: the entropy along the four flows.}
+\label{fig:jkosweep}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabular}{cccc}
+\toprule
+\(\max_x|\nu_m(t)-\nu_{16}(t)|\) & \(t=1.05\cdot10^{-5}\) & \(t=1.10\cdot10^{-4}\) & \(t=1.16\cdot10^{-3}\)\\
+\midrule
+\(m=8\) & \(0.224\) & \(0.012\) & \(0.001\)\\
+\(m=4\) & \(0.737\) & \(0.062\) & \(0.005\)\\
+\(m=2\) & \(1.522\) & \(0.201\) & \(0.017\)\\
+\bottomrule
+\end{tabular}
+\caption{Distance between the flows started from the four data
+\eqref{eq:matthes-datum}.}
+\label{tab:jkosweep}
+\end{table}
+
+\begin{remark}[One step is easier than a geodesic]\label{rem:jkoeasier}
+The entropy contributes a zeroth-order term to the Hessian of one step, so its
+condition number is bounded independently of \(M\); the geodesic problem has no
+such term.  A warm-started quasi-Newton solve per step also reaches these
+flows, three to four times slower and with per-step gaps around \(10^{-12}\)
+instead of \(10^{-16}\), and its disadvantage grows as the first step is made
+smaller.
+\end{remark}
+
+\begin{remark}[Why the time grid is logarithmic]\label{rem:logtime}
+Linearised at the uniform state, mode \(k\) decays like \(e^{-(2\pi k)^4t}\),
+so the relaxation times span \(7.2\) decades at \(M=128\) and the flow visits
+them all: the metric speed \((\int\rho\kappa^2)^{1/2}\) falls from
+\(3.9\cdot10^{2}\) to \(1.8\cdot10^{-3}\), and the discrete arc length
+accumulates \(28\,\%\) of its total by \(t=10^{-4}\) and \(85\,\%\) by
+\(10^{-3}\).  A geodesic calls for the opposite choice: its action is
+equidistributed over the slices, to within \(0.02\,\%\) on the certified
+\emph{peaked} path.
+\end{remark}
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabular}{lccc}
+\toprule
+grid & steps & error in the transient & error at \(t=10^{-2}\)\\
+\midrule
+uniform & \(48\) & no node before \(t\approx2\cdot10^{-4}\) & \(4.2\cdot10^{-7}\)\\
+logarithmic & \(48\) & \(3.4\cdot10^{-1}\) & \(6.2\cdot10^{-5}\)\\
+logarithmic, capped & \(65\) & \(3.4\cdot10^{-1}\) & \(2.0\cdot10^{-6}\)\\
+\bottomrule
+\end{tabular}
+\caption{Three time grids for the flow \(m=16\), measured against a reference
+with \(400\) steps in the supremum norm.}
+\label{tab:timegrid}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figJKO_timegrid.png}
+\caption{Left: distance to the reference along the flow \(m=16\) for the three
+grids of Table~\ref{tab:timegrid}.  Right: the linearized relaxation times of
+the discrete operator, which span \(7.2\) decades.}
+\label{fig:jkotime}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figJKO_flow.png}
+\caption{The flow \(m=16\): the density on a logarithmic time axis, five
+density profiles, and the signed diffusivity \(\kappa\).}
+\label{fig:jkoflow}
+\end{figure}
+
+The scheme decreases the entropy at every step and does not preserve the
+pointwise order.  Fourth-order diffusion has no comparison principle, and the
+computation exhibits the failure: the pointwise minimum digs below its initial
+value by a factor between \(1.7\) and \(3.6\), inside the transient that the
+logarithmic grid resolves and a uniform grid of the same cost does not reach.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabular}{cccc}
+\toprule
+\(m\) & \(\min\nu_0\) & deepest \(\min_x\nu\) & attained at\\
+\midrule
+\(16\) & \(9.158\cdot10^{-3}\) & \(2.853\cdot10^{-3}\) & \(t=3.40\cdot10^{-5}\)\\
+\(8\)  & \(6.520\cdot10^{-3}\) & \(1.828\cdot10^{-3}\) & \(t=2.80\cdot10^{-5}\)\\
+\(4\)  & \(4.658\cdot10^{-3}\) & \(1.379\cdot10^{-3}\) & \(t=1.89\cdot10^{-5}\)\\
+\(2\)  & \(3.354\cdot10^{-3}\) & \(1.984\cdot10^{-3}\) & \(t=5.83\cdot10^{-6}\)\\
+\bottomrule
+\end{tabular}
+\caption{Failure of the minimum principle on the four data
+\eqref{eq:matthes-datum}: the pointwise minimum first decreases, by a factor
+between \(1.7\) and \(3.6\), while the entropy decreases monotonically.  It
+stays at \(x=1/2\), the near-vacuum point of the datum, in every run, and no
+run overshoots the maximum.}
+\label{tab:minprinciple}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figJKO_profiles.pdf}
+\caption{Density profiles along the four flows, on a logarithmic scale, graded
+by time from dark to light; the dashed line is the initial minimum of each
+datum.  Every plateau digs below its own initial level before filling.}
+\label{fig:jkoprofiles}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.6\textwidth]{figJKO_minimum.pdf}
+\caption{The pointwise minimum relative to its initial value along the four
+flows.  Its time axis locates the episode: the minimum reaches its deepest
+value between \(6\cdot10^{-6}\) and \(3\cdot10^{-5}\), returns to its initial
+level before \(7\cdot10^{-5}\), and ends two orders of magnitude above it.}
+\label{fig:jkomin}
+\end{figure}
+
+\appendix
+
+\input{AppGeodesicProof}
+
+\input{AppJKOProof}
+
+\input{AppTechnical}
+
+\input{AppAlgorithms}
+
+\input{AppGuide}
+
+\printbibliography
+
+\end{document}

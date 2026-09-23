@@ -116,7 +116,7 @@ factor \(D\mathcal S\).  Since
 by a node with \(\nu_i\) small is of order \(\nu_i^2\) times the curvature
 \(1/\nu_i\) of the integrand, hence of order \(\nu_i\): where the unreduced
 problem is stiff, the parametrized one is flat.  Vacuum produces flat directions instead of stiff ones.  The ratio of the
-extreme curvatures is not improved by the chart: a stiffness of order
+extreme curvatures is not improved by the parametrization: a stiffness of order
 \(1/\nu_i\) becomes a flatness of order \(\nu_i\), and the condition number
 still degrades like the inverse of the smallest density, now through its
 smallest eigenvalue rather than its largest.
@@ -142,7 +142,7 @@ two terms,
   \Phi''(\psi)=D\mathcal S(\psi)^*\,J''(\nu)\,D\mathcal S(\psi)+R(\psi),
   \qquad \nu=\mathcal S(\psi),
 \end{equation}
-where \(R(\psi)\) collects the second derivatives of the chart contracted with
+where \(R(\psi)\) collects the second derivatives of the parametrization contracted with
 \(\nabla J(\nu)\).  The first term is positive semidefinite whenever \(J\) is
 convex, and is the pullback of the operator analyzed in
 Section~\ref{sec:slow}.  The second is indefinite in general and vanishes at
@@ -171,7 +171,7 @@ convergence is quadratic near a positive nondegenerate solution, for either
 model; see \cite{BBVnewton}, where the algorithm and its analysis are given in
 full.
 
-The positive model is a sum over the time slabs of spatial operators
+The positive model is a sum over the time time slices of spatial operators
 \(\Cop^*W\Cop\), with \(W\) the weighted form of \eqref{eq:weighted-centred};
 each of them is inverted exactly, and the preconditioner for the inner solves is
 built from that inverse.
@@ -230,7 +230,7 @@ multiplier, and a Krylov method applies it in that form.
 \label{ssec:criteria}
 
 The gradient of \(\Phi\) is not a reliable measure of optimality here, for a
-reason specific to the chart.  By Proposition~\ref{prop:softmax}(i),
+reason specific to the parametrization.  By Proposition~\ref{prop:softmax}(i),
 \(\nabla\Phi(\psi)^j=D\mathcal S(\psi^j)\nabla J(\nu)^j\), that is,
 componentwise,
 \begin{equation}\label{eq:gradient-screening}
@@ -266,10 +266,10 @@ Minimization over the momentum is pointwise: for \(r>0\) and \(s\in\R\),
   \qquad\text{attained at } m=-hrs,
 \]
 applied with \(r=\omega^j_i\) and \(s=(L^*\chi^j)_i\).  Hence
-\(m^j=-h\omega^jL^*\chi^j\) and the slab \(j\) contributes
+\(m^j=-h\omega^jL^*\chi^j\) and the time slice \(j\) contributes
 \(-\frac h2\langle(L^*\chi^j)^2,\omega^j\rangle\), the square being
 componentwise, which for \(\theta=\frac12\) is
-\(-\frac h4\langle(L^*\chi^j)^2,\nu^j+\nu^{j+1}\rangle\): each slab charges
+\(-\frac h4\langle(L^*\chi^j)^2,\nu^j+\nu^{j+1}\rangle\): each time slice charges
 half of that term to each of its two nodes.  What remains is linear in every
 node, with coefficient
 \begin{equation}\label{eq:dual-R}
