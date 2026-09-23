@@ -1,0 +1,398 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newcommand{\T}{\mathbb T}
+\newcommand{\R}{\mathbb R}
+\newcommand{\A}{\mathcal A}
+\newcommand{\E}{\mathcal E}
+\newcommand{\Pp}{\mathcal P}
+\newcommand{\M}{\mathcal M}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\dx}{\Delta x}
+
+\title{Signed Diffusive Optimal Transport: Discrete Geodesics and Gradient Flows\\[2pt]
+  \large A summary}
+\author{Aymeric Baradat \and Jean-David Benamou \and Fran\c{c}ois-Xavier Vialard}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+{\bf  Introducing  a computable discretisation of the signed diffusive geodesic
+variational problem: }  \\
+
+On \(\T=\R/\mathbb Z\), for \(\mu\in\Pp(\T)\) and \(m\) a finite signed measure,
+\begin{equation}\label{eq:action}
+  \A(\mu,m)=\frac12\int_\T\Bigl|\frac{\dd m}{\dd\mu}\Bigr|^2\dd\mu
+  \quad(+\infty\text{ unless }m\ll\mu),
+\end{equation}
+and, \(L\) being a real Fourier multiplier with \(p(0)=0\),
+\begin{equation}\label{eq:continuum}
+  \E_L(\mu^0,\mu^1)
+  =\inf\Bigl\{\int_0^1\A(\mu_t,m_t)\,\dd t
+   \ :\ \partial_t\mu_t=Lm_t,\ \mu_0=\mu^0,\ \mu_1=\mu^1\Bigr\}.
+\end{equation}
+For \(L=-\partial_x\) the constraint is the continuity equation and
+\eqref{eq:continuum} is the classical Benamou--Brenier formula \cite{BB2000},
+with \(2\E_L=W_2^2\).  For \(L=\partial_{xx}\) the constraint is
+\(\partial_t\rho=\partial_{xx}m\): mass moves with \(-\partial_xm\), and
+\(m=\rho\kappa\) turns \eqref{eq:action} into \(\frac12\iint\rho\kappa^2\), with
+\(\kappa\) of unrestricted sign --- diffusion where \(\kappa>0\),
+anti-diffusion where \(\kappa<0\).  Then \(2\E_L\) is the squared diffusive
+transport distance of \cite{MRS}. \\ 
+
+{\bf We use the time discretisation:}  With \(N\ge1\), \(h=1/N\), \(t_j=jh\), a discrete
+path is \(\nu^0,\dots,\nu^N\in\Pp(\T)\) and \(m^0,\dots,m^{N-1}\in\M(\T)\) with
+\(Lm^j=\nu^{j+1}-\nu^j\); writing \(\bar\nu^j=(\nu^j+\nu^{j+1})/2\),
+\begin{equation}\label{eq:discrete}
+  \E_{L,N}(\mu^0,\mu^1)
+  =\inf\Bigl\{\sum_{j=0}^{N-1}\frac1h\,\A(\bar\nu^j,m^j)
+   \ :\ \nu^0=\mu^0,\ \nu^N=\mu^1,\ Lm^j=\nu^{j+1}-\nu^j\Bigr\}.
+\end{equation}
+The definition of \(\bar\nu^j\) makes the discrete quantities admissible for the
+constraint of \eqref{eq:continuum}. \\
+
+{\bf Under this choice we have:} 
+
+\begin{theorem}
+Let \(L=\partial_{xx}\).  For all \(\mu^0,\mu^1\in\Pp(\T)\), the discrete
+actions are equicoercive and \(\Gamma\)-converge to the continuum action on
+\(C_{\mathrm w}([0,1];\Pp(\T))\).  In particular
+\begin{equation}\label{eq:gamma}
+  \lim_{N\to\infty}\E_{L,N}(\mu^0,\mu^1)=\E_L(\mu^0,\mu^1)<\infty,
+\end{equation}
+the infima are attained for \(N\) large, and every cluster point of an
+asymptotically minimising sequence of discrete paths is a continuum minimiser.
+\end{theorem}
+\noindent See \cite[Theorem~2.6 and Proposition~2.7]{paper}.\\
+
+{\bf In space the discretisation is spectral:} \(M\) points on \(\T\), \(L\)
+truncated to modes \(|k|\le(M-1)/2\) and densities carried as nodal masses.  The
+structure of \eqref{eq:discrete} survives --- the constraint holds exactly on
+each time slice, with the same midpoint weight --- so the discrete problem is convex. \\
+
+{\bf Rate of convergence.}  None is proved for \(\E_L\).  The constraint in
+\eqref{eq:discrete} is exact --- affine nodes with the constant momentum
+\(m^j/h\) satisfy \(\partial_t\mu=Lm\) at every time --- and what is modified
+is the action, the density being evaluated at the midpoint instead of
+integrated across the slice, a midpoint rule.  The computed values increase
+like \(h^2\).  Refining one variable at a time on the peaked
+pair, in the diffusive metric, gives the certified upper bounds
+
+\begin{center}\small
+\begin{tabular}{rll@{\qquad}rll}
+\toprule
+\multicolumn{3}{c}{time, \(M=63\)} & \multicolumn{3}{c}{space, \(N=64\)}\\
+\cmidrule(lr){1-3}\cmidrule(lr){4-6}
+\(N\) & \(J\) & ratio & \(M\) & \(J\) & ratio\\
+\midrule
+\(32\)  & \(1.5335452\cdot10^{-3}\) &          & \(31\)  & \(1.5332510\cdot10^{-3}\) & \\
+\(64\)  & \(1.5338473\cdot10^{-3}\) & \(4.34\) & \(63\)  & \(1.5338561\cdot10^{-3}\) & \\
+\(128\) & \(1.5339214\cdot10^{-3}\) & \(4.07\) & \(127\) & \(1.5340518\cdot10^{-3}\) & \(3.09\)\\
+\(256\) & \(1.5339408\cdot10^{-3}\) & \(3.84\) & \(255\) & \(1.5341006\cdot10^{-3}\) & \(4.01\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+the ratio being that of successive increments, so that \(4\) is second order.
+These runs are not in \cite{paper}, which refines the distribution of
+\(\kappa\) rather than the value \cite[Table~5]{paper}.  For the first-order problem the known rates are
+\(O(\sqrt h)\) with no hypothesis on the data \cite{IL} and \(O(h)\) when the
+optimal density is smooth and bounded below; for the ballistic formulation of
+the quadratic porous medium equation, whose constraint is also second order in
+space, \(O(\tau^2+\dx^2)\) is proved with no relation between the two steps
+\cite{MS}. \\
+
+{\bf Classical proximal splittings fail to converge on a reasonable budget:}
+
+On the ``peaked
+pair'' test case at \(M=63\), \(N=64\), let \(g(\ell)\) be the certified relative primal/dual gap of the
+Douglas--Rachford iterate after \(\ell\) iterations \cite[Tables~2 and~3]{paper}:
+
+\begin{center}\small
+\begin{tabular}{lcccccr}
+\toprule
+& \multicolumn{4}{c}{\(g(2\ell)/g(\ell)\) at \(\ell=\)} & & \\
+\cmidrule(lr){2-5}
+metric & \(1.6\cdot10^{3}\) & \(3.1\cdot10^{3}\) & \(6.2\cdot10^{3}\) & \(1.25\cdot10^{4}\)
+ & fit & \(\ell\) for \(g=10^{-5}\)\\
+\midrule
+\(W_2\) & \(1.75\) & \(2.01\) & \(2.71\) & \(3.34\) & \(1.9\cdot10^{4}\ell^{-1.58}\) & \(7.6\cdot10^{5}\) (10 min)\\
+diffusive & \(1.01\) & \(2.41\) & \(2.19\) & \(1.98\) & \(3.2\cdot10^{3}\ell^{-1.03}\) & \(1.8\cdot10^{8}\) (38 h)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+On the diffusive metric doubling the iterations halves the
+gap: the decay is sublinear in \(\ell\), so accuracy cannot be bought with time.
+After \(25\,000\) iterations the gap is still \(9.5\cdot10^{-2}\). \\
+
+
+{\bf Restriction to positive densities and elimination of the momentum.}
+
+In the sequel we will work with a smooth objective function and 
+design a Newton-Krylov method. The pathology of proximal splitting
+will  also be read on the condition number of the cost Hessian. \\
+
+The perspective function 
+\(m^2/\bar\nu\) is non-differentiable exactly at \(\bar\nu=0\), so we restrict to solutions 
+where  \(\bar\nu>0\).
+Since \(p(0)=0\), the kernel of \(L\) is the constants and \(\Delta\nu^j\) has
+zero mean, so
+\[
+  m^j=\mathcal C\Delta\nu^j+c^j,
+  \qquad \mathcal C=L^{-1}\ \text{on zero-mean functions},\ c^j\in\R,
+\]
+and the cost of the slice is a quadratic in the single scalar \(c^j\),
+minimised at
+\[
+  c^j=-\Bigl(\int_\T\frac{\mathcal C\Delta\nu^j}{\bar\nu^j}\Bigr)
+       \Bigl(\int_\T\frac{1}{\bar\nu^j}\Bigr)^{-1}.
+\]
+Substituting,
+\begin{equation}\label{eq:reduced}
+  J(\nu)=\sum_{j=0}^{N-1}\frac1{2h}
+  \left[
+    \int_\T\frac{(\mathcal C\Delta\nu^j)^2}{\bar\nu^j}
+    -\Bigl(\int_\T\frac{\mathcal C\Delta\nu^j}{\bar\nu^j}\Bigr)^{\!2}
+     \Bigl(\int_\T\frac{1}{\bar\nu^j}\Bigr)^{\!-1}
+  \right],
+\end{equation}
+the bracket being the \(1/\bar\nu^j\)-weighted variance of
+\(\mathcal C\Delta\nu^j\) \cite[Lemma~4.2]{paper}.  Nothing is approximated: same minimiser, same
+value.  The non-smooth term disappears with \(m\), leaving a smooth convex
+function of the path alone, whose Hessian can be diagonalised at a reference
+path. \\
+
+{\bf Fourier diagonalisation of the Hessian: }
+
+At the constant path
+\(\nu^j\equiv1\) the Hessian of \eqref{eq:reduced} diagonalises, with
+eigenvectors \(\sin(\pi nj/N)\,e_k\), \(e_k\) a Fourier mode, and eigenvalues
+\begin{equation}\label{eq:spectrum}
+  \lambda_{k,n}=\frac1h\,|p(k)|^{-2}\,4\sin^2\!\Bigl(\frac{\pi n}{2N}\Bigr),
+  \qquad 1\le|k|\le K=\tfrac{M-1}2,\quad 1\le n\le N-1,
+\end{equation}
+\cite[Proposition~4.7]{paper}, so that
+\(\kappa=(p_{\max}/p_{\min})^2\cot^2(\pi/2N)\): this is
+\(K^2\cot^2(\pi/2N)\) for \(L=-\partial_x\) and \(K^4\cot^2(\pi/2N)\) for
+\(L=\partial_{xx}\).  At \(M=127\), \(N=64\), \(\sqrt\kappa\) is
+\(2.6\cdot10^3\) against \(1.6\cdot10^5\): inverting a second-order operator
+instead of a first-order one multiplies it by \(K\).
+
+A large \(\kappa\) means that some directions are very flat while others are
+stiff, and a proximal splitting method  has one scalar step size for all of them: a step that
+moves the flat directions is far too large for the stiff ones.  For the two
+factors in \eqref{eq:spectrum} this is curable, as they are constant
+coefficient and diagonal in the same basis. When considering the non constant multiplicative 
+ weight \(1/\bar\nu\) it is not:
+it is stiff wherever the density is small, and being a multiplication operator
+it couples all the modes, so no Fourier multiplier can precondition it.  If the
+density is \(\varepsilon\) at two points and of order one at two others the same
+distance apart, then whatever Fourier multiplier is used the preconditioned
+condition number is at least \(1/\varepsilon\) \cite[Proposition~4.10]{paper} . \\
+
+
+{\bf A non-convex change of variable.}
+To mitigate the difficulty linked to small or vanishing densities, write each
+free node of the grid as
+\begin{equation}\label{eq:softmax}
+  \nu=\mathcal S(\psi)=\frac{e^{\psi}}{\langle e^{\psi},\one\rangle},
+  \qquad
+  D\mathcal S(\psi)u=\nu\odot u-\nu\,\langle\nu,u\rangle ,
+\end{equation}
+\(\odot\) being the pointwise product.  Positivity is then built in and no
+constraint is left, \(J\circ\mathcal S\) is smooth on the whole space, and the
+objective is untouched --- unlike a barrier, which solves a perturbed problem
+and has to be driven to zero.  Convexity is lost, but nothing else is: the
+critical points of \(J\circ\mathcal S\) are exactly the minimisers of \(J\) and
+the two infima coincide, and at a critical point
+\(\nabla^2(J\circ\mathcal S)=D\mathcal S^{*}J''D\mathcal S\)
+\cite[Propositions~5.1 and~5.2]{paper}.  The curvature carried by a node with
+\(\nu_i\) small becomes of order \(\nu_i\) instead of \(1/\nu_i\): vacuum turns
+from a stiff direction into a flat one, and is pushed to infinity in \(\psi\). 
+So except for convexity the new formulation in \(\psi\) is more robust than classical barrier methods, which bias the solution. \\
+
+{\bf A global/local Newton--Krylov method.}
+The non convexity sounds like bad news but having a look at the full Hessian
+suggests a fix.
+  With the weighted centred norm
+\(\|f\|_\omega^2=\min_{c}\langle(f+c)^2/\omega,\one\rangle\), so that
+\eqref{eq:reduced} reads
+\(J(\nu)=\sum_j\frac1{2h}\|\mathcal C\Delta\nu^j\|^2_{\bar\nu^j}\), and with
+\(\kappa^j=m^j/(h\bar\nu^j)\),
+\begin{equation}\label{eq:hessian}
+  J''(\nu)[w,w]=\sum_{j=0}^{N-1}\frac1h
+  \Bigl\|\mathcal C\Delta w^j-\frac h2\,\kappa^j(w^j+w^{j+1})\Bigr\|^2_{\bar\nu^j},
+\end{equation}
+a sum of squares, and in $\psi$
+\[
+  \nabla^2(J\circ\mathcal S)(\psi)[u,u]
+  =J''(\nu)\bigl[D\mathcal S u,D\mathcal S u\bigr]
+   +\bigl\langle\nabla J(\nu),D^2\mathcal S(\psi)[u,u]\bigr\rangle,
+\]
+the second term vanishing at a critical point.
+
+The first term is a Gram form: \(J''\) is positive on admissible paths, so
+\(D\mathcal S^{*}J''D\mathcal S\) is positive semidefinite at every \(\psi\),
+and its constant-coefficient part is the spectrum \eqref{eq:spectrum}, which is
+preconditioned by the space--time multiplier --- diagonal in the same basis,
+the sine transform in time and the Fourier transform in space --- with entries
+\begin{equation}\label{eq:precond}
+  \langle\nu\rangle\,\frac{\dx}{h}\,4\sin^2\!\Bigl(\frac{\pi n}{2N}\Bigr)|p(k)|^{-2}
+  +\dx\,h\,\langle\bar\nu\kappa^2\rangle\cos^2\!\Bigl(\frac{\pi n}{2N}\Bigr),
+\end{equation}
+\(\langle\nu\rangle\) being the mean density of the current path and
+\(\langle\bar\nu\kappa^2\rangle\) its mean kinetic energy, floored at
+\(10^{-3}\) of the largest entry: the first term is \eqref{eq:spectrum} scaled
+by the mean density, the second accounts for the \(\kappa^j\) terms of
+\eqref{eq:hessian}. {\em It therefore
+gives a descent direction everywhere, and it is the model used far from the
+solution, with a line search.  The second term has no sign and is kept only
+once the iterate has reached a neighbourhood where the full Hessian is
+reliable, which is where the step becomes the Newton step}. Since that term
+vanishes at the solution, the two models agree there and the local convergence
+is Newton's.
+
+On the same three endpoint pairs, at \(M=63\), \(N=64\) \cite[Table~1]{paper}:
+
+\begin{center}\small
+\begin{tabular}{llrrrr}
+\toprule
+metric & pair & rel.\ gap & outer & products & time\\
+\midrule
+\(W_2\) & peaked  & \(2.4\cdot10^{-5}\) & \(160\) & \(58\,823\) & \(17.2\) s\\
+\(W_2\) & creneau & \(1.1\cdot10^{-2}\) & \(160\) & \(46\,269\) & \(14.0\) s\\
+\(W_2\) & diffuse & \(6.4\cdot10^{-5}\) & \(4\)   & \(694\)     & \(0.5\) s\\
+\addlinespace
+diffusive & peaked  & \(9.0\cdot10^{-5}\) & \(117\) & \(41\,085\) & \(12.7\) s\\
+diffusive & creneau & \(4.0\cdot10^{-4}\) & \(144\) & \(43\,973\) & \(13.0\) s\\
+diffusive & diffuse & \(2.5\cdot10^{-3}\) & \(6\)   & \(1\,835\)  & \(0.6\) s\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+On the peaked pair this is the same wall clock as the splitting for a gap three
+orders of magnitude smaller on the diffusive metric, with an iterate that stays
+feasible.  The diffusive runs stop on the gradient tolerance; the two \(W_2\)
+runs stop on the iteration cap. \\
+
+
+
+{\bf Dual Gap used as Convergence certificate} Remark that under the change of variable 
+ the gradient is screened by the density: since
+\(\nabla(J\circ\mathcal S)=D\mathcal S\,\nabla J\), a stationarity defect of
+order one carried by a node where \(\nu_i=10^{-8}\) enters the gradient at size
+\(10^{-8}\), which is the tolerance itself.  Second, even where no node is
+depleted, the problem is not strongly convex --- the Hessian
+\eqref{eq:hessian} has flat directions --- so no gradient bounds the distance
+from the computed value to the optimum.
+
+Dualising \eqref{eq:discrete} with multipliers \(\chi^j\), the momentum
+minimises out pointwise, \(m^j=-h\bar\nu^jL^{*}\chi^j\), what is left is linear
+in each interior node, and the minimum of a linear form on the simplex is its
+smallest entry: the dual functional \(\mathcal D\) is explicit.  Weak duality
+gives \(\mathcal D(\chi)\le J_*\le J(\nu)\), the upper bound being the action of
+the computed path \cite[Proposition~5.4]{paper}, and the reported number is the
+relative width of that bracket: a bound on the value, for the fixed grid,
+needing nothing from the gradient.  \(\mathcal D\) is not used as a solver ---
+it is nonsmooth, one minimum per time slice, and it returns no path.\\
+
+{\bf Extension to Diffusive metric  gradient flow.}  \\
+
+For an energy
+\(\mathcal F(\rho)=\int_\T V\rho+\frac12\int_\T(W*\rho)\rho+\int_\T f(\rho)\),
+one step of the scheme is
+\begin{equation}\label{eq:jko}
+  \rho_{k+1}\in\operatorname*{argmin}_{\rho\in\Pp(\T)}
+  \Bigl\{\frac1{2\tau}\mathsf D_{}^2(\rho_k,\rho)+\mathcal F(\rho)\Bigr\},
+  \qquad
+  \mathsf D_{}^2(\mu,\nu)=\inf\Bigl\{\int_\T\frac{m^2}{\nu}
+   \ :\ \partial_{xx}m=\nu-\mu\Bigr\}.
+\end{equation}
+
+{\bf One time slice dsicretisation is enough.}  \eqref{eq:jko}  is \eqref{eq:discrete}
+with  \(N=1\),
+\(\bar\nu=\rho_{k+1}\). No geodesic is solved inside a
+step, the metric being replaced by its one-slice form with the weight frozen at
+the arrival density.  That linearisation is asymmetric and obeys no triangle
+inequality.\\
+
+{\bf It still converges to the right equation.}  Under \(f\) strictly convex
+and superlinear, \(V,W\in C^2\), and a positivity floor uniform in \(\tau\),
+the piecewise-constant interpolation of \eqref{eq:jko} converges strongly in
+\(L^1\), along a subsequence, to a weak solution of
+\(\partial_t\rho+\partial_{xx}\bigl(\rho\,\partial_{xx}\xi\bigr)=0\) with
+\(\xi=V+W*\rho+f'(\rho)\) \cite[Theorem~3.1]{paper}; for the Boltzmann entropy
+this is the DLSS equation \cite[Corollary~3.2]{paper}.  Note that a positive 
+ floor assumption on the density is neeeded.\\
+
+{\bf The preconditonned Newton--Krylov machinery is not compulsory.}  Each step is one convex
+problem in one density, in the same chart \eqref{eq:softmax}, and the entropy
+adds a zeroth-order term to the Hessian: \(\kappa\) stays bounded independently
+of \(M\). Some of the bad conditionning of the geodesic case is absent.  A
+warm-started limited-memory quasi-Newton works. solve per step is enough. 
+We can also keep the geodesic solver which seems more accurate and faster. 
+  The dual is also easier --- the Legendre transform of the
+entropy on the mass shell is a log-sum-exp, hence smooth, so the certificate
+needs no smoothing continuation and every step is bracketed separately
+\cite[Table~6]{paper}.\\
+
+{\bf Spectral analysis fixes the time grid.}  Linearised at the uniform state,
+mode \(k\) decays like \(e^{-(2\pi k)^4t}\), so the relaxation times
+\((2\pi k)^{-4}\) span \(7.2\) decades at \(M=128\), and the flow visits them
+all: the metric speed \(\bigl(\int_\T\rho\kappa^2\bigr)^{1/2}\), the distance
+covered per unit time, falls from
+\(3.9\cdot10^{2}\) to \(1.8\cdot10^{-3}\), and the discrete arc length
+accumulates \(28\,\%\) of its total by \(t=10^{-4}\) and \(85\,\%\) by
+\(10^{-3}\) \cite[Remark~6.2]{paper}.  The grid must therefore be logarithmic:
+a uniform grid of the same cost has no node before \(t\approx2\cdot10^{-4}\)
+\cite[Table~8]{paper} and misses the episode where the minimum principle fails,
+the density digging to a third of its initial minimum before filling
+\cite[Table~9]{paper}.  A geodesic calls for the opposite choice, its action
+being equidistributed over the slices.
+
+\begin{thebibliography}{5}
+\bibitem{BB2000}
+J.-D. Benamou and Y.~Brenier.
+\newblock A computational fluid mechanics solution to the Monge--Kantorovich
+  mass transfer problem.
+\newblock \emph{Numerische Mathematik}, 84(3):375--393, 2000.
+
+\bibitem{MRS}
+D.~Matthes, E.-M. Rott, and A.~Schlichting.
+\newblock Diffusive transport on the real line: semi-contractive gradient flows
+  and their discretization.
+\newblock \emph{Nonlinearity}, 38(11):115005, 2025.
+
+\bibitem{IL}
+S.~Ishida and H.~Lavenant.
+\newblock Quantitative convergence of a discretization of dynamic optimal
+  transport using the dual formulation.
+\newblock \emph{Found. Comput. Math.}, 26(1):349--384, 2026.
+
+\bibitem{MS}
+J.-M. Mirebeau and E.~Stampfli.
+\newblock Discretization and convergence of the ballistic Benamou--Brenier
+  formulation of the porous medium and Burgers' equations.
+\newblock \emph{ESAIM Math. Model. Numer. Anal.}, 60(2):727--759, 2026.
+
+\bibitem{paper}
+A.~Baradat, J.-D. Benamou, and F.-X. Vialard.
+\newblock Signed diffusive optimal transport: discrete geodesics and gradient
+  flows.
+\newblock Draft, 2026.  The numbers refer to the current draft.
+\end{thebibliography}
+
+\end{document}

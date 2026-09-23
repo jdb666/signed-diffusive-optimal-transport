@@ -3,8 +3,7 @@
 
 The geodesic runs use Algorithm~\ref{alg:newton} with the parameters of
 Section~\ref{ssec:firstcomparison}; the gradient-flow runs use the same
-parametrization with a warm-started limited-memory quasi-Newton solver, one
-solve per step.  Both are certified by the bracket of
+parametrization with one preconditioned Newton solve per step.  Both are certified by the bracket of
 Section~\ref{ssec:criteria}.  Appendix~\ref{app:code} describes the code, and the
 two notebooks that produce every table and figure of this section.
 
@@ -159,15 +158,17 @@ run.
 \toprule
 \(m\) & contrast & \(E(0)\) & \(E(T)\) & \(\max\) gap & median gap & gauge residual\\
 \midrule
-\(16\) & \(1064\) & \(1.7238\) & \(1.02\cdot10^{-9}\) & \(2.4\cdot10^{-7}\) & \(4.2\cdot10^{-12}\) & \(3.5\cdot10^{-12}\)\\
-\(8\)  & \(1064\) & \(1.4055\) & \(1.02\cdot10^{-9}\) & \(4.8\cdot10^{-7}\) & \(5.4\cdot10^{-12}\) & \(4.4\cdot10^{-12}\)\\
-\(4\)  & \(1064\) & \(1.0899\) & \(9.92\cdot10^{-10}\) & \(3.9\cdot10^{-7}\) & \(3.7\cdot10^{-12}\) & \(3.7\cdot10^{-12}\)\\
-\(2\)  & \(1064\) & \(0.7869\) & \(9.16\cdot10^{-10}\) & \(8.5\cdot10^{-8}\) & \(1.5\cdot10^{-12}\) & \(1.2\cdot10^{-12}\)\\
+\(16\) & \(1064\) & \(1.7238\) & \(1.02\cdot10^{-9}\) & \(2.6\cdot10^{-8}\) & \(4.3\cdot10^{-16}\) & \(6.6\cdot10^{-12}\)\\
+\(8\)  & \(1064\) & \(1.4055\) & \(1.02\cdot10^{-9}\) & \(1.6\cdot10^{-8}\) & \(4.6\cdot10^{-16}\) & \(5.8\cdot10^{-12}\)\\
+\(4\)  & \(1064\) & \(1.0899\) & \(9.92\cdot10^{-10}\) & \(1.9\cdot10^{-7}\) & \(4.0\cdot10^{-16}\) & \(2.5\cdot10^{-12}\)\\
+\(2\)  & \(1064\) & \(0.7869\) & \(9.16\cdot10^{-10}\) & \(8.8\cdot10^{-9}\) & \(4.9\cdot10^{-16}\) & \(1.5\cdot10^{-12}\)\\
 \bottomrule
 \end{tabular}
 \caption{The four data \eqref{eq:matthes-datum} at \(M=128\), \(48\)
-logarithmic steps.  ``Gap'' is the per-step certified relative gap; no step has
-a gap below \(-10^{-9}\), the declared tolerance of the transforms.  The gauge
+logarithmic steps.  ``Gap'' is the per-step certified relative gap.  Its most
+negative value is \(-2\cdot10^{-8}\), reached at the last steps, where the step
+value itself is of order \(10^{-9}\): that is the roundoff of the transforms,
+visible because the primal solves are exact to machine precision.  The gauge
 residual is \(\max_k|\langle\kappa^k,\one\rangle|\).}
 \label{tab:jko}
 \end{table}
@@ -202,6 +203,19 @@ transients, as Table~\ref{tab:jkosweep} shows: the discrepancy with the run
 \eqref{eq:matthes-datum}.}
 \label{tab:jkosweep}
 \end{table}
+
+\begin{remark}[One step is easier than a geodesic]\label{rem:jkoeasier}
+The entropy contributes a zeroth-order term to the Hessian of one step, so by
+Proposition~\ref{prop:frozen-spectrum}(ii) its condition number is bounded
+independently of \(M\); the geodesic problem has no such term.  The full
+machinery of Section~\ref{sec:newton} is therefore not needed here: in the same
+chart, a warm-started limited-memory quasi-Newton solve per step also reaches
+the flows of this section, three to four times slower and with per-step gaps
+around \(10^{-12}\) instead of \(10^{-16}\).  The runs reported here use the
+Newton step, whose advantage grows as the first step is made smaller: at
+\(t_0=10^{-8}\) the quasi-Newton median gap degrades to \(1.5\cdot10^{-8}\)
+while the Newton one stays at \(3\cdot10^{-16}\).
+\end{remark}
 
 \begin{remark}[Why the time grid is logarithmic]\label{rem:logtime}
 The linearized relaxation times of the discrete operator span \(7.2\) decades,
@@ -279,9 +293,9 @@ continues to decrease.
 \(m\) & \(\min\nu_0\) & deepest \(\min_x\nu\) & attained at\\
 \midrule
 \(16\) & \(9.158\cdot10^{-3}\) & \(2.853\cdot10^{-3}\) & \(t=3.40\cdot10^{-5}\)\\
-\(8\)  & \(6.520\cdot10^{-3}\) & \(1.829\cdot10^{-3}\) & \(t=2.80\cdot10^{-5}\)\\
-\(4\)  & \(4.658\cdot10^{-3}\) & \(1.409\cdot10^{-3}\) & \(t=1.89\cdot10^{-5}\)\\
-\(2\)  & \(3.354\cdot10^{-3}\) & \(2.019\cdot10^{-3}\) & \(t=5.83\cdot10^{-6}\)\\
+\(8\)  & \(6.520\cdot10^{-3}\) & \(1.828\cdot10^{-3}\) & \(t=2.80\cdot10^{-5}\)\\
+\(4\)  & \(4.658\cdot10^{-3}\) & \(1.379\cdot10^{-3}\) & \(t=1.89\cdot10^{-5}\)\\
+\(2\)  & \(3.354\cdot10^{-3}\) & \(1.984\cdot10^{-3}\) & \(t=5.83\cdot10^{-6}\)\\
 \bottomrule
 \end{tabular}
 \caption{Failure of the minimum principle on the four data

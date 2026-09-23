@@ -58,8 +58,9 @@ def flow(exponent, points, edges, eps=1e-3, rounds=2, maxit=600, certify=True):
     edges = np.asarray(edges, dtype=float)
     nuk, u = nu0.clone(), torch.log(nu0.clamp(min=1e-12))
     out = {"t": edges, "nus": [nu0.numpy().copy()], "E": [float(entropy(nu0))],
-           "gaps": [], "kappa": []}
+           "gaps": [], "kappa": [], "seconds": []}
     for h in np.diff(edges):
+        start = time.time()
         u = u.detach().clone().requires_grad_(True)
         for _ in range(rounds):
             opt = torch.optim.LBFGS([u], max_iter=maxit, tolerance_grad=1e-16,
@@ -71,6 +72,7 @@ def flow(exponent, points, edges, eps=1e-3, rounds=2, maxit=600, certify=True):
                 value.backward()
                 return value
             opt.step(closure)
+        out["seconds"].append(time.time() - start)
         nu = torch.softmax(u.detach(), 0) / dx
         value = float(primal(nu, nuk, float(h)))
         m, inv = momentum(nu, nuk)

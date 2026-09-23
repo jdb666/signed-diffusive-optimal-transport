@@ -21,14 +21,17 @@ file & role\\
   conjugate gradient, Algorithms~\ref{alg:newton} and~\ref{alg:proc}\\
 \texttt{run\_newton\_benchmark\_suite.py} & the geodesic problems: endpoint
   families, solve, dual certification, Douglas--Rachford baseline\\
-\texttt{run\_jko\_sweep.py} & the gradient flow: one solve and one certificate
-  per time node, on any prescribed time grid\\
+\texttt{run\_jko\_sweep.py} & the gradient flow with a quasi-Newton solve per
+  time node, on any prescribed time grid\\
 \texttt{make\_paper\_figures.py} & Figures~\ref{fig:density},
   \ref{fig:field} and~\ref{fig:profiles} from the computed paths\\
 \texttt{analysis\_sign\_changes.py} & the field at its sign changes and its
   distribution (Table~\ref{tab:signchange})\\
 \texttt{experiment\_weighted\_prec.py} & replaces the preconditioner
   by the exact inverse of Proposition~\ref{prop:block-inverse}\\
+\texttt{experiment\_jko\_newton.py} & the same flow with a preconditioned
+  Newton step per time node, used for the runs of Section~\ref{ssec:jko}, and
+  the comparison of Remark~\ref{rem:jkoeasier}\\
 \texttt{OT-GEODESIC.ipynb} & the geodesic experiments of
   Sections~\ref{ssec:firstcomparison} and~\ref{ssec:geodesics}\\
 \texttt{OT-JKO.ipynb} & the gradient-flow experiments of
@@ -67,13 +70,15 @@ Table~\ref{tab:signchange}
     \texttt{analysis\_sign\_changes.py <dir>/*.npz}\\
 Tables~\ref{tab:jko}, \ref{tab:minprinciple} and
   Figures~\ref{fig:jkoprofiles}, \ref{fig:jkomin}
-  & \texttt{OT-JKO.ipynb}, or \texttt{run\_jko\_sweep.py}\\
+  & \texttt{OT-JKO.ipynb}\\
 Tables~\ref{tab:jkosweep}, \ref{tab:timegrid} and
   Figures~\ref{fig:jkosweep}, \ref{fig:jkotime}, \ref{fig:jkoflow}
   & \texttt{OT-JKO.ipynb}\\
 Remark~\ref{rem:logtime}
   & \texttt{OT-JKO.ipynb} (speeds and arc length) and \texttt{OT-GEODESIC.ipynb}
     (the action of each slab)\\
+Remark~\ref{rem:jkoeasier}
+  & \texttt{experiment\_jko\_newton.py -{}-save <prefix>}\\
 \bottomrule
 \end{tabular}
 \caption{How each reported quantity is produced.}
