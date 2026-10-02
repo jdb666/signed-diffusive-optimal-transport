@@ -1,0 +1,12 @@
+{
+  "name": "dr-note-review",
+  "private": true,
+  "type": "module",
+  "description": "Builds the review page of the standalone note: the note as HTML, with source line numbers, on which passages can be marked for rewriting.",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "katex": "0.16.9"
+  }
+}

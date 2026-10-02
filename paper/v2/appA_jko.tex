@@ -1,0 +1,298 @@
+\section{Proof of the convergence of the scheme}\label{app:jko}
+
+This appendix proves \cref{lem:duality}, \cref{thm:jko} and \cref{cor:dlss}.  Throughout, \(\Torus\)
+is the flat torus of unit volume, \ref{hyp:E1}--\ref{hyp:E3} hold, and
+\(C\) denotes constants that may change from line to line.  For \(u\in H^2(\Torus)\) with zero mean,
+Parseval's identity and \(|2\pi k|\ge2\pi>1\) for \(k\in\Z^d\setminus\{0\}\) give
+\begin{equation}\label{eq:poincare}
+  \|u\|_{H^2}^2\le3\,\|\nabla^2u\|_{L^2}^2,\qquad\|\nabla u\|_{L^2}\le\|\nabla^2u\|_{L^2}.
+\end{equation}
+
+\subsection{The frozen cost}
+
+The matrix action \eqref{eq:matrix-action} has the dual form
+\begin{equation}\label{eq:matrix-dual}
+  \Acal(\nu,M)=\sup_{B\in C(\Torus;\R^{d\times d})}\Bigl\{2\int_{\Torus}B:\dd M-\int_{\Torus}|B|^2\dd\nu\Bigr\},
+\end{equation}
+proved as \cref{lem:perspective}; it is therefore jointly convex and weakly lower semicontinuous.
+Let \(\nu=\rho\,\dd x\) with \(\rho\ge c>0\), and \(\|\eta\|_{\dot H^2_\rho}=(\int\rho|\nabla^2\eta|^2)^{1/2}\).
+By \eqref{eq:poincare} and \(\rho\ge c\), \(\|\eta\|_{H^2}\le(3/c)^{1/2}\|\eta\|_{\dot H^2_\rho}\), so
+\(\dot H^2_\rho\) embeds continuously in the space of functions of zero mean in \(H^2(\Torus)\).  If \(\mathsf D_\fr(\mu,\nu)<\infty\) and \(M=m\nu\) is
+feasible with finite action, then for smooth \(\eta\)
+\begin{equation}\label{eq:pairing}
+  \bigl|\ip{\nu-\mu}\eta\bigr|=\Bigl|\int_{\Torus}m:\nabla^2\eta\,\dd\nu\Bigr|
+  \le\Acal(\nu,M)^{1/2}\|\eta\|_{\dot H^2_\rho},
+\end{equation}
+so \(\eta\mapsto\ip{\nu-\mu}\eta\) extends uniquely to a continuous linear form on \(\dot H^2_\rho\),
+which does not depend on the choice of \(M\).  Below, \(\ip{\nu-\mu}\eta\) denotes this extension.
+
+\begin{proof}[Proof of \cref{lem:duality}]
+By the Riesz theorem there is a unique \(\Phi\in\dot H^2_\rho\) with
+\(\int\rho\nabla^2\Phi:\nabla^2\eta\,\dd x=\ip{\nu-\mu}\eta\) for all \(\eta\in\dot H^2_\rho\).  For every
+feasible \(M=m\nu\) and every \(\eta\in\dot H^2_\rho\), Young's inequality gives
+\(\ip{\nu-\mu}\eta=\int m:\nabla^2\eta\,\dd\nu\le\frac12\Acal(\nu,M)+\frac12\int\rho|\nabla^2\eta|^2\).
+Hence
+\begin{equation}\label{eq:frozen-duality}
+  \frac12\mathsf D_\fr^2(\mu,\nu)\ge\sup_{\eta\in\dot H^2_\rho}\Bigl\{\ip{\nu-\mu}\eta
+  -\frac12\int_{\Torus}\rho|\nabla^2\eta|^2\dd x\Bigr\}.
+\end{equation}
+The measure \(M_\Phi=\rho\nabla^2\Phi\,\dd x\) is feasible, and testing the equation of \(\Phi\) with
+\(\Phi\) gives \(\ip{\nu-\mu}\Phi=\int\rho|\nabla^2\Phi|^2\).  With \(\eta=\Phi\) the right-hand side of
+\eqref{eq:frozen-duality} equals \(\frac12\int\rho|\nabla^2\Phi|^2=\frac12\Acal(\nu,M_\Phi)\).  Hence
+equality holds in \eqref{eq:frozen-duality}, \(M_\Phi\) is optimal, and
+\(\mathsf D_\fr^2(\mu,\nu)=\int\rho|\nabla^2\Phi|^2\).  If \(M=m\nu\) is optimal, the choice
+\(\eta=\Phi\) turns Young's inequality into an equality, which forces \(m=\nabla^2\Phi\)
+\(\nu\)-almost everywhere.
+\end{proof}
+
+\begin{lemma}[First variation in the arrival density]\label{lem:first-variation}
+Under the assumptions of \cref{lem:duality}, let \(w\in C^\infty(\Torus)\) have zero mean and
+\(\nu_s=(\rho+sw)\,\dd x\) for \(|s|\le s_0\), where \(s_0\|w\|_\infty\le c/2\).  Then
+\[
+  \frac{\dd}{\dd s}\Big|_{s=0}\frac12\mathsf D_\fr^2(\mu,\nu_s)
+  =\int_{\Torus}\Bigl(\Phi-\frac12|\nabla^2\Phi|^2\Bigr)w\,\dd x .
+\]
+\end{lemma}
+
+\begin{proof}
+Let \(u\) be the smooth solution of zero mean of \(\Delta^2u=w\) and \(Y=\nabla^2u\), so that
+\(\DivDiv Y=w\).  If \(M\) is feasible for \((\mu,\nu)\) with finite action, \(M+sY\,\dd x\) is feasible
+for \((\mu,\nu_s)\), and its action is bounded uniformly in \(|s|\le s_0\) because
+\(\rho+sw\ge c/2\).  Let \(\Phi_s\) be the potential of \((\mu,\nu_s)\) given by \cref{lem:duality};
+then \(\int(\rho+sw)|\nabla^2\Phi_s|^2=\mathsf D_\fr^2(\mu,\nu_s)\) is bounded, and so is
+\(\|\nabla^2\Phi_s\|_{L^2}\).  Subtracting the equations of \(\Phi_s\) and \(\Phi\),
+\[
+  \int\rho\nabla^2(\Phi_s-\Phi):\nabla^2\eta=s\int w\eta-s\int w\nabla^2\Phi_s:\nabla^2\eta ,
+\]
+and the choice \(\eta=\Phi_s-\Phi\) with \eqref{eq:poincare} gives
+\(\|\nabla^2(\Phi_s-\Phi)\|_{L^2}\le C|s|\).  Let \(G(s)=\frac12\mathsf D_\fr^2(\mu,\nu_s)\), which is the
+supremum in \eqref{eq:frozen-duality} with \(\rho+sw\) in place of \(\rho\).  Testing that supremum at
+\(s\) with \(\Phi\), and at \(0\) with \(\Phi_s\), gives
+\[
+  s\int w\Bigl(\Phi-\frac12|\nabla^2\Phi|^2\Bigr)\le G(s)-G(0)
+  \le s\int w\Bigl(\Phi_s-\frac12|\nabla^2\Phi_s|^2\Bigr).
+\]
+Dividing by \(s\), with the inequalities reversed for \(s<0\), and letting \(s\to0\) proves the claim.
+\end{proof}
+
+\subsection{Existence of a step and the Euler equations}
+
+\begin{proposition}[Existence of a step]\label{prop:jko-existence}
+If \(\mu\in\Pp(\Torus)\) and \(\F(\mu)<\infty\), the problem
+\(\min_\rho\{\frac1{2\tau}\mathsf D_\fr^2(\mu,\rho)+\F(\rho)\}\) has a solution.
+\end{proposition}
+
+\begin{proof}
+The competitor \(\rho=\mu\), \(M=0\) has the finite value \(\F(\mu)\).  Since \(f\ge0\) and \(V,W\) are
+bounded, \(\F\) is bounded below, and along a minimizing sequence \((\rho_n,M_n)\) the actions are
+bounded.  By the Cauchy--Schwarz inequality, \(|M_n|(\Torus)^2\le\Acal(\rho_n\,\dd x,M_n)\).  After
+extraction, \(\rho_n\,\dd x\weakto\nu\) in \(\Pp(\Torus)\) and \(M_n\weakto M\) as matrix measures; the
+constraint passes to the limit and the action is lower semicontinuous by \eqref{eq:matrix-dual}.  The
+potential and interaction terms are weakly continuous.  Since \(\int f(\rho_n)\) is bounded and \(f\)
+is superlinear, the densities \(\rho_n\) are uniformly integrable; by the Dunford--Pettis theorem, after
+extraction, \(\rho_n\weakto\rho\) weakly in \(L^1\), and \(\nu=\rho\,\dd x\).  The functional
+\(\rho\mapsto\int f(\rho)\) is convex, and lower semicontinuous for the strong topology of \(L^1\) by
+Fatou's lemma, hence weakly lower semicontinuous.  The limit is therefore admissible and minimizing.
+\end{proof}
+
+From now on the minimizers \(\rho^\tau_k\) satisfy \cref{hyp:floor}.  For \(T>0\) we use the floor at
+the horizon \(T+1\) and write \(c_T\) for it.  Let \(\Phi^\tau_{k+1}\) be the potential of
+\cref{lem:duality} for \((\rho^\tau_k,\rho^\tau_{k+1})\) and \(\varphi^\tau_{k+1}=\Phi^\tau_{k+1}/\tau\).
+
+\begin{proposition}[Euler equations]\label{prop:euler}
+Let \(k\ge0\), and assume \(\rho^\tau_{k+1}\ge c\) almost everywhere for some \(c>0\).  There is
+\(\lambda_{k+1}\in\R\) such that \eqref{eq:euler} holds, the first equation in the sense of
+distributions and the second almost everywhere.
+\end{proposition}
+
+\begin{proof}
+The first equation is the equation of \(\Phi^\tau_{k+1}\) divided by \(\tau\).  Let
+\(w\in C^\infty(\Torus)\) have zero mean.  Since \(\rho^\tau_{k+1}\ge c\), the densities
+\(\rho^\tau_{k+1}+sw\) are admissible for \(|s|\|w\|_\infty\le c/2\), with both signs of \(s\).  Let
+\(q=q_{c/2}\) and \(\alpha=1-1/q\) in \ref{hyp:E3}.  On \([c/2,\infty)\),
+\(|((1+f)^\alpha)'|=\alpha|f'|(1+f)^{-1/q}\le\alpha C_{c/2}^{1/q}\), so for \(r\ge c\) and
+\(|u|\le c/2\), \(1+f(r+u)\le C(1+f(r))\) and \(|f'(r+u)|\le C(1+f(r))^{1/q}\).  These bounds
+dominate the difference quotients of \(\int f(\rho^\tau_{k+1}+sw)\), and
+\(\frac{\dd}{\dd s}\int f(\rho^\tau_{k+1}+sw)|_{s=0}=\int f'(\rho^\tau_{k+1})w\).  With
+\cref{lem:first-variation} and the evenness of \(W\), minimality gives
+\[
+  \int_{\Torus}\Bigl[\frac1\tau\Bigl(\Phi^\tau_{k+1}-\frac12|\nabla^2\Phi^\tau_{k+1}|^2\Bigr)
+  +V+W*\rho^\tau_{k+1}+f'(\rho^\tau_{k+1})\Bigr]w\,\dd x=0 .
+\]
+An integrable function orthogonal to every smooth function of zero mean is constant, and the
+substitution \(\Phi^\tau_{k+1}=\tau\varphi^\tau_{k+1}\) gives \eqref{eq:euler}.
+\end{proof}
+
+\subsection{Estimates}
+
+On \((k\tau,(k+1)\tau]\) let \(\underline\rho_\tau(t)=\rho^\tau_k\), \(\varphi_\tau(t)=\varphi^\tau_{k+1}\),
+\(Q_\tau(t)=\bar\rho_\tau(t)\nabla^2\varphi_\tau(t)\) and
+\(r_\tau(t)=\frac\tau2|\nabla^2\varphi_\tau(t)|^2\).  Then, in the sense of distributions on
+\((0,\infty)\times\Torus\) and almost everywhere respectively,
+\begin{equation}\label{eq:interpolated}
+  \frac{\bar\rho_\tau-\underline\rho_\tau}\tau=\DivDiv Q_\tau,\qquad
+  \varphi_\tau-r_\tau+V+W*\bar\rho_\tau+f'(\bar\rho_\tau)=\lambda_\tau(t).
+\end{equation}
+
+\begin{lemma}[Action estimate]\label{lem:action-estimate}
+For every \(T>0\) and \(\tau\le1\),
+\begin{gather}
+  \int_0^T\!\!\int_{\Torus}\bar\rho_\tau|\nabla^2\varphi_\tau|^2\,\dd x\,\dd t
+  \le2\bigl(\F(\rho_0)-\inf\F\bigr),\label{eq:action-bound}\\
+  \|\varphi_\tau\|_{L^2(0,T;H^2)}\le C_T,\qquad\|r_\tau\|_{L^1((0,T)\times\Torus)}\le C_T\tau,
+  \qquad\sup_{t\le T}\int_{\Torus}f(\bar\rho_\tau(t))\,\dd x\le C,\label{eq:estimates}
+\end{gather}
+where \(C\) depends only on \(\F(\rho_0)\), \(V\) and \(W\).
+\end{lemma}
+
+\begin{proof}
+Comparing \(\rho^\tau_{k+1}\) with the competitor \(\rho^\tau_k\) gives
+\(\frac1{2\tau}\mathsf D_\fr^2(\rho^\tau_k,\rho^\tau_{k+1})+\F(\rho^\tau_{k+1})\le\F(\rho^\tau_k)\), and
+\(\frac1\tau\mathsf D_\fr^2(\rho^\tau_k,\rho^\tau_{k+1})=\tau\int\rho^\tau_{k+1}|\nabla^2\varphi^\tau_{k+1}|^2\)
+by \cref{lem:duality}.  Summing over the cells that meet \((0,T)\) gives \eqref{eq:action-bound}.  The
+floor, \eqref{eq:poincare} and the zero mean of \(\varphi_\tau\) give the \(H^2\) bound, which, multiplied
+by \(\tau/2\), gives the bound on \(r_\tau\).  Finally \(\F(\rho^\tau_k)\le\F(\rho_0)\), and the potential
+and interaction terms are bounded by \(\|V\|_\infty+\frac12\|W\|_\infty\).
+\end{proof}
+
+On signed measures of zero mass we use the norm
+\[
+  \|\sigma\|_{-2,\infty}=\sup\bigl\{\ip\sigma\zeta:\ \zeta\in C^\infty(\Torus),\ \|\nabla^2\zeta\|_\infty\le1\bigr\}.
+\]
+It metrizes the weak convergence on \(\Pp(\Torus)\): the tests of zero mean in its unit ball are
+bounded and equicontinuous by the Poincar\'e inequality, hence relatively compact in \(C(\Torus)\), and
+the converse follows by density.
+
+\begin{lemma}[Time equicontinuity]\label{lem:time}
+For every \(T>0\) and \(s,t\in[0,T]\),
+\(\|\bar\rho_\tau(t)-\bar\rho_\tau(s)\|_{-2,\infty}\le C\sqrt{|t-s|+\tau}\).
+\end{lemma}
+
+\begin{proof}
+For \(n<m\), \eqref{eq:euler}, the Cauchy--Schwarz inequality, \(\int\rho^\tau_{k+1}=1\) and
+\eqref{eq:action-bound} give
+\[
+  |\ip{\rho^\tau_m-\rho^\tau_n}\zeta|
+  \le\|\nabla^2\zeta\|_\infty\sum_{k=n}^{m-1}\tau\int\rho^\tau_{k+1}|\nabla^2\varphi^\tau_{k+1}|
+  \le C\sqrt{(m-n)\tau}\,\|\nabla^2\zeta\|_\infty .
+\]
+If \(s\in(n\tau,(n+1)\tau]\) and \(t\in(m\tau,(m+1)\tau]\), then \(\bar\rho_\tau(s)=\rho^\tau_{n+1}\),
+\(\bar\rho_\tau(t)=\rho^\tau_{m+1}\) and \((m-n)\tau\le|t-s|+\tau\).
+\end{proof}
+
+\subsection{Compactness}
+
+For \(y\in\Torus\), \(u(\cdot+y)\) denotes the translate in space of a function \(u\) on
+\((0,T)\times\Torus\).
+
+\begin{lemma}[Translations]\label{lem:translations}
+For every \(T>0\),
+\begin{gather}
+  \|f'(\bar\rho_\tau)(\cdot+y)-f'(\bar\rho_\tau)\|_{L^1((0,T)\times\Torus)}\le C_T(|y|+\tau),
+  \label{eq:fprime-translation}\\
+  \lim_{\varepsilon\to0}\ \limsup_{\tau\to0}\ \sup_{|y|\le\varepsilon}\|\bar\rho_\tau(\cdot+y)-\bar\rho_\tau\|_{L^1((0,T)\times\Torus)}=0,
+  \label{eq:rho-translation}
+\end{gather}
+and \((\bar\rho_\tau)_\tau\) is uniformly integrable on \((0,T)\times\Torus\).
+\end{lemma}
+
+\begin{proof}
+Translate the second equation of \eqref{eq:interpolated} and subtract it from itself; \(\lambda_\tau\)
+cancels.  By \eqref{eq:estimates} and \eqref{eq:poincare},
+\(\|\varphi_\tau(\cdot+y)-\varphi_\tau\|_{L^1}\le|y|\|\nabla\varphi_\tau\|_{L^1}\le C_T|y|\); since \(V,W\in C^1\)
+and \(\bar\rho_\tau(t)\) has unit mass, the translations of \(V\) and \(W*\bar\rho_\tau\) are bounded by
+\(C_T|y|\); and \(\|r_\tau(\cdot+y)-r_\tau\|_{L^1}\le2\|r_\tau\|_{L^1}\le C_T\tau\).  This proves
+\eqref{eq:fprime-translation}.  Let \(\omega_f(R)=\inf_{r\ge R}f(r)/r\), which tends to infinity by
+\ref{hyp:E2}.  By \eqref{eq:estimates},
+\(\int_{\{\bar\rho_\tau(t)>R\}}\bar\rho_\tau(t)\le C/\omega_f(R)\) for all \(t\), which gives the uniform
+integrability.  Fix \(R>c_T\) and let \(m_R=\min_{[c_T,R]}f''>0\).  For \(a,b\ge c_T\),
+\(|a-b|\le m_R^{-1}|f'(a)-f'(b)|\) if \(a,b\le R\), and
+\(|a-b|\le a\one_{\{a>R\}}+b\one_{\{b>R\}}\) otherwise.  Integrating,
+\[
+  \|\bar\rho_\tau(\cdot+y)-\bar\rho_\tau\|_{L^1((0,T)\times\Torus)}\le m_R^{-1}C_T(|y|+\tau)+\frac{2TC}{\omega_f(R)},
+\]
+for every \(y\), \(\tau\) and \(R>c_T\), and \eqref{eq:rho-translation} follows by letting \(\tau\to0\),
+then \(\varepsilon\to0\), then \(R\to\infty\).
+\end{proof}
+
+\begin{proposition}[Compactness]\label{prop:compactness}
+Every sequence \(\tau_n\downarrow0\) has a subsequence such that, for every \(T>0\),
+\(\bar\rho_{\tau_n}\to\rho\) in \(L^1((0,T)\times\Torus)\) and \(\bar\rho_{\tau_n}(t)\to\rho(t)\) weakly,
+uniformly in \(t\in[0,T]\), for a weakly continuous curve \(\rho:[0,\infty)\to\Pp(\Torus)\).
+\end{proposition}
+
+\begin{proof}
+Let \(\eta_\varepsilon\) be a smooth mollifier supported in the ball of radius \(\varepsilon\) and
+\(\bar\rho^\varepsilon_\tau=\eta_\varepsilon*\bar\rho_\tau\).  By \eqref{eq:rho-translation},
+\(\lim_{\varepsilon\to0}\limsup_{\tau\to0}\|\bar\rho^\varepsilon_\tau-\bar\rho_\tau\|_{L^1((0,T)\times\Torus)}=0\).
+For \(t,t+\delta\in[0,T]\), \(\bar\rho^\varepsilon_\tau(t+\delta,x)-\bar\rho^\varepsilon_\tau(t,x)\) is the pairing
+of \(\bar\rho_\tau(t+\delta)-\bar\rho_\tau(t)\) with a translate of \(\eta_\varepsilon\), whose Hessian is
+bounded by \(C_\varepsilon\); by \cref{lem:time},
+\(\|\bar\rho^\varepsilon_\tau(t+\delta)-\bar\rho^\varepsilon_\tau(t)\|_{L^1(\Torus)}\le C_\varepsilon\sqrt{\delta+\tau}\).  Hence
+\[
+  \int_0^{T-\delta}\|\bar\rho_\tau(t+\delta)-\bar\rho_\tau(t)\|_{L^1(\Torus)}\,\dd t
+  \le2\|\bar\rho^\varepsilon_\tau-\bar\rho_\tau\|_{L^1((0,T)\times\Torus)}+TC_\varepsilon\sqrt{\delta+\tau},
+\]
+Given \(\epsilon_0>0\), choose \(\varepsilon\) so that the first term is at most \(\epsilon_0\) for all small \(\tau\),
+then \(\delta\) and \(\tau\) so that the second is at most \(\epsilon_0\).  With
+\eqref{eq:rho-translation} and the uniform integrability, the Fr\'echet--Kolmogorov criterion gives
+relative compactness in \(L^1((0,T)\times\Torus)\); a diagonal extraction treats all \(T\).  For the
+second statement, let \(\hat\rho_\tau\) be the affine interpolation of the densities \(\rho^\tau_k\) at the
+times \(k\tau\).  It takes values in \(\Pp(\Torus)\), satisfies
+\(\|\hat\rho_\tau(t)-\bar\rho_\tau(t)\|_{-2,\infty}\le\|\rho^\tau_{k+1}-\rho^\tau_k\|_{-2,\infty}\le C\sqrt\tau\) on
+the \(k\)th cell, and, by the proof of \cref{lem:time} applied to fractions of cells,
+\(\|\hat\rho_\tau(t)-\hat\rho_\tau(s)\|_{-2,\infty}\le C\sqrt{|t-s|}\).  The Arzel\`a--Ascoli theorem in
+the compact space \(\Pp(\Torus)\) gives uniform convergence of a subsequence of \(\hat\rho_\tau\), hence of
+\(\bar\rho_\tau\), to a continuous curve, which coincides almost everywhere with the \(L^1\) limit.
+\end{proof}
+
+\subsection{Passage to the limit}
+
+\begin{proof}[Proof of \cref{thm:jko}]
+Fix the subsequence of \cref{prop:compactness}, and \(T>0\).  The floor passes to the limit:
+\(\rho\ge c_T\) almost everywhere on \((0,T)\times\Torus\).  After a further extraction
+\(\bar\rho_{\tau_n}\to\rho\) almost everywhere.  By \ref{hyp:E3} and \eqref{eq:estimates},
+\(f'(\bar\rho_{\tau_n})\) is bounded in \(L^{q}((0,T)\times\Torus)\), \(q=q_{c_T}>1\); since \(f'\) is continuous
+on \([c_T,\infty)\), Vitali's theorem gives \(f'(\bar\rho_{\tau_n})\to f'(\rho)\) in \(L^1\).  Since \(W\in C^2\),
+\(W*\bar\rho_{\tau_n}\to W*\rho\) in \(L^1(0,T;C^2(\Torus))\).  By \eqref{eq:estimates}, after extraction,
+\(\varphi_{\tau_n}\weakto\varphi\) in \(L^2(0,T;H^2(\Torus))\).  Testing the second equation of
+\eqref{eq:interpolated} with a smooth \(\eta(t,x)\) of zero spatial mean for every \(t\) eliminates
+\(\lambda_{\tau_n}\), and the limit gives \(\int_0^T\!\int(\varphi+V+W*\rho+f'(\rho))\eta=0\).  Hence
+\(\varphi+\xi\) depends only on \(t\), and \(\nabla^2\varphi=-\nabla^2\xi\) in the sense of distributions.
+
+Let \(B_n=\sqrt{\bar\rho_{\tau_n}}\nabla^2\varphi_{\tau_n}\), bounded in \(L^2\) by \eqref{eq:action-bound};
+after extraction \(B_n\weakto B\) in \(L^2\).  Since \(|\sqrt a-\sqrt b|^2\le|a-b|\),
+\(\sqrt{\bar\rho_{\tau_n}}\to\sqrt\rho\) in \(L^2\), and \(\nabla^2\varphi_{\tau_n}\weakto\nabla^2\varphi\) in
+\(L^2\).  For a smooth matrix field \(\Psi\),
+\(\int B_n:\Psi=\int\nabla^2\varphi_{\tau_n}:(\sqrt{\bar\rho_{\tau_n}}\Psi)\to\int\nabla^2\varphi:(\sqrt\rho\Psi)\), so
+\(B=\sqrt\rho\,\nabla^2\varphi=-\sqrt\rho\,\nabla^2\xi\), which proves \(\sqrt\rho\,\nabla^2\xi\in L^2\).  By the
+same weak--strong argument, \(Q_{\tau_n}=\sqrt{\bar\rho_{\tau_n}}B_n\to\sqrt\rho B=-\rho\nabla^2\xi\) in the sense
+of distributions.
+
+Let \(\zeta\in C^\infty_c([0,\infty)\times\Torus)\), and extend \(\bar\rho_\tau\) by \(\rho_0\) to negative times,
+so that \(\underline\rho_\tau(t)=\bar\rho_\tau(t-\tau)\) for \(t>0\).  Then
+\[
+  \int_0^\infty\!\!\int\frac{\bar\rho_\tau-\underline\rho_\tau}\tau\zeta
+  =\int_0^\infty\!\!\int\bar\rho_\tau(t)\frac{\zeta(t)-\zeta(t+\tau)}\tau\,\dd x\,\dd t
+  -\frac1\tau\int_0^\tau\!\!\int\rho_0\,\zeta(t)\,\dd x\,\dd t,
+\]
+which converges to \(-\int\!\int\rho\,\partial_t\zeta-\int\rho_0\zeta(0,\cdot)\) along the subsequence.  By
+the first equation of \eqref{eq:interpolated} the left-hand side equals
+\(\int\!\int Q_\tau:\nabla^2\zeta\), which converges to \(-\int\!\int\rho\nabla^2\xi:\nabla^2\zeta\).  This is
+\eqref{eq:weak-target}.  By \cref{lem:time}, \(\|\bar\rho_{\tau_n}(t)-\rho_0\|_{-2,\infty}\le C\sqrt{t+\tau_n}\),
+so the continuous representative of \(\rho\) has the initial value \(\rho_0\).
+
+For the energy inequality, the discrete estimate gives, for every \(t>0\),
+\(\F(\bar\rho_{\tau_n}(t))+\frac12\int_0^t\!\int|B_n|^2\le\F(\rho_0)\), a partial last cell costing at most
+the full cell.  For every \(t\), \(\bar\rho_{\tau_n}(t)\weakto\rho(t)\); the internal energy is weakly
+lower semicontinuous (as in the proof of \cref{prop:jko-existence}), the other terms of \(\F\) are
+continuous, and \(\one_{(0,t)}B_n\weakto\one_{(0,t)}B\) in \(L^2\).  This gives the inequality stated in
+\cref{thm:jko}.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:dlss}]
+For \(f(r)=r\log r-r+1\), \(f'(r)=\log r\); \ref{hyp:E2} holds, and \ref{hyp:E3} holds with any
+\(q_c>1\), since \(|\log r|^{q}\le C_c(1+f(r))\) for \(r\ge c\).  With \(V=W=0\) and \(d=1\),
+\eqref{eq:target} is \(\partial_t\rho+\partial_{xx}(\rho\,\partial_{xx}\log\rho)=0\), which is
+\eqref{eq:intro-dlss}.
+\end{proof}

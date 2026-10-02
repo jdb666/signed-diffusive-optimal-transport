@@ -1,0 +1,356 @@
+\section{Space discretization and elimination of the momentum}\label{sec:space}
+
+\subsection{The grid problem}\label{sec:grid}
+
+Let \(M\ge3\) be odd, \(\dx=1/M\), \(x_i=i\dx\) for \(0\le i<M\), and \(K=(M-1)/2\).  Grid
+functions are vectors of \(\R^M\), indexed modulo \(M\), with the inner product
+\(\ip fg=\dx\sum_if_ig_i\); \(\one\) is the constant function equal to one,
+\(\R^M_0=\{f:\ip f\one=0\}\), and
+\begin{gather*}
+  \Pp_M=\{\nu\in\R^M:\ \nu_i>0\ \text{for all }i,\ \ip\nu\one=1\},\\
+  \overline\Pp_M=\{\nu\in\R^M:\ \nu_i\ge0\ \text{for all }i,\ \ip\nu\one=1\}.
+\end{gather*}
+An element of \(\overline\Pp_M\) is the vector of values of a grid density: \(\nu\) represents the
+probability measure \(\sum_i\dx\,\nu_i\delta_{x_i}\).  The discrete Fourier coefficients of
+\(f\in\R^M\) are \(\widehat f(k)=\dx\sum_if_ie^{-2\pi ikx_i}\), \(|k|\le K\).  Since \(M\) is odd,
+the \(M\) frequencies \(-K,\dots,K\) are distinct modulo \(M\),
+\(f_i=\sum_{|k|\le K}\widehat f(k)e^{2\pi ikx_i}\), and
+\(\ip fg=\sum_{|k|\le K}\widehat f(k)\overline{\widehat g(k)}\) for real \(f,g\).
+
+The operator \(L\) acts on grid functions through its symbol truncated to \(|k|\le K\):
+\(\widehat{Lf}(k)=p(k)\widehat f(k)\).  We assume, in addition to \ref{hyp:real},
+\begin{equation}\label{eq:grid-symbol}
+  p(k)\ne0\qquad(1\le|k|\le K).
+\end{equation}
+Then \(L\) maps real vectors to real vectors, \(\ker L=\operatorname{span}\{\one\}\), the range of
+\(L\) is \(\R^M_0\), the adjoint \(L^*\) for \(\ip\cdot\cdot\) has the symbol \(\overline{p(k)}\),
+and we write \(\Cop:\R^M_0\to\R^M_0\) for the inverse of \(L\) on \(\R^M_0\), with symbol
+\(1/p(k)\).  Both examples satisfy \eqref{eq:grid-symbol}.  For an even \(M\) the frequencies are
+\(-M/2+1,\dots,M/2\), and the Nyquist frequency \(M/2\) must carry a real symbol; this holds for
+\(\partial_{xx}\) and fails for \(-\partial_x\).  Even grids are used only for the flows of
+\cref{sec:flow-runs}, and the spectral statements of \cref{sec:splitting} are written for odd \(M\).
+
+For \(\omega,m\in\R\) let \(a(\omega,m)=m^2/(2\omega)\) if \(\omega>0\), \(a(0,0)=0\), and
+\(a(\omega,m)=+\infty\) otherwise.  The function \(a\) is convex, lower semicontinuous and
+positively homogeneous of degree one on \(\R^2\), being the perspective of \(m\mapsto m^2/2\).  For
+\(\omega\in[0,\infty)^M\) and \(m\in\R^M\) the grid action is
+\[
+  \A(\omega,m)=\ip{a(\omega,m)}\one=\dx\sum_ia(\omega_i,m_i),
+\]
+the action of \cref{def:action} for the grid measures \(\sum_i\dx\,\omega_i\delta_{x_i}\) and
+\(\sum_i\dx\,m_i\delta_{x_i}\).  For \(\omega\in\overline\Pp_M\), the Cauchy--Schwarz inequality
+gives
+\begin{equation}\label{eq:grid-mass-bound}
+  \ip{|m|}\one^2\le2\,\A(\omega,m).
+\end{equation}
+
+\begin{definition}[Grid problem]\label{def:grid-problem}
+Let \(N\ge1\), \(h>0\), \(\theta\in\{\frac12,1\}\), a set \(I\subset\{0,\dots,N\}\) of \emph{free}
+indices, prescribed densities \(\nu^j\in\Pp_M\) for \(j\notin I\), and a function \(E\) of the free densities,
+convex and lower semicontinuous on \(\overline\Pp_M^{\,I}\), finite and of class \(C^2\) on
+\(\Pp_M^I\).  For densities \(\nu=(\nu^0,\dots,\nu^N)\) and momenta \(m=(m^0,\dots,m^{N-1})\) let
+\begin{equation}\label{eq:weights}
+  \omega^j=\theta\nu^{j+1}+(1-\theta)\nu^j,\qquad\Delta\nu^j=\nu^{j+1}-\nu^j,
+\end{equation}
+\begin{equation}\label{eq:grid-problem}
+  G(\nu,m)=\sum_{j=0}^{N-1}\frac1h\A(\omega^j,m^j)+E(\nu),
+  \qquad Lm^j=\Delta\nu^j\quad(0\le j<N).
+\end{equation}
+A pair \((\nu,m)\) is \emph{feasible} if it has the prescribed densities, satisfies the constraints of
+\eqref{eq:grid-problem}, and \(\nu^j\in\overline\Pp_M\) for \(j\in I\).  Densities \(\nu\) are
+\emph{admissible} if they have the prescribed values and \(\nu^j\in\Pp_M\) for every \(j\); we write
+\(\mathcal N\) for the set of admissible densities.  The value of the problem is
+\(G_*=\inf\{G(\nu,m):(\nu,m)\text{ feasible}\}\).
+\end{definition}
+
+The admissible densities form a relatively open convex subset of an affine space, whose tangent space is
+\[
+  T=\bigl\{w=(w^0,\dots,w^N):\ w^j=0\ \text{for }j\notin I,\ w^j\in\R^M_0\ \text{for }j\in I\bigr\}.
+\]
+
+The two problems of \cref{sec:time} are instances of \cref{def:grid-problem}.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item\label{case:geodesic} \emph{Geodesics}: \(\theta=\frac12\), \(h=1/N\), \(I=\{1,\dots,N-1\}\),
+  \(E=0\), and \(\nu^0,\nu^N\in\Pp_M\) are grid versions of \(\mu^0,\mu^1\).  The weight
+  \(\omega^j=\bar\nu^j\) is the midpoint density, and \eqref{eq:grid-problem} is the grid version of
+  \eqref{eq:discrete-geodesic}.
+\item\label{case:jko} \emph{One step of the scheme} \eqref{eq:scheme} with \(d=1\): \(N=1\),
+  \(\theta=1\), \(h=\tau\), \(I=\{1\}\), \(\nu^0=\rho^\tau_k\), and
+  \(E(\nu)=\ip{V\nu^1}\one+\frac12\ip{(W*_M\nu^1)\nu^1}\one+\ip{f(\nu^1)}\one\) with the discrete
+  convolution \((W*_M\nu)_i=\dx\sum_lW(x_i-x_l)\nu_l\).  Under \ref{hyp:E1}--\ref{hyp:E2}, \(E\) has
+  the required properties when the matrix \((W(x_i-x_l))_{i,l}\) is positive semidefinite, in
+  particular when \(W=0\).  The weight \(\omega^0=\nu^1\) is the arrival density.  Since \(\DivDiv=\partial_{xx}\) and \(\Acal=2\A\) in dimension one,
+  \(\frac1\tau\A(\nu^1,m^0)=\frac1{2\tau}\Acal(\nu^1,m^0)\), and \eqref{eq:grid-problem} is the
+  grid version of the step \eqref{eq:scheme}.
+\end{enumerate}
+The grid problem is a Fourier discretization of the time-discrete problems: the constraint holds
+exactly for the truncated operator, and the density enters the action through its nodal values.
+Its convergence as \(M\to\infty\) is not proved in this paper; measured values are given in
+\cref{sec:refinement}.
+
+\begin{lemma}[Existence]\label{lem:grid-existence}
+The value \(G_*\) is finite and attained.
+\end{lemma}
+
+\begin{proof}
+For \(\nu\in\mathcal N\) the momenta \(m^j=\Cop\Delta\nu^j\) satisfy the constraints, the weights
+\(\omega^j\) are positive and \(E(\nu)<\infty\); hence \(G_*<\infty\).  Let \((\nu_n,m_n)\) be a
+minimizing sequence.  The free densities lie in the compact set
+\(\overline\Pp_M\), and \(E\), being lower semicontinuous on a compact set, is bounded below; hence
+the actions are bounded, and so are the momenta, by \eqref{eq:grid-mass-bound} and
+\(\ip{\omega^j}\one=1\).  A subsequence converges to a feasible pair, since the constraints are
+linear, and \(G\) is lower semicontinuous because \(a\) and \(E\) are.
+\end{proof}
+
+In case~\ref{case:jko} with \(f'(0+)=-\infty\), for instance the Boltzmann entropy, every minimizer has a
+positive density \(\nu^1\): the argument of \cref{prop:positivity} applies verbatim, the transport term
+being convex in \(\nu^1\) and zero at \(\nu^1=\nu^0\in\Pp_M\).  In case~\ref{case:geodesic} we do not know
+whether the minimizers have positive densities (\cref{sec:exchange}).
+
+\subsection{Elimination of the momentum}\label{sec:elimination}
+
+For \(\omega\in\R^M\) with positive entries and \(f\in\R^M\), the weighted mean and the weighted
+centered norm are
+\begin{equation}\label{eq:weighted-centered}
+  \langle f\rangle_\omega=\frac{\ip{f/\omega}\one}{\ip{1/\omega}\one},\qquad
+  \|f\|_\omega^2=\Bigl\langle\frac{(f-\langle f\rangle_\omega)^2}{\omega},\one\Bigr\rangle
+  =\min_{c\in\R}\Bigl\langle\frac{(f+c)^2}{\omega},\one\Bigr\rangle .
+\end{equation}
+The last equality holds because \(c\mapsto\ip{(f+c)^2/\omega}\one\) is a strictly convex quadratic
+whose derivative vanishes exactly at \(c=-\langle f\rangle_\omega\).  The seminorm
+\(\|\cdot\|_\omega\) vanishes exactly on the constants.
+
+\begin{lemma}[Elimination of the momentum]\label{lem:elimination}
+Let \(\nu\in\mathcal N\) and \(0\le j<N\).  The solutions of \(Lm=\Delta\nu^j\) are the vectors
+\(\Cop\Delta\nu^j+c\one\), \(c\in\R\).  Among them, \(\A(\omega^j,\cdot)\) has the unique minimizer
+\begin{equation}\label{eq:optimal-constant}
+  m^j=\Cop\Delta\nu^j+c^j\one,\qquad c^j=-\bigl\langle\Cop\Delta\nu^j\bigr\rangle_{\omega^j},
+\end{equation}
+with \(\A(\omega^j,m^j)=\frac12\|\Cop\Delta\nu^j\|_{\omega^j}^2\), and it is characterized by
+\begin{equation}\label{eq:weighted-mean-zero}
+  \Bigl\langle\frac{m^j}{\omega^j},\one\Bigr\rangle=0 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since \(\ip{\Delta\nu^j}\one=0\), \(\Delta\nu^j\) lies in the range of \(L\), and the solutions form
+the line \(\Cop\Delta\nu^j+\ker L\), with \(\ker L=\operatorname{span}\{\one\}\).  With
+\(f=\Cop\Delta\nu^j\), the action of \(f+c\one\) is \(\frac12\ip{(f+c)^2/\omega^j}\one\), and
+\eqref{eq:weighted-centered} gives the minimizer and the minimum.  Equation
+\eqref{eq:weighted-mean-zero} is the first-order condition in \(c\).
+\end{proof}
+
+\begin{remark}[Vacuum]\label{rem:vacuum}
+If \(\omega^j_i=0\) at one point, a finite action forces \(m^j_i=0\), which fixes \(c^j\).  If
+\(\omega^j\) vanishes at two points \(i\ne l\), the action is finite only if \(\Cop\Delta\nu^j\) takes
+the same value at both.  Formula \eqref{eq:optimal-constant} is not defined in either case, and the
+remainder of this section assumes positive densities.
+\end{remark}
+
+The \emph{reduced objective} is, for \(\nu\in\mathcal N\),
+\begin{equation}\label{eq:reduced}
+  J(\nu)=\min_{m:\ Lm^j=\Delta\nu^j}G(\nu,m)
+  =\sum_{j=0}^{N-1}\frac1{2h}\bigl\|\Cop\Delta\nu^j\bigr\|_{\omega^j}^2+E(\nu).
+\end{equation}
+
+\begin{proposition}[The reduced objective]\label{prop:reduced}
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \(J\) is of class \(C^k\) on \(\mathcal N\) when \(E\) is, \(2\le k\le\infty\), and the momenta
+  \eqref{eq:optimal-constant} are \(C^\infty\) functions of \(\nu\).
+\item \(J\) is convex on \(\mathcal N\).
+\item \(\inf_{\mathcal N}J=G_*\).  In particular, \(\nu\in\mathcal N\) minimizes \(J\) if and only if
+  \((\nu,m)\), with the momenta \eqref{eq:optimal-constant}, is a minimizer of
+  \eqref{eq:grid-problem}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) The constant \(c^j\) is a rational function of \(\nu\) whose denominator
+\(\ip{1/\omega^j}\one\) is positive on \(\mathcal N\), and \(\Cop\Delta\nu^j\) is linear in \(\nu\).
+(ii) The function \(a\) is jointly convex and \(\omega^j\) is linear in \(\nu\), so \(G\) is jointly
+convex; \(J\) is the partial minimum of \(G\) over the affine set defined by the constraints, hence
+convex.  (iii) By construction \(J(\nu)\ge G_*\) on \(\mathcal N\).  Conversely, let \((\nu,m)\) be
+feasible with \(G(\nu,m)<\infty\), let \(\nu_0\in\mathcal N\), and let \(m_0\) be its momenta
+\eqref{eq:optimal-constant}, so that \(G(\nu_0,m_0)=J(\nu_0)<\infty\).  For \(t\in(0,1]\) the pair
+\((1-t)(\nu,m)+t(\nu_0,m_0)\) is feasible with admissible densities, so
+\(J((1-t)\nu+t\nu_0)\le(1-t)G(\nu,m)+tG(\nu_0,m_0)\), which tends to \(G(\nu,m)\) as \(t\to0\).
+Hence \(\inf_{\mathcal N}J\le G_*\).
+\end{proof}
+
+By (iii) and \cref{lem:grid-existence}, the infimum of \(J\) over positive densities is the value of the
+problem with nonnegative densities, whether or not the latter has a positive minimizer.
+
+\subsection{The second variation}\label{sec:second-variation}
+
+\begin{proposition}[Second variation]\label{prop:second-variation}
+Let \(\nu\in\mathcal N\), let \(m\) be the momenta \eqref{eq:optimal-constant}, and set
+\begin{equation}\label{eq:kappa}
+  \kappa^j=\frac{m^j}{h\,\omega^j},\qquad w_\theta^j=\theta w^{j+1}+(1-\theta)w^j .
+\end{equation}
+For every \(w\in T\),
+\begin{equation}\label{eq:second-variation}
+  J''(\nu)[w,w]=\sum_{j=0}^{N-1}\frac1h\bigl\|\Cop\Delta w^j-h\,\kappa^jw_\theta^j\bigr\|_{\omega^j}^2
+  +E''(\nu)[w,w].
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1.}  For \(\omega>0\), \(\nabla^2a(\omega,m)=\omega^{-1}vv^{\top}\) with
+\(v=(-m/\omega,1)\); hence
+\[
+  \nabla^2a(\omega,m)[(b,\pi),(b,\pi)]=\omega^{-1}(\pi-(m/\omega)b)^2 .
+\]
+The weight \(\omega^j\) is linear in \(\nu\), with derivative \(w^j_\theta\) in the direction \(w\),
+and \(m^j/\omega^j=h\kappa^j\).  Hence, for momenta directions \(\pi=(\pi^0,\dots,\pi^{N-1})\),
+\begin{equation}\label{eq:hessian-G}
+  Q(\pi):=D^2G(\nu,m)\bigl[(w,\pi),(w,\pi)\bigr]
+  =\sum_{j=0}^{N-1}\frac1h\Bigl\langle\frac{(\pi^j-h\kappa^jw_\theta^j)^2}{\omega^j},\one\Bigr\rangle
+  +E''(\nu)[w,w].
+\end{equation}
+
+\emph{Step 2.}  Let \(\Pi=\{\pi:L\pi^j=\Delta w^j\text{ for all }j\}\).  If \(L\zeta^j=0\) for all
+\(j\), that is \(\zeta^j=c_j\one\), then
+\(\partial_mG(\nu,m)\cdot\zeta=\sum_jh^{-1}c_j\ip{m^j/\omega^j}\one=0\) by
+\eqref{eq:weighted-mean-zero}.  Hence \(\ell=\partial_\nu G(\nu,m)\cdot w+\partial_mG(\nu,m)\cdot\pi\)
+does not depend on \(\pi\in\Pi\).  For \(\varepsilon\) small, \(\nu+\varepsilon w\in\mathcal N\), and
+by \cref{prop:reduced}(i) its momenta are \(m+\varepsilon\pi_\varepsilon\) with
+\(\pi_\varepsilon\in\Pi\) bounded as \(\varepsilon\to0\).  Since \(G\) is \(C^2\) near \((\nu,m)\),
+\[
+  J(\nu+\varepsilon w)=G(\nu+\varepsilon w,m+\varepsilon\pi_\varepsilon)
+  =J(\nu)+\varepsilon\ell+\tfrac{\varepsilon^2}2Q(\pi_\varepsilon)+o(\varepsilon^2)
+  \ge J(\nu)+\varepsilon\ell+\tfrac{\varepsilon^2}2\min_\Pi Q+o(\varepsilon^2),
+\]
+and, for every fixed \(\pi\in\Pi\), feasibility of \((\nu+\varepsilon w,m+\varepsilon\pi)\) gives
+\(J(\nu+\varepsilon w)\le J(\nu)+\varepsilon\ell+\frac{\varepsilon^2}2Q(\pi)+o(\varepsilon^2)\).
+Comparison with the Taylor expansion of \(\varepsilon\mapsto J(\nu+\varepsilon w)\) gives
+\(J''(\nu)[w,w]=\min_\Pi Q\), the minimum being attained by Step~3.
+
+\emph{Step 3.}  Since \(\Delta w^j\in\R^M_0\), \(\Pi=\{\pi:\pi^j=\Cop\Delta w^j+c_j\one,\
+c_j\in\R\}\).  The constants \(c_j\) enter separate terms of \eqref{eq:hessian-G}, and the minimum
+over each of them is given by \eqref{eq:weighted-centered} with
+\(f=\Cop\Delta w^j-h\kappa^jw_\theta^j\).
+\end{proof}
+
+Each term of \eqref{eq:second-variation} has the form \(\ip{B^*WBw}w\), where \(B\) is the
+multiplier \(\Cop\) composed with a difference in time, corrected by the multiplication by
+\(h\kappa^j\), and \(W\) is the operator of the form \(\|\cdot\|^2_{\omega^j}\): a multiplication by
+\(1/\omega^j\) corrected by a rank-one term.  The multiplier is diagonal in the Fourier basis, the
+weight in the grid basis.  In the two cases:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item For geodesics,
+  \begin{equation}\label{eq:reduced-geodesic}
+  \begin{gathered}
+    J(\nu)=\sum_{j=0}^{N-1}\frac1{2h}\bigl\|\Cop(\nu^{j+1}-\nu^j)\bigr\|_{\bar\nu^j}^2,\\
+    J''(\nu)[w,w]=\sum_{j=0}^{N-1}\frac1h
+    \Bigl\|\Cop(w^{j+1}-w^j)-\frac h2\,\kappa^j(w^j+w^{j+1})\Bigr\|_{\bar\nu^j}^2 .
+  \end{gathered}
+  \end{equation}
+  Since \(m^j/h\) is the momentum of the \(j\)th cell, \(\kappa^j=m^j/(h\bar\nu^j)\) is the grid
+  counterpart of the signed diffusivity \(\kappa=m/\rho\) of \cref{sec:intro}, and
+  \eqref{eq:weighted-mean-zero} reads \(\ip{\kappa^j}\one=0\).
+\item For one step of the scheme, with \(\rho=\nu^1\) and \(w=w^1\),
+  \begin{equation}\label{eq:reduced-jko}
+  \begin{gathered}
+    J(\rho)=\frac1{2\tau}\bigl\|\Cop(\rho-\rho^\tau_k)\bigr\|_\rho^2+E(\rho),\\
+    J''(\rho)[w,w]=\frac1\tau\bigl\|\Cop w-\tau\kappa\,w\bigr\|_\rho^2+\ip{f''(\rho)w}w
+    +\ip{W*_Mw}w .
+  \end{gathered}
+  \end{equation}
+  The optimal momentum is the grid counterpart of the optimal flux \(\rho\,\partial_{xx}\Phi\) of
+  \cref{lem:duality}, \(\kappa=m/(\tau\rho)\) corresponds to \(\partial_{xx}\varphi_{k+1}\) in
+  \eqref{eq:euler}, and \(\ip\kappa\one=0\) to \(\int_\T\partial_{xx}\varphi_{k+1}\,\dd x=0\).
+\end{enumerate}
+
+\subsection{Convergence as \texorpdfstring{\(M\to\infty\)}{M to infinity}}\label{sec:space-convergence}
+
+We now compare the grid problem for geodesics with the time-discrete problem
+\eqref{eq:discrete-geodesic}, at fixed \(N\).  A grid vector \(\nu\) is identified with the measure
+\(\iota_M\nu=\sum_i\dx\,\nu_i\delta_{x_i}\), so that \(\A(\omega,m)=\A(\iota_M\omega,\iota_Mm)\).  For a
+function \(\varphi\) on \(\T\), \(\varphi_M\) denotes its vector of samples.
+
+\begin{lemma}[Grid multipliers on smooth functions]\label{lem:aliasing}
+Let \(b\) be a symbol with \(|b(k)|\le C_b(1+|k|)^s\), \(s\ge0\), and let \(B\) and \(B_M\) be the
+corresponding multipliers on \(\T\) and on the grid (with the symbol truncated to \(|k|\le K\)).  There is
+\(C\) depending on \(C_b\) and \(s\) such that, for \(\varphi\in C^{s+2}(\T)\),
+\(\|B_M\varphi_M-(B\varphi)_M\|_\infty\le CM^{-1}\|\varphi\|_{C^{s+2}}\).
+\end{lemma}
+
+\begin{proof}
+The discrete Fourier coefficients of \(\varphi_M\) are \(\widehat{\varphi_M}(k)=\sum_{l\in\Z}\widehat\varphi(k+lM)\)
+for \(|k|\le K\).  For \(|k|\le K\) and \(l\ne0\), \(|k+lM|\ge|l|M/2\), and
+\(|\widehat\varphi(n)|\le\|\varphi\|_{C^{s+2}}(2\pi|n|)^{-s-2}\) for \(n\ne0\); hence
+\(|\widehat{\varphi_M}(k)-\widehat\varphi(k)|\le C\|\varphi\|_{C^{s+2}}M^{-s-2}\).  At a grid point,
+\(B_M\varphi_M-(B\varphi)_M\) is the sum of \(\sum_{|k|\le K}b(k)(\widehat{\varphi_M}(k)-\widehat\varphi(k))e^{2\pi ikx_i}\),
+bounded by \(C\|\varphi\|_{C^{s+2}}M^{s+1}M^{-s-2}\), and of
+\(-\sum_{|k|>K}b(k)\widehat\varphi(k)e^{2\pi ikx_i}\), bounded by
+\(C\|\varphi\|_{C^{s+2}}\sum_{|k|>K}|k|^{-2}\le C\|\varphi\|_{C^{s+2}}M^{-1}\).
+\end{proof}
+
+\begin{theorem}[Convergence in space]\label{thm:space}
+Let \(L\) satisfy \ref{hyp:real}--\ref{hyp:order} and \(p_0=\inf_{k\ne0}|p(k)|>0\), let
+\(\mu^0,\mu^1\) have smooth positive densities \(\rho^0,\rho^1\), and let \(N\ge1\).  For odd \(M\), let
+\(G_*(M)\) be the value of the grid problem for geodesics whose endpoints are the normalized samples
+\(\rho^i_M/\ip{\rho^i_M}\one\).  Then \(G_*(M)\to\E_{L,N}(\mu^0,\mu^1)\) as \(M\to\infty\), and for
+minimizers \((\nu_M,m_M)\) of the grid problems, every weak cluster point of the measures
+\((\iota_M\nu^j_M)_j\) is the family of measures of a minimizer of \eqref{eq:discrete-geodesic}.
+\end{theorem}
+
+\begin{proof}
+\emph{Lower bound.}  Let \((\nu_M,m_M)\) be feasible grid pairs whose costs are bounded along a
+subsequence.  The measures \(\iota_M\nu^j_M\) are probability measures, and \(\iota_Mm^j_M\) is
+bounded in total variation by \eqref{eq:grid-mass-bound}; after extraction they converge weakly to
+some \(\nu^j\) and \(m^j\), and \(\nu^0=\mu^0\), \(\nu^N=\mu^1\).  For \(\varphi\in C^\infty(\T)\),
+\[
+  \ip{\iota_M\Delta\nu^j_M}\varphi=\ip{L_Mm^j_M}{\varphi_M}=\ip{m^j_M}{L_M^*\varphi_M}
+  =\int_\T L^*\varphi\,\dd(\iota_Mm^j_M)+O(M^{-1}),
+\]
+by \cref{lem:aliasing} with \(b=\overline p\), where \(L_M\) denotes the grid operator.  In the limit,
+\(\ip{\nu^{j+1}-\nu^j}\varphi=\int L^*\varphi\,\dd m^j\), that is \(Lm^j=\Delta\nu^j\).  The grid action
+is the action of the grid measures, and \(\A\) is lower semicontinuous (\cref{lem:perspective}).  Hence
+the limit is a discrete path from \(\mu^0\) to \(\mu^1\) whose cost is at most the \(\liminf\) of the
+grid costs.
+
+\emph{Upper bound.}  Let \((\nu,m)\) be a discrete path from \(\mu^0\) to \(\mu^1\) with finite cost, and
+\(N\ge2\) (for \(N=1\) there are only the two endpoints, and the second step below applies
+directly).  Let \(\pi_a\) be the periodic heat kernel.  Set \(\nu^j_a=\pi_a*\nu^j\) for \(0<j<N\),
+\(\nu^0_a=\mu^0\), \(\nu^N_a=\mu^1\), \(m^j_a=\pi_a*m^j\) for \(0<j<N-1\), and
+\[
+  m^0_a=\pi_a*m^0+L^{-1}(\pi_a*\mu^0-\mu^0),\qquad m^{N-1}_a=\pi_a*m^{N-1}+L^{-1}(\mu^1-\pi_a*\mu^1),
+\]
+with \(L^{-1}\) the inverse of \(L\) on distributions of zero mean.  Convolution commutes with \(L\), so
+\(Lm^j_a=\nu^{j+1}_a-\nu^j_a\) for all \(j\).  The
+interior cells cost at most their original cost, by \eqref{eq:contraction}.  In the first cell the
+weight is \(\omega^0_a=\frac12(\mu^0+\pi_a*\nu^1)\).  Since \(\rho^0\ge c>0\) is smooth,
+\(\pi_a*\rho^0\to\rho^0\) uniformly, so \(\rho^0\ge(1-\delta_a)\pi_a*\rho^0\) with \(\delta_a\to0\), and
+\(\omega^0_a\ge(1-\delta_a)\pi_a*\bar\nu^0\) and \(\omega^0_a\ge c/2\).  The correction
+\(r_a=L^{-1}(\pi_a*\mu^0-\mu^0)\) has Fourier coefficients \((\widehat\pi_a(k)-1)\widehat\rho^0(k)/p(k)\), so
+\(\|r_a\|_\infty\le p_0^{-1}\sum_k|\widehat\pi_a(k)-1||\widehat\rho^0(k)|\to0\) by dominated convergence.
+For \(\eta>0\), \(\A(\omega,m+r)\le(1+\eta)\A(\omega,m)+(1+\eta^{-1})\A(\omega,r)\); with
+\eqref{eq:homogeneity}, \eqref{eq:monotonicity} and \eqref{eq:contraction},
+\[
+  \A(\omega^0_a,m^0_a)\le\frac{1+\eta}{1-\delta_a}\A(\bar\nu^0,m^0)+\frac{1+\eta^{-1}}{c}\|r_a\|_\infty^2 .
+\]
+The last cell is treated in the same way.  Choosing \(\eta=\|r_a\|_\infty\), the cost of \((\nu_a,m_a)\)
+is at most \((1+o(1))\) times the cost of \((\nu,m)\), plus \(o(1)\), as \(a\to0\).
+
+Every measure \(\nu^j_a\) has a smooth positive density, bounded below by \(\min(c,\min\pi_a)\).
+Let \(\nu^j_M\) be the normalized samples of the density of \(\nu^j_a\), and \(m_M\) the momenta of
+\cref{lem:elimination}, so that the grid cost is
+\(\sum_j(2h)^{-1}\|\Cop_M\Delta\nu^j_M\|^2_{\bar\nu^j_M}\).  The normalization constants are
+\(1+O(M^{-2})\); by \cref{lem:aliasing} with \(b=1/p\) on \(k\ne0\), \(\Cop_M\Delta\nu^j_M\) converges
+uniformly to the samples of \(\Cop\Delta\nu^j_a\); and the weighted centered norm
+\eqref{eq:weighted-centered}, a combination of Riemann sums of continuous functions with a positive
+weight, converges to \(\|\Cop\Delta\nu^j_a\|^2_{\bar\nu^j_a}=\min_{c\in\R}\int(\Cop\Delta\nu^j_a+c)^2/\bar\nu^j_a\).
+Since the momenta with \(Lm=\Delta\nu^j_a\) are exactly \(\Cop\Delta\nu^j_a+c\), this minimum is at most
+\(2\A(\bar\nu^j_a,m^j_a)\).  Hence \(\limsup_MG_*(M)\) is at most the cost of \((\nu_a,m_a)\), and
+letting \(a\to0\) gives \(\limsup_MG_*(M)\le\E_{L,N}(\mu^0,\mu^1)\).
+
+The two bounds give the convergence of the values; the lower bound applied to minimizers gives the
+statement on cluster points.
+\end{proof}
+
+Together with \cref{thm:gamma}, \(\lim_{N\to\infty}\lim_{M\to\infty}G_*(M,N)=\E_L(\mu^0,\mu^1)\) for smooth
+positive endpoints.  For the Wasserstein minimizing movement restricted to grid measures, convergence is
+proved in \cite{HraivoronskaSantambrogio26} under a condition on the ratio of the steps.  No rate is
+proved.  For smooth solutions a Fourier discretization converges faster
+than any power of \(1/M\); the rates observed in \cref{sec:refinement} are algebraic.

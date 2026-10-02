@@ -1,0 +1,546 @@
+\section{Numerical results}\label{sec:numerics}
+
+All computations are in double precision (PyTorch~2.6.0).  The code writes the constraint with the
+opposite sign convention (\cref{app:code}); values are unaffected, and the fields shown below follow
+the convention of this paper.  A value is certified in the sense of \cref{sec:certificate}.
+
+\subsection{Geodesics with certified values}\label{sec:geodesic-runs}
+
+Three pairs of endpoints are used, each datum being a nonnegative function plus the constant
+\(10^{-2}\), normalized to unit mass.  \emph{Peaked}: \(\exp(-d_\T(x,0.25)^2/(2\sigma^2))\),
+\(\sigma=0.025\), sent to the same function centered at \(0.75\); the function is smooth up to an error of
+order \(e^{-200}\) at the antipode of its centre.  \emph{Box}: the indicator of \([0.20,0.40]\) sent to that
+of \([0.60,0.80]\).  \emph{Diffuse}: \(\exp(-(x-0.5)^2/(2\sigma^2))\) on \([0,1)\), \(\sigma=0.20\), sent to the
+same function with \(\sigma=0.10\); on \(\T\) the first has a kink at \(x=0\), with slopes \(\pm0.55\) before
+normalization, and the second a kink of slopes \(\pm0.19\).  The grid is \(M=63\), \(N=64\).
+\Cref{alg:newton} is run with \(k_{\max}=160\), at most \(400\) conjugate-gradient iterations per inner
+solve, \(\eta_{\min}=10^{-7}\), and the stopping test \(\|g_k\|_\infty\le10^{-8}\) on the partial
+derivatives, that is \(\varepsilon_g=10^{-8}NM\); the certificate uses at most \(500\) iterations of a
+limited-memory quasi-Newton method per smoothing stage.  \Cref{tab:newton} gives the results.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabular}{llccccrr}
+\toprule
+operator & case & \(J_{\mathrm{UB}}\) & \(D_{\mathrm{LB}}\) & rel.\ gap & outer & exact & products\\
+\midrule
+\(-\partial_x\) & peaked  & \(8.595940\cdot10^{-2}\) & \(8.595731\cdot10^{-2}\) & \(2.4\cdot10^{-5}\) & \(160\) & \(4\) & \(58\,823\)\\
+\(-\partial_x\) & box     & \(6.505132\cdot10^{-2}\) & \(6.435832\cdot10^{-2}\) & \(1.1\cdot10^{-2}\) & \(160\) & \(1\) & \(46\,269\)\\
+\(-\partial_x\) & diffuse & \(3.531298\cdot10^{-3}\) & \(3.531072\cdot10^{-3}\) & \(6.4\cdot10^{-5}\) & \(4\)   & \(2\) & \(694\)\\
+\midrule
+\(\partial_{xx}\) & peaked  & \(1.533851\cdot10^{-3}\) & \(1.533713\cdot10^{-3}\) & \(9.0\cdot10^{-5}\) & \(117\) & \(1\) & \(41\,085\)\\
+\(\partial_{xx}\) & box     & \(1.680451\cdot10^{-3}\) & \(1.679785\cdot10^{-3}\) & \(4.0\cdot10^{-4}\) & \(144\) & \(2\) & \(43\,973\)\\
+\(\partial_{xx}\) & diffuse & \(6.321705\cdot10^{-5}\) & \(6.305976\cdot10^{-5}\) & \(2.5\cdot10^{-3}\) & \(6\)   & \(0\) & \(1\,835\)\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{tabular}{llccccc}
+\toprule
+operator & case & primal time & certificate time & final \(\|g\|_\infty\) & stopped by & \(\min\nu\)\\
+\midrule
+\(-\partial_x\) & peaked  & \(17.2\) s & \(5.1\) s & \(4.4\cdot10^{-8}\) & \(k_{\max}\) & \(3.0\cdot10^{-2}\)\\
+\(-\partial_x\) & box     & \(14.0\) s & \(5.9\) s & \(1.0\cdot10^{-5}\) & \(k_{\max}\) & \(5.0\cdot10^{-4}\)\\
+\(-\partial_x\) & diffuse & \(0.5\) s  & \(5.4\) s & \(4.7\cdot10^{-9}\) & \(\varepsilon_g\) & \(3.9\cdot10^{-2}\)\\
+\midrule
+\(\partial_{xx}\) & peaked  & \(12.7\) s & \(4.9\) s & \(9.3\cdot10^{-9}\) & \(\varepsilon_g\) & \(3.0\cdot10^{-5}\)\\
+\(\partial_{xx}\) & box     & \(13.0\) s & \(4.9\) s & \(9.4\cdot10^{-9}\) & \(\varepsilon_g\) & \(1.1\cdot10^{-5}\)\\
+\(\partial_{xx}\) & diffuse & \(0.6\) s  & \(4.8\) s & \(6.8\cdot10^{-9}\) & \(\varepsilon_g\) & \(8.2\cdot10^{-3}\)\\
+\bottomrule
+\end{tabular}
+\caption{\Cref{alg:newton} at \(M=63\), \(N=64\), four threads.  Top: the bracket
+\([D_{\mathrm{LB}},J_{\mathrm{UB}}]\) of \cref{prop:certificate}, the relative gap, the numbers of outer
+iterations, of exact (local-phase) steps and of Hessian--vector products.  Bottom: the times of the
+primal solve and of the certificate, the final projected gradient, the stopping criterion, and the
+smallest interior density value.}
+\label{tab:newton}
+\end{table}
+
+The local phase is entered at most four times per run.  In the iteration logs, the inner solves of
+the global phase stop at the cap of \(400\) conjugate-gradient iterations at all but one of the printed
+iterations from \(k=40\) on, for the peaked and box pairs of both operators.  For \(\partial_{xx}\) and
+the peaked pair, \(J(\nu_k)-J_{\mathrm{UB}}\) is \(1.1\cdot10^{-7}\) at \(k=20\) and \(6.1\cdot10^{-10}\) at
+\(k=100\), while \(J_{\mathrm{UB}}-D_{\mathrm{LB}}=1.4\cdot10^{-7}\): after twenty iterations the bracket is
+limited by the dual maximization.  The inner solves are explained by the spectra at the computed
+paths, obtained by assembling the operators on the quotient space (\(3906\) unknowns).  For
+\(\partial_{xx}\) and the peaked pair, the positive model \(H_+\) has its eigenvalues in
+\([1.3\cdot10^{-15},0.15]\), and the operator preconditioned by \eqref{eq:precond} in
+\([1.6\cdot10^{-11},1.7\cdot10^3]\): both condition numbers are \(1.1\cdot10^{14}\).  The three smallest
+eigenvectors of \(H_+\) carry \(98\,\%\) of their weight on the \(41\) density values \(\nu^j_i\), out of \(3969\), where
+\(\nu^j_i<10^{-3}\).  In the density variables, \(J''\) has its eigenvalues in \([1.4\cdot10^{-9},0.34]\) on
+\(T\): it is positive definite at this path, with the condition number \(2.4\cdot10^8\).  For the diffuse
+pair the condition numbers of \(H_+\) without and with the preconditioner are \(4.4\cdot10^8\) and
+\(1.2\cdot10^8\), and for \(-\partial_x\) and the peaked pair \(1.0\cdot10^8\) and \(4.4\cdot10^7\).  The
+preconditioner, a multiplier, does not reach the flat directions created by the small densities
+(\cref{sec:softmax,prop:no-fourier}).
+
+For \(-\partial_x\) and the peaked pair, the displacement is antipodal: the two arcs from \(0.25\) to
+\(0.75\) have equal length, and the computed geodesic splits the bump into two halves that move in
+opposite directions, with maxima at \(0.175\) and \(0.333\) at \(t=0.125\) and at \(0\) and \(0.49\) at
+\(t=\frac12\); the arc \([\frac14,\frac34)\) carries the mass \(0.499\) at \(t=\frac12\).  The initial path of
+this run, a translation of the bump along one arc, has the value \(0.105\), against \(0.0860\).  For
+\(-\partial_x\) and the box pair, the run stops at \(k_{\max}\) with the gap \(1.1\cdot10^{-2}\): the data
+are discontinuous, and the computed field oscillates, with up to \(12\) sign changes per time cell.
+
+\Cref{tab:dr} compares the method with the Douglas--Rachford iteration \eqref{eq:dr} on the
+\emph{peaked} pair, with the step sizes \(\gamma=204.8\) for \(-\partial_x\) and \(\gamma=409.6\) for
+\(\partial_{xx}\), the initial paths of \cref{tab:newton}, and \(2.5\cdot10^4\) iterations, which take
+longer than the corresponding Newton--Krylov solves.  The value of the splitting is the smallest value of
+the feasible paths extracted every \(100\) iterations (\cref{sec:dr}); both methods are measured against
+the lower bound of \cref{tab:newton}.  For \(\partial_{xx}\) the interior densities of the splitting iterate
+take negative values, down to \(-1.1\cdot10^{-2}\), and their projection on \(\overline\Pp_M\) moves them by
+\(3.3\cdot10^{-3}\).  \Cref{tab:dr-rate} gives the decay of the gap, and \cref{tab:dr-gamma} its dependence on
+the step size, for runs started from the linear interpolation of the endpoints.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabular}{llccccc}
+\toprule
+operator & method & feasible value & residual & rel.\ gap & time & min.\ density\\
+\midrule
+\(-\partial_x\) & Newton--Krylov & \(8.595940\cdot10^{-2}\) & \(4.4\cdot10^{-8}\) & \(2.4\cdot10^{-5}\) & \(17.2\) s & \(3.0\cdot10^{-2}\)\\
+\(-\partial_x\) & Douglas--Rachford & \(8.613500\cdot10^{-2}\) & \(1.2\cdot10^{-3}\) & \(2.1\cdot10^{-3}\) & \(19.1\) s & \(1.5\cdot10^{-2}\)\\
+\addlinespace
+\(\partial_{xx}\) & Newton--Krylov & \(1.533851\cdot10^{-3}\) & \(9.3\cdot10^{-9}\) & \(9.0\cdot10^{-5}\) & \(12.7\) s & \(3.0\cdot10^{-5}\)\\
+\(\partial_{xx}\) & Douglas--Rachford & \(1.694021\cdot10^{-3}\) & \(3.1\cdot10^{-2}\) & \(9.5\cdot10^{-2}\) & \(19.2\) s & \(-1.1\cdot10^{-2}\)\\
+\bottomrule
+\end{tabular}
+\caption{The \emph{peaked} pair at \(M=63\), \(N=64\).  ``Residual'' is the final projected gradient
+for Newton--Krylov and the relative fixed-point residual \(\|z^{k+1}-z^k\|/\|z^1-z^0\|\) for the
+splitting.  The last column is the smallest interior density value; for the splitting, before projection.}
+\label{tab:dr}
+\end{table}
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabular}{lcccccc}
+\toprule
+operator & \(k=1500\) & \(3000\) & \(6000\) & \(12000\) & \(24000\) & exponent\\
+\midrule
+\(-\partial_x\) & \(6.9\cdot10^{-2}\) & \(3.9\cdot10^{-2}\) & \(1.9\cdot10^{-2}\) & \(7.4\cdot10^{-3}\) & \(2.2\cdot10^{-3}\) & \(-1.58\)\\
+\(\partial_{xx}\) & \(6.7\cdot10^{-1}\) & \(6.7\cdot10^{-1}\) & \(4.3\cdot10^{-1}\) & \(1.9\cdot10^{-1}\) & \(1.0\cdot10^{-1}\) & \(-1.03\)\\
+\bottomrule
+\end{tabular}
+\caption{Douglas--Rachford on the \emph{peaked} pair (the runs of \cref{tab:dr}): the smallest certified
+relative gap reached after \(k\) iterations, and the exponent of a power law fitted for
+\(k\ge5000\).}
+\label{tab:dr-rate}
+\end{table}
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabular}{lcccccccc}
+\toprule
+\(\gamma/\gamma_0\) & \(\frac14\) & \(\frac12\) & \(1\) & \(2\) & \(4\) & \(8\) & \(16\) & \(32\)\\
+\midrule
+\(-\partial_x\) & \(2.2\cdot10^{-2}\) & \(8.3\cdot10^{-3}\) & \(3.2\cdot10^{-3}\) & \(1.1\cdot10^{-3}\) & \(2.9\cdot10^{-4}\) & \(1.6\cdot10^{-4}\) & \(6.8\cdot10^{-4}\) & ---\\
+\(\partial_{xx}\) & \(2.6\cdot10^{-1}\) & \(1.7\cdot10^{-1}\) & \(9.5\cdot10^{-2}\) & \(3.8\cdot10^{-2}\) & \(2.3\cdot10^{-2}\) & \(1.3\cdot10^{-1}\) & \(7.0\cdot10^{-1}\) & \(7.3\cdot10^{-1}\)\\
+\bottomrule
+\end{tabular}
+\caption{Douglas--Rachford on the \emph{peaked} pair, \(2.5\cdot10^4\) iterations from the linear
+interpolation of the endpoints: certified relative gap as a function of the step size, with \(\gamma_0=204.8\) for
+\(-\partial_x\) and \(\gamma_0=409.6\) for \(\partial_{xx}\).  With the
+nonnegativity of the densities imposed in the proximal map (\cref{sec:dr}), the gap at \(\gamma=\gamma_0\) is
+\(3.2\cdot10^{-3}\) for \(-\partial_x\) and \(6.7\cdot10^{-1}\) for \(\partial_{xx}\).}
+\label{tab:dr-gamma}
+\end{table}
+
+Over the step sizes tested, the smallest gap of the splitting after \(2.5\cdot10^4\) iterations is
+\(2.3\cdot10^{-2}\) for \(\partial_{xx}\), at \(\gamma=1638.4\), and \(1.6\cdot10^{-4}\), at \(\gamma=1638.4\), for \(-\partial_x\); imposing the
+nonnegativity of the densities does not improve it.  For \(\partial_{xx}\) the gap is divided by \(1.6\) to
+\(2.2\) when the number of iterations is doubled, and by \(1.8\) to \(3.3\) for \(-\partial_x\).  The
+comparison uses no acceleration or restart, on one grid.  The method of \cref{sec:newton} reaches gaps
+of \(9.0\cdot10^{-5}\) and \(2.4\cdot10^{-5}\) on this pair in comparable times.
+
+\subsection{How a diffusive geodesic exchanges mass}\label{sec:exchange}
+
+\Cref{fig:density} shows the six paths of \cref{tab:newton}, and \cref{fig:field} the field
+\(\kappa^j=m^j/(h\bar\nu^j)\) of \eqref{eq:kappa}, a velocity for \(-\partial_x\) and a signed diffusivity
+for \(\partial_{xx}\).  For \(\partial_{xx}\) the flux of mass is \(-\partial_xm\), not \(m\), and a peak is not
+transported: the initial concentration spreads where it stands and the final one forms where it stands.
+In every time cell of the three diffusive paths, \(\kappa^j\) changes sign exactly twice.  Two sign
+changes at least are forced, since \(\ip{\kappa^j}\one=0\) by \eqref{eq:weighted-mean-zero}.  For the
+peaked and box pairs they separate an arc containing the initial concentration, where \(\kappa^j>0\), from
+an arc containing the final one, where \(\kappa^j<0\); for the diffuse pair, where both concentrations are
+centered at \(\frac12\), \(\kappa^j<0\) around the centre and \(\kappa^j>0\) near \(x=0\)
+(\cref{fig:field,fig:profiles}).
+
+The sign changes occur where the density is smallest.  For the peaked pair, the density at the grid point
+preceding a sign change is, in the median, the third smallest of its time cell, at every resolution
+\(M=31,63,127,255\) of \cref{tab:kapparefine}; for the diffuse pair this holds from \(M=63\) on
+(\cref{tab:signchange} gives the six paths of \cref{tab:newton}).  This is consistent with
+\eqref{eq:optimal-constant}: the constant \(c^j\) is a mean of \(\Cop\Delta\nu^j\) weighted by
+\(1/\bar\nu^j\), a weight concentrated where the density is small, so that
+\(m^j=\Cop\Delta\nu^j+c^j\one\) is small there.  For \(L=\partial_{xx}\), \(\Cop\) maps measures to Lipschitz
+functions, so a sign change of \(\kappa^j=m^j/(h\bar\nu^j)\) that remains a jump as the grid is refined
+forces \(\bar\nu^j\) to vanish at the jump.  The computed \(\kappa^j\) changes sign between two neighboring
+grid points at every resolution (\cref{fig:profiles}), while its distribution is stable to three digits
+(\cref{tab:kapparefine}); the smallest density of the computed paths, between \(1.6\cdot10^{-6}\) and
+\(4.9\cdot10^{-6}\) for the peaked pair, depends on the accuracy of the solve and shows no trend.  These
+observations are consistent with minimizers that vanish at isolated points, which the grid problem
+cannot represent with positive densities (\cref{rem:vacuum}); we have not proved or disproved it.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figs/figGEO_density.pdf}
+\caption{The six paths of \cref{tab:newton}, \(\log_{10}\nu\); top row \(-\partial_x\), bottom row
+\(\partial_{xx}\).}
+\label{fig:density}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figs/figV2_field.pdf}
+\caption{The field \(\kappa^j=m^j/(h\bar\nu^j)\) of the six paths, with its zero level in black.  The
+color scale of each panel is saturated at the \(98\)th percentile of \(|\kappa|\).}
+\label{fig:field}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figs/figV2_profiles.pdf}
+\caption{Sections of \(\kappa\) at three times for the three diffusive paths.}
+\label{fig:profiles}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{3}{c}{\(\partial_{xx}\)} & \multicolumn{3}{c}{\(-\partial_x\)}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+& peaked & box & diffuse & peaked & box & diffuse\\
+\midrule
+median rank & \(3.2\,\%\) & \(3.2\,\%\) & \(3.2\,\%\) & \(49.2\,\%\) & \(41.1\,\%\) & \(50.8\,\%\)\\
+\(90\)th percentile & \(6.5\,\%\) & \(9.7\,\%\) & \(40.3\,\%\) & \(81.1\,\%\) & \(72.6\,\%\) & \(100\,\%\)\\
+\midrule
+median \(|\kappa|\) & \(0.054\) & \(0.059\) & \(0.011\) & \(0.245\) & \(0.252\) & \(0.099\)\\
+\(90\)th percentile & \(0.081\) & \(0.104\) & \(0.021\) & \(0.441\) & \(0.380\) & \(0.159\)\\
+\(\max|\kappa|\) & \(0.148\) & \(0.207\) & \(0.051\) & \(0.519\) & \(0.780\) & \(0.162\)\\
+\bottomrule
+\end{tabular}
+\caption{Top: rank, within its time cell, of the density \(\bar\nu^j\) at the grid point preceding a sign change of
+\(\kappa^j\), \(0\,\%\) being the smallest density of the cell; with \(M=63\), \(3.2\,\%\) is the third
+smallest.  Bottom: distribution of \(|\kappa|\).  The six paths of \cref{tab:newton}.}
+\label{tab:signchange}
+\end{table}
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabular}{llcccc}
+\toprule
+case & & \(M=31\) & \(M=63\) & \(M=127\) & \(M=255\)\\
+\midrule
+peaked & median \(|\kappa|\) & \(0.0534\) & \(0.0537\) & \(0.0537\) & \(0.0537\)\\
+       & \(90\)th percentile  & \(0.0804\) & \(0.0807\) & \(0.0810\) & \(0.0808\)\\
+       & \(\max|\kappa|\)    & \(0.148\)  & \(0.148\)  & \(0.148\)  & \(0.148\)\\
+       & median rank          & \(5.0\,\%\) & \(3.2\,\%\) & \(1.6\,\%\) & \(0.8\,\%\)\\
+       & \(\min\nu\)         & \(1.9\cdot10^{-6}\) & \(3.0\cdot10^{-6}\) & \(4.9\cdot10^{-6}\) & \(1.6\cdot10^{-6}\)\\
+\addlinespace
+box    & median \(|\kappa|\) & \(0.0597\) & \(0.0595\) & \(0.0595\) & \(0.0594\)\\
+       & \(90\)th percentile  & \(0.1051\) & \(0.1043\) & \(0.1049\) & \(0.1050\)\\
+       & \(\max|\kappa|\)    & \(0.204\)  & \(0.207\)  & \(0.205\)  & \(0.206\)\\
+       & median rank          & \(6.7\,\%\) & \(3.2\,\%\) & \(1.6\,\%\) & \(0.8\,\%\)\\
+       & \(\min\nu\)         & \(1.8\cdot10^{-6}\) & \(5.7\cdot10^{-7}\) & \(1.4\cdot10^{-6}\) & \(1.9\cdot10^{-6}\)\\
+\addlinespace
+diffuse & median \(|\kappa|\) & \(0.0113\) & \(0.0113\) & \(0.0113\) & \(0.0113\)\\
+        & \(90\)th percentile  & \(0.0212\) & \(0.0212\) & \(0.0211\) & \(0.0212\)\\
+        & \(\max|\kappa|\)    & \(0.052\)  & \(0.051\)  & \(0.051\)  & \(0.051\)\\
+        & median rank          & \(10.0\,\%\) & \(3.2\,\%\) & \(1.6\,\%\) & \(0.8\,\%\)\\
+        & \(\min\nu\)         & \(2.6\cdot10^{-4}\) & \(1.7\cdot10^{-4}\) & \(2.7\cdot10^{-4}\) & \(4.1\cdot10^{-4}\)\\
+\bottomrule
+\end{tabular}
+\caption{The diffusive cases on four grids at \(N=64\), computed with the settings of \cref{tab:time-refine}
+(\cref{sec:refinement}): distribution of \(|\kappa|\), median rank of the density at the sign changes (as in
+\cref{tab:signchange}), and smallest interior density value.}
+\label{tab:kapparefine}
+\end{table}
+
+\subsection{Refinement}\label{sec:refinement}
+
+\paragraph{A test with a known answer.}  For \(u\in\R^M_0\) and small \(\varepsilon\), the grid problem
+from \(\one\) to \(\one+\varepsilon u\) has the value \(\frac{\varepsilon^2}2\|\Cop u\|^2+O(\varepsilon^3)\): at
+leading order it is the minimization of \(\sum_j(2h)^{-1}\|\Cop(\nu^{j+1}-\nu^j)\|^2\), whose minimizer is the
+linear path.  For \(u=\cos(2\pi kx)\), \(-u\) is a translate of \(u\), so the expansion is even in
+\(\varepsilon\), and \(\frac12\|\Cop u\|^2=(4(2\pi k)^4)^{-1}\).  \Cref{tab:known} compares the computed upper
+bounds with \(\varepsilon^2/(4(2\pi k)^4)\) for \(L=\partial_{xx}\), \(M=63\), \(N=64\): the relative deviation
+decreases like \(\varepsilon^2\).  The certified brackets are tight for the larger values only; for values
+below \(10^{-7}\) the maximization of \(\Dual\) from the initial multiplier stalls.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabular}{cccccc}
+\toprule
+\(k\) & \(\varepsilon\) & \(J_{\mathrm{UB}}\) & \(\varepsilon^2/(4(2\pi k)^4)\) & relative deviation & rel.\ gap\\
+\midrule
+\(1\) & \(0.5\) & \(4.069327\cdot10^{-5}\) & \(4.010149\cdot10^{-5}\) & \(1.5\cdot10^{-2}\) & \(2.7\cdot10^{-4}\)\\
+\(1\) & \(0.1\) & \(1.605058\cdot10^{-6}\) & \(1.604060\cdot10^{-6}\) & \(6.2\cdot10^{-4}\) & \(4.1\cdot10^{-3}\)\\
+\(1\) & \(0.02\) & \(6.416402\cdot10^{-8}\) & \(6.416239\cdot10^{-8}\) & \(2.5\cdot10^{-5}\) & \(9.7\cdot10^{-2}\)\\
+\(3\) & \(0.5\) & \(5.024210\cdot10^{-7}\) & \(4.950802\cdot10^{-7}\) & \(1.5\cdot10^{-2}\) & \(2.9\cdot10^{-2}\)\\
+\(3\) & \(0.1\) & \(1.981925\cdot10^{-8}\) & \(1.980321\cdot10^{-8}\) & \(8.1\cdot10^{-4}\) & \(4.3\cdot10^{-1}\)\\
+\(3\) & \(0.02\) & \(7.921547\cdot10^{-10}\) & \(7.921283\cdot10^{-10}\) & \(3.3\cdot10^{-5}\) & \(4.8\cdot10^{-1}\)\\
+\bottomrule
+\end{tabular}
+\caption{The geodesic from the uniform density to \(1+\varepsilon\cos(2\pi kx)\), \(L=\partial_{xx}\), \(M=63\),
+\(N=64\), smoothing parameters \(\gamma=10^3,\dots,10^{14}\).}
+\label{tab:known}
+\end{table}
+
+\paragraph{Refinement in time and space.}  \Cref{tab:time-refine} gives the certified brackets of the diffusive
+\emph{peaked} and \emph{diffuse} problems at \(M=63\) for \(N=4,\dots,256\), and \cref{tab:space-refine} the
+same quantities at \(N=64\) for \(M=31,\dots,255\).  \Cref{alg:newton} stops when
+\((h\dx)^{-1}\|g_k\|_\infty\le10^{-6}\) or after \(500\) outer iterations, with at most \(600\)
+conjugate-gradient iterations per inner solve; the certificate uses \(\gamma=10^eN/64\), \(e=3,\dots,12\),
+with at most \(1500\) iterations per stage.  For each refinement the tables give the interval
+\([D_{\mathrm{LB}}-J'_{\mathrm{UB}},\,J_{\mathrm{UB}}-D'_{\mathrm{LB}}]\), primes denoting the previous row, which
+contains the change of the value of the discrete problem.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabular}{rcc@{\qquad}cc}
+\toprule
+& \multicolumn{2}{c}{peaked} & \multicolumn{2}{c}{diffuse}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+\(N\) & \(J_{\mathrm{UB}}\) & change of value & \(J_{\mathrm{UB}}\) & change of value\\
+\midrule
+\(4\)   & \(1.566575751\cdot10^{-3}\) & & \(6.313421422\cdot10^{-5}\) & \\
+\(8\)   & \(1.531686536\cdot10^{-3}\) & \([-3.49,-3.49]\cdot10^{-5}\) & \(6.319335294\cdot10^{-5}\) & \([5.28,6.18]\cdot10^{-8}\)\\
+\(16\)  & \(1.532235661\cdot10^{-3}\) & \([5.40,5.50]\cdot10^{-7}\) & \(6.320769404\cdot10^{-5}\) & \([0.33,2.07]\cdot10^{-8}\)\\
+\(32\)  & \(1.533545200\cdot10^{-3}\) & \([1.28,1.32]\cdot10^{-6}\) & \(6.321083914\cdot10^{-5}\) & \([-2.83,1.42]\cdot10^{-8}\)\\
+\(64\)  & \(1.533847262\cdot10^{-3}\) & \([2.30,3.30]\cdot10^{-7}\) & \(6.321141748\cdot10^{-5}\) & \([-3.47,3.20]\cdot10^{-8}\)\\
+\(128\) & \(1.533921444\cdot10^{-3}\) & \([-0.33,1.46]\cdot10^{-7}\) & \(6.321167395\cdot10^{-5}\) & \([-8.67,3.55]\cdot10^{-8}\)\\
+\(256\) & \(1.533940751\cdot10^{-3}\) & \([-2.08,1.26]\cdot10^{-7}\) & \(6.321185263\cdot10^{-5}\) & \([-8.64,8.71]\cdot10^{-8}\)\\
+\bottomrule
+\end{tabular}
+\caption{Time refinement, \(\partial_{xx}\), \(M=63\).  The peaked runs with \(N\ge64\) and the diffuse run with
+\(N=256\) stop at the cap of \(500\) outer iterations.}
+\label{tab:time-refine}
+\end{table}
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabular}{rcc@{\qquad}cc@{\qquad}cc}
+\toprule
+& \multicolumn{2}{c}{peaked} & \multicolumn{2}{c}{diffuse} & \multicolumn{2}{c}{diffuse, periodized}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+\(M\) & \(10^3J_{\mathrm{UB}}\) & \(10^7\times\)change & \(10^5J_{\mathrm{UB}}\) & \(10^8\times\)change & \(10^5J_{\mathrm{UB}}\) & \(10^8\times\)change\\
+\midrule
+\(31\)  & \(1.5332401\) & & \(6.311387\) & & \(7.012522\) & \\
+\(63\)  & \(1.5338473\) & \([5.35,6.34]\) & \(6.321142\) & \([6.2,12.4]\) & \(7.013844\) & \([-2.8,5.7]\)\\
+\(127\) & \(1.5340461\) & \([1.31,2.71]\) & \(6.323429\) & \([-2.6,5.8]\) & \(7.014085\) & \([-4.3,4.4]\)\\
+\(255\) & \(1.5340996\) & \([0.00,1.21]\) & \(6.324007\) & \([-5.0,5.4]\) & \(7.014165\) & \([-4.6,4.6]\)\\
+\bottomrule
+\end{tabular}
+\caption{Space refinement, \(\partial_{xx}\), \(N=64\), same settings as \cref{tab:time-refine}.  The
+periodized diffuse datum is the sum over the images of the Gaussians, which removes the kinks.}
+\label{tab:space-refine}
+\end{table}
+
+In time, the value of the peaked problem increases with \(N\) from \(N=8\) on, and the certified ratio of
+the changes between \(N=16\) and \(32\) and between \(32\) and \(64\) lies in \([3.9,5.7]\); the other intervals
+contain zero.  In space, the value of the peaked problem increases with \(M\) at every refinement, and the
+certified ratio of the first two changes lies in \([2.0,4.8]\); the computed upper bounds change by
+\(6.1\cdot10^{-7}\), \(2.0\cdot10^{-7}\) and \(5.4\cdot10^{-8}\).  The peaked data are resolved on these grids,
+their Fourier coefficients being below \(10^{-5}\) from \(|k|=31\) on; a Fourier discretization of a smooth
+geodesic would converge faster than any power of \(1/M\).  The algebraic decrease of the changes is
+consistent with a geodesic that is not smooth, as discussed in \cref{sec:exchange}.  For the diffuse data the change is certified at the first refinement only.  Their periodized
+version, which has no kink, changes by \(1.3\cdot10^{-8}\), \(2.4\cdot10^{-9}\) and \(8.0\cdot10^{-10}\), against
+\(9.8\cdot10^{-8}\), \(2.3\cdot10^{-8}\) and \(5.8\cdot10^{-9}\) for the data with kinks, and these changes are
+smaller than the brackets.  The box data are discontinuous and their samples change with \(M\); the values of
+the box problem, \(1.6726\), \(1.6804\), \(1.6955\) and \(1.6875\) times \(10^{-3}\) for \(M=31\) to \(255\), are not
+monotone, and the box pair is used in \cref{tab:kapparefine} only.
+
+\subsection{The gradient flow}\label{sec:flow-runs}
+
+The scheme \eqref{eq:scheme} is run with \(d=1\), \(f(r)=r\log r-r+1\) and \(V=W=0\), so that its limit is the
+DLSS equation (\cref{cor:dlss}), from the family of data of \cite[Figure~1]{MRSSdlss}, where
+\(m\in\{1,2,8,16\}\),
+\begin{equation}\label{eq:matthes-datum}
+  \nu_0(x)=Z^{-1}\Bigl(\sqrt\varepsilon+\bigl[\tfrac12(1+\cos2\pi x)\bigr]^{m}\Bigr)^{2},
+  \qquad\varepsilon=10^{-3},\quad m\in\{2,4,8,16\},
+\end{equation}
+\(Z\) being the normalization; the ratio \(\max\nu_0/\min\nu_0=((1+\sqrt\varepsilon)/\sqrt\varepsilon)^2=1064\) is
+the same for all \(m\).  The grid has \(M=128\) points, an even number, which is admissible for the real
+symbol of \(\partial_{xx}\) (\cref{sec:grid}).  The time grid has \(48\) steps: \(t_0=0\), and the times
+\(t_1=10^{-6},\dots,t_{48}=10^{-2}\) are equally spaced in \(\log t\); the steps are not constant, whereas
+\cref{thm:jko} is stated for a constant step.  Each step is solved in the variables of \cref{sec:softmax} by a
+Newton--Krylov iteration with the positive model \(H_+\) only, preconditioned by the multiplier with symbol
+\(\tau^{-1}|p(k)|^{-2}+1\), the Hessian of \cref{prop:spectrum}(ii); the forcing term is
+\(\min\{10^{-1},\|g_k\|^{1/2}\}\), the step is determined by an Armijo line search, and the iteration stops
+when \(\|g_k\|_\infty\le10^{-11}\).  Every step is certified by \cref{prop:certificate-jko}, the dual function
+being maximized by a limited-memory quasi-Newton method.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabular}{cccccc}
+\toprule
+\(m\) & \(\F(\nu_0)\) & \(\F(\nu(t_{48}))\) & max absolute gap & max \(L^1\) bound & \(\max_k|\ip{\kappa^k}\one|\)\\
+\midrule
+\(16\) & \(1.7238\) & \(1.02\cdot10^{-9}\) & \(1.0\cdot10^{-15}\) & \(4.5\cdot10^{-8}\) & \(6.6\cdot10^{-12}\)\\
+\(8\)  & \(1.4055\) & \(1.02\cdot10^{-9}\) & \(1.1\cdot10^{-15}\) & \(4.7\cdot10^{-8}\) & \(5.8\cdot10^{-12}\)\\
+\(4\)  & \(1.0899\) & \(9.92\cdot10^{-10}\) & \(1.1\cdot10^{-15}\) & \(4.7\cdot10^{-8}\) & \(2.5\cdot10^{-12}\)\\
+\(2\)  & \(0.7869\) & \(9.16\cdot10^{-10}\) & \(1.0\cdot10^{-15}\) & \(4.5\cdot10^{-8}\) & \(1.5\cdot10^{-12}\)\\
+\bottomrule
+\end{tabular}
+\caption{The four flows from \eqref{eq:matthes-datum}, \(M=128\), \(48\) steps.  Absolute gap
+\(J_{\mathrm{UB}}-D_{\mathrm{LB}}\) of each step, and the bound \((2(J_{\mathrm{UB}}-D_{\mathrm{LB}}))^{1/2}\) on the
+\(L^1\) distance between the computed step and the exact minimizer of the grid step (\cref{cor:step-l1}).
+The last column measures the relation \(\ip\kappa\one=0\) of \eqref{eq:weighted-mean-zero}.}
+\label{tab:jko}
+\end{table}
+
+The absolute gaps of all steps are between \(-8.9\cdot10^{-16}\) and \(1.1\cdot10^{-15}\), at the level of the
+rounding of the dual function, whose terms are of order one; the relative gaps at the last steps, where the
+step values are of order \(10^{-9}\), are therefore not significant.  Each computed step is within
+\(4.7\cdot10^{-8}\) in \(L^1\) of the exact minimizer of its grid problem.  The discrete Fisher information
+\(4\int|\partial_x\sqrt\nu|^2\), computed spectrally or by finite differences, and the functional
+\(-\int\log\nu\) decrease at every step of the four flows, as the entropy does; we have not proved this for the
+scheme.  With the same data, a warm-started limited-memory quasi-Newton solve of each step produces the same
+flows to within \(1.4\cdot10^{-3}\) in the supremum norm, in \(1.7\) to \(3.7\) times the time, with median
+relative gaps between \(1.5\cdot10^{-12}\) and \(5.4\cdot10^{-12}\).  The four flows become indistinguishable as
+time increases (\cref{tab:jkosweep}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figs/figJKO_sweep.png}
+\caption{Left: the four data \eqref{eq:matthes-datum}.  Middle: the relative gap of every step, clipped at
+\(10^{-17}\).  Right: the entropy along the four flows.}
+\label{fig:jkosweep}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabular}{cccc}
+\toprule
+\(\max_x|\nu_m(t)-\nu_{16}(t)|\) & \(t=1.05\cdot10^{-5}\) & \(t=1.10\cdot10^{-4}\) & \(t=1.16\cdot10^{-3}\)\\
+\midrule
+\(m=8\) & \(0.224\) & \(0.012\) & \(0.001\)\\
+\(m=4\) & \(0.737\) & \(0.062\) & \(0.005\)\\
+\(m=2\) & \(1.522\) & \(0.201\) & \(0.017\)\\
+\bottomrule
+\end{tabular}
+\caption{Distance between the flows started from the four data \eqref{eq:matthes-datum}.}
+\label{tab:jkosweep}
+\end{table}
+
+\paragraph{Accuracy in time.}  The scheme is of first order in time.  Linearized at the uniform density, a step
+reduces to the implicit Euler step for \(\partial_tu=-\partial_{xxxx}u\), which multiplies the Fourier mode \(k\)
+by \((1+(2\pi k)^4\tau)^{-1}\) instead of \(e^{-(2\pi k)^4\tau}\).  On the logarithmic grid the last step has
+\((2\pi)^4\tau=2.8\), and over \((2.1\cdot10^{-3},10^{-2}]\) the product of the factors of the mode \(k=1\) is
+\(7.6\cdot10^{-4}\), against \(4.4\cdot10^{-6}\) for the linearized equation: at the final time the computed flows
+overestimate the amplitude of this mode by a factor of about \(170\), and the value \(\F(\nu(t_{48}))\approx10^{-9}\)
+reflects this error.  Variational schemes of second order exist for Wasserstein gradient flows
+\cite{GallouetNataleTodeschi24}; we have not adapted them.  The relaxation times \((2\pi k)^{-4}\) of the linearized equation span \(7.2\) orders of magnitude at
+\(M=128\).  \Cref{tab:timegrid} and \cref{fig:jkotime} compare, for the flow \(m=16\), the logarithmic grid, a
+uniform grid with the same number of steps, and the logarithmic grid with its steps capped at
+\(\frac12(2\pi)^{-4}\), which has \(65\) steps; the reference has \(400\) steps equally spaced in \(\log t\) from
+\(10^{-9}\), and its own last step has \((2\pi)^4\tau=0.62\).  The logarithmic grid places time points in the
+transient, where the uniform grid has none before \(t\approx2\cdot10^{-4}\), but its error there is
+\(3.4\cdot10^{-1}\) in the supremum norm, \(3.5\,\%\) of the maximum of the datum; at \(t=10^{-2}\) the uniform grid
+is the more accurate.  For a geodesic the time grid is uniform: on the diffusive paths of \cref{tab:newton} the
+action of each time cell differs from the mean by at most \(0.02\,\%\) (peaked), \(0.04\,\%\) (box) and \(0.16\,\%\)
+(diffuse), and by at most \(0.9\,\%\) and \(1.3\,\%\) for the \(-\partial_x\) peaked and box paths.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabular}{lccc}
+\toprule
+grid & steps & error in the transient & error at \(t=10^{-2}\)\\
+\midrule
+uniform & \(48\) & no time point before \(t\approx2\cdot10^{-4}\) & \(4.2\cdot10^{-7}\)\\
+logarithmic & \(48\) & \(3.4\cdot10^{-1}\) & \(6.2\cdot10^{-5}\)\\
+logarithmic, capped & \(65\) & \(3.4\cdot10^{-1}\) & \(2.0\cdot10^{-6}\)\\
+\bottomrule
+\end{tabular}
+\caption{Three time grids for the flow \(m=16\), compared in the supremum norm with the reference described
+in the text; ``transient'' is \([10^{-6},10^{-4}]\).}
+\label{tab:timegrid}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figs/figJKO_timegrid.png}
+\caption{Left: distance to the reference along the flow \(m=16\) for the three grids of \cref{tab:timegrid}.
+Right: the linearized relaxation times of the discrete operator.}
+\label{fig:jkotime}
+\end{figure}
+
+\paragraph{The minimum of the density.}  \Cref{fig:jkoflow} shows the flow \(m=16\).  Two fronts on which \(\kappa\)
+is large and negative start at the edges of the bump and travel toward \(x=\frac12\), where they meet at
+\(t\approx4\cdot10^{-5}\); \(\kappa\) is positive on the rest of the circle.  The entropy decreases at every step,
+but the pointwise minimum of the density does not increase monotonically (\cref{tab:minprinciple},
+\cref{fig:jkoprofiles,fig:jkomin}); for this fourth-order equation no comparison principle is expected.  For
+\(m=4,8,16\) the datum is close to its minimum on a plateau, which covers \(21\,\%\), \(40\,\%\) and \(55\,\%\) of the
+circle within \(1\,\%\).  For \(m=16\), the minimum first decreases at the feet of the bump, at \(x\approx0.32\) and
+\(0.68\), where it is \(4.8\cdot10^{-3}\) at \(t=5.8\cdot10^{-6}\); it reaches \(x=\frac12\) at
+\(t\approx2.3\cdot10^{-5}\), when the two undershoots meet, is smallest at \(t\approx3.5\cdot10^{-5}\), and
+is back to its initial value before \(t=7.5\cdot10^{-5}\).  \Cref{tab:minrefine} shows that this episode
+persists under refinement: the smallest value decreases from \(2.85\cdot10^{-3}\) with \(48\) steps to
+\(1.95\cdot10^{-3}\) with \(768\) steps, a factor \(4.7\) below the minimum of the datum, and does not change
+when \(M\) is doubled.  The observation concerns the discrete flows; its limit is consistent with a
+violation of the minimum principle by the DLSS flow from these data.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figs/figV2_jkoflow.png}
+\caption{The flow \(m=16\), \(48\) steps: the density on a logarithmic time axis, five density profiles, and
+the signed diffusivity \(\kappa\).}
+\label{fig:jkoflow}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabular}{cccc}
+\toprule
+\(m\) & \(\min\nu_0\) & smallest \(\min_x\nu\) & attained at\\
+\midrule
+\(16\) & \(9.158\cdot10^{-3}\) & \(2.853\cdot10^{-3}\) & \(t=3.40\cdot10^{-5}\)\\
+\(8\)  & \(6.520\cdot10^{-3}\) & \(1.828\cdot10^{-3}\) & \(t=2.80\cdot10^{-5}\)\\
+\(4\)  & \(4.658\cdot10^{-3}\) & \(1.379\cdot10^{-3}\) & \(t=1.89\cdot10^{-5}\)\\
+\(2\)  & \(3.354\cdot10^{-3}\) & \(1.984\cdot10^{-3}\) & \(t=5.83\cdot10^{-6}\)\\
+\bottomrule
+\end{tabular}
+\caption{The pointwise minimum of the density along the four flows, \(48\) steps; the smallest value is
+attained at \(x=\frac12\).}
+\label{tab:minprinciple}
+\end{table}
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabular}{cccccc}
+\toprule
+\(M\) & \(t_1\) & steps & smallest \(\min_x\nu\) & attained at & back to \(\min\nu_0\) at\\
+\midrule
+\(128\) & \(10^{-6}\) & \(48\) & \(2.853\cdot10^{-3}\) & \(3.40\cdot10^{-5}\) & \(6.1\cdot10^{-5}\)\\
+\(128\) & \(10^{-6}\) & \(192\) & \(2.166\cdot10^{-3}\) & \(3.55\cdot10^{-5}\) & \(7.0\cdot10^{-5}\)\\
+\(128\) & \(10^{-6}\) & \(768\) & \(1.951\cdot10^{-3}\) & \(3.63\cdot10^{-5}\) & \(7.2\cdot10^{-5}\)\\
+\(128\) & \(10^{-8}\) & \(64\) & \(2.935\cdot10^{-3}\) & \(3.34\cdot10^{-5}\) & \(6.5\cdot10^{-5}\)\\
+\(128\) & \(10^{-8}\) & \(256\) & \(2.215\cdot10^{-3}\) & \(3.38\cdot10^{-5}\) & \(6.8\cdot10^{-5}\)\\
+\(128\) & \(10^{-8}\) & \(1024\) & \(1.982\cdot10^{-3}\) & \(3.58\cdot10^{-5}\) & \(7.2\cdot10^{-5}\)\\
+\(256\) & \(10^{-6}\) & \(192\) & \(2.166\cdot10^{-3}\) & \(3.55\cdot10^{-5}\) & \(7.0\cdot10^{-5}\)\\
+\(256\) & \(10^{-8}\) & \(256\) & \(2.215\cdot10^{-3}\) & \(3.38\cdot10^{-5}\) & \(6.8\cdot10^{-5}\)\\
+\(512\) & \(10^{-8}\) & \(256\) & \(2.215\cdot10^{-3}\) & \(3.38\cdot10^{-5}\) & \(6.8\cdot10^{-5}\)\\
+\bottomrule
+\end{tabular}
+\caption{The flow \(m=16\) under refinement: grids \(\{0\}\cup\{t_1,\dots,10^{-2}\}\) with times equally spaced in
+\(\log t\), without certificate.  The minimum of the datum is \(9.158\cdot10^{-3}\).}
+\label{tab:minrefine}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figs/figJKO_profiles.pdf}
+\caption{Density profiles along the four flows, \(48\) steps, logarithmic scale, from dark (early) to light
+(late); the dashed line is the minimum of each datum.}
+\label{fig:jkoprofiles}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.6\textwidth]{figs/figJKO_minimum.pdf}
+\caption{The pointwise minimum of the density divided by its initial value, along the four flows,
+\(48\) steps.}
+\label{fig:jkomin}
+\end{figure}
+
+\FloatBarrier

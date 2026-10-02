@@ -1,0 +1,356 @@
+\section{A Newton--Krylov method and a certificate}\label{sec:newton}
+
+\subsection{The exponential parametrization}\label{sec:softmax}
+
+For \(\psi\in\R^M\) let
+\[
+  \Sm(\psi)=\frac{e^\psi}{\ip{e^\psi}\one}\in\Pp_M,
+\]
+and let \(\Sm\) act on each \(\psi^j\) of a family \(\psi=(\psi^j)_{j\in I}\), the prescribed densities being
+kept.  We write \(\hJ=J\circ\Sm\), and \(\nabla\) for gradients with respect to \(\ip\cdot\cdot\) in
+each \(\psi^j\).
+
+\begin{proposition}[Exponential parametrization]\label{prop:softmax}
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \(\Sm\) is smooth, \(\Sm(\psi+c\one)=\Sm(\psi)\) for \(c\in\R\), and
+  \(D\Sm(\psi)u=\nu\odot u-\nu\ip\nu u\) with \(\nu=\Sm(\psi)\), \(\odot\) denoting the pointwise
+  product.  \(D\Sm(\psi)\) is self-adjoint, with kernel \(\R\one\) and range \(\R^M_0\), and
+  \(\Sm\) is a diffeomorphism from \(\{\psi:\ip\psi\one=0\}\) onto \(\Pp_M\).
+\item \(\hJ\) is defined and of class \(C^2\) on the whole space.
+\item If \(E\) is convex, \(\nabla\hJ(\psi)=0\) if and only if \(\Sm(\psi)\) minimizes \(J\) on
+  \(\mathcal N\).
+\item \(\inf\hJ=\inf_{\mathcal N}J=G_*\).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) \(\Sm\) is a quotient of smooth functions with positive denominator, invariant under
+\(\psi\mapsto\psi+c\one\).  Differentiation gives the formula for \(D\Sm\), which is self-adjoint
+since \(\ip{D\Sm(\psi)u}v=\ip{\nu\odot u}v-\ip\nu u\ip\nu v\) is symmetric in \(u,v\).  \(D\Sm(\psi)u=0\) means \(u=\ip\nu u\) at every point,
+that is \(u\) constant.  Given \(w\in\R^M_0\), \(u=w/\nu\) satisfies \(\ip\nu u=0\) and
+\(D\Sm(\psi)u=w\).  The inverse of \(\Sm\) on \(\{\ip\psi\one=0\}\) is
+\(\nu\mapsto\log\nu-\ip{\log\nu}\one\one\).  (ii) \(\Sm\) takes values in \(\Pp_M\), and \(J\) is
+\(C^2\) on \(\mathcal N\) by \cref{prop:reduced}.  (iii) By the chain rule and (i),
+\((\nabla\hJ(\psi))^j=D\Sm(\psi^j)\nabla J(\nu)^j\) for \(j\in I\), which vanishes if and only if
+\(\nabla J(\nu)^j\) is constant for every \(j\in I\), that is, if and only if \(\nabla J(\nu)\) is
+orthogonal to \(T\).  \(J\) is convex on the relatively open convex set \(\mathcal N\), whose
+tangent space is \(T\) (\cref{prop:reduced}); a point where the gradient is orthogonal to \(T\) is
+therefore a minimizer, and conversely.  (iv) The image of \(\Sm\) is \(\mathcal N\), and
+\cref{prop:reduced}(iii) applies.
+\end{proof}
+
+The parametrization introduces no critical point that is not a minimizer, and it leaves the
+objective and its infimum unchanged.  A barrier method, as in the interior-point treatment of
+dynamic optimal transport \cite{FaccaTodeschiNataleBenzi24}, solves a perturbed problem instead,
+and a logarithmic barrier adds at a grid point of density \(\nu_i\) a curvature proportional to
+\(1/\nu_i^2\).  Convexity is not preserved by \(\Sm\).  The next proposition shows that the second-order
+behavior at a solution is preserved.
+
+\begin{proposition}[Hessian at a critical point]\label{prop:hess-critical}
+Let \(\psi\) be a critical point of \(\hJ\) and \(\nu=\Sm(\psi)\).  Then
+\(\hJ''(\psi)=D\Sm(\psi)^*J''(\nu)D\Sm(\psi)\).
+\end{proposition}
+
+\begin{proof}
+By the chain rule,
+\(\hJ''(\psi)[u,u]=J''(\nu)[D\Sm(\psi)u,D\Sm(\psi)u]+\ip{\nabla J(\nu)}{D^2\Sm(\psi)[u,u]}\), the
+second term being a sum over \(j\in I\).  At a critical point \(\nabla J(\nu)^j=c_j\one\) for
+\(j\in I\), by the proof of \cref{prop:softmax}(iii).  Differentiating \(\ip{\Sm(\psi^j)}\one=1\)
+twice gives \(\ip{D^2\Sm(\psi^j)[u^j,u^j]}\one=0\), so the second term vanishes.
+\end{proof}
+
+We write
+\begin{equation}\label{eq:hessian-split}
+  \hJ''(\psi)=H_+(\psi)+R(\psi),\qquad H_+(\psi)=D\Sm(\psi)^*J''(\nu)D\Sm(\psi),
+\end{equation}
+where \(R(\psi)[u,u]=\ip{\nabla J(\nu)}{D^2\Sm(\psi)[u,u]}\).  When \(E\) is convex, \(H_+(\psi)\) is
+positive semidefinite for every \(\psi\), and it is the pullback of the operator studied in
+\cref{sec:splitting}.  The term \(R(\psi)\) is indefinite in general and vanishes at critical
+points.  Since \(D\Sm(\psi)u\) is of order \(\nu_i\) at a grid point where \(\nu_i\) is small, the
+curvature \(1/\nu_i\) of \cref{prop:small-density} contributes to \(H_+\) at order \(\nu_i\): a grid
+point of small density produces a stiff direction for \(J\) and a flat direction for \(\hJ\).  If a
+minimizer of the grid problem has a vanishing entry, it is the limit of \(\Sm(\psi)\) as the
+corresponding logit tends to \(-\infty\), and no finite \(\psi\) attains it.
+
+The gradient of \(\hJ\) does not measure optimality uniformly.  By \cref{prop:softmax}(i), for
+\(j\in I\),
+\begin{equation}\label{eq:gradient-screening}
+  (\nabla\hJ(\psi))^j_i=\nu^j_i\bigl((\nabla J(\nu))^j_i-\ip{\nabla J(\nu)^j}{\nu^j}\bigr).
+\end{equation}
+The parenthesis is the defect of stationarity of \(J\) at the point \(x_i\), measured against a
+constant multiplier, and it is multiplied by the density of that point.  A defect of order one at a
+point where \(\nu^j_i=10^{-8}\) enters the gradient at size \(10^{-8}\).  A bound of the error on
+the value by the gradient would require a lower bound on the curvature, and the smallest eigenvalue
+in \eqref{eq:eigenvalues} tends to zero as \(M\) and \(N\) grow.  The certificate of
+\cref{sec:certificate} bounds that error directly.
+
+\subsection{The Newton--Krylov method}\label{sec:nk}
+
+The method minimizes \(\hJ\) on the quotient by the constants of each free logit; in practice the
+gradient and the Krylov vectors are projected on \(\{\ip{u^j}\one=0,\ j\in I\}\).  A product with
+\(\hJ''(\psi)\) is obtained by automatic differentiation of \(\nabla\hJ\).  A product with
+\(H_+(\psi)\) is computed from \eqref{eq:second-variation} with the coefficients \(\omega^j\),
+\(\kappa^j\) and \(\nu\) frozen.  Each product costs a fixed number of fast Fourier transforms and
+pointwise products per time cell, that is \(O(NM\log M)\) operations.
+
+\begin{proposition}[Inverse of the weighted Gram operator]\label{prop:block-inverse}
+Let \(\omega\in\R^M\) have positive entries, and let \(H\) be the symmetric operator on \(\R^M_0\)
+with \(\ip{Hv}v=\|\Cop v\|_\omega^2\).  Then \(H\) is invertible on \(\R^M_0\) and
+\(H^{-1}=LM_\omega L^*\), where \(M_\omega\) is the multiplication by \(\omega\).
+\end{proposition}
+
+\begin{proof}
+Let \(r=1/\omega\) and \(Wf=f/\omega-r\ip rf/\ip r\one\) for \(f\in\R^M\).  By
+\eqref{eq:weighted-centered}, \(\|f\|_\omega^2=\ip{Wf}f\); \(W\) is self-adjoint, maps \(\R^M\) into
+\(\R^M_0\), vanishes on the constants, and \(H=\Cop^*W\Cop\).  For \(u\in\R^M_0\),
+\(\ip r{M_\omega u}=\ip u\one=0\), hence \(WM_\omega u=u\).  Let \(g\in\R^M_0\), \(u=L^*g\in\R^M_0\)
+and \(v=M_\omega u\).  Since \(L\) vanishes on the constants and \(\Cop L\) is the identity on
+\(\R^M_0\), \(\Cop Lv=v-\ip v\one\one\).  Hence
+\(HLM_\omega L^*g=\Cop^*W(v-\ip v\one\one)=\Cop^*WM_\omega u=\Cop^*L^*g=(L\Cop)^*g=g\).  Thus
+\(H\) is onto, hence invertible, and \(H^{-1}=LM_\omega L^*\).
+\end{proof}
+
+At zero momentum, each time cell of \eqref{eq:second-variation} contributes such an operator applied
+to \(\Delta w^j\).  The inverse \(LM_\omega L^*\) is a product of two multipliers and a pointwise
+multiplication; it inverts each cell exactly but does not invert the coupling between cells.  The
+preconditioner used in the computations is instead a space--time multiplier, diagonal in the basis
+of \cref{prop:spectrum}(i).  In the Euclidean coordinates of the logits, its eigenvalue for the
+spatial frequency \(k\) and the temporal frequency \(n\) is
+\begin{equation}\label{eq:precond}
+  \varpi_{k,n}=\dx\Bigl(\frac1h\,4\sin^2\Bigl(\frac{\pi n}{2N}\Bigr)|p(k)|^{-2}
+  +2hJ(\nu)\cos^2\Bigl(\frac{\pi n}{2N}\Bigr)\Bigr)
+  +10^{-3}\max_{k',n'}\frac\dx h\,4\sin^2\Bigl(\frac{\pi n'}{2N}\Bigr)|p(k')|^{-2}.
+\end{equation}
+The first term is \(\dx\lambda_{k,n}\), the Euclidean form of \eqref{eq:eigenvalues}: it is exact at
+the constant path.  The second term is the contribution of the terms
+\(\frac h2\kappa^j(w^j+w^{j+1})\) of \eqref{eq:reduced-geodesic} when the cross terms are dropped,
+the densities are replaced by one and \(\bar\nu^j(\kappa^j)^2\) by its space--time mean, which
+equals \(2J(\nu)\); the average in time \(\frac12(w^j+w^{j+1})\) has the eigenvalues
+\(\cos^2(\pi n/2N)\) in the sine basis.  The last term is a constant, the value used in all runs; it bounds the amplification of the modes
+with the smallest first term.  One application costs \(O(NM\log(NM))\) operations.  As a multiplier, \eqref{eq:precond} addresses the factor
+\((p_{\max}/p_{\min})^2\cot^2(\pi/2N)\) of \eqref{eq:cond} and, by \cref{prop:no-fourier}, not the
+weights.
+
+\Cref{alg:newton,alg:proc} give the method.  The initial path is the linear interpolation of the
+endpoints, except for the Wasserstein \emph{peaked} and \emph{box} pairs of \cref{sec:geodesic-runs},
+which start from a translation of the initial datum.  The global phase takes a step computed from the
+positive model \(H_+\), with an Armijo line search; the local phase takes the full step computed from
+the exact Hessian.  Both inner solves are preconditioned conjugate gradient iterations stopped at the
+relative residual
+\begin{equation}\label{eq:forcing}
+  \eta_k=\max\bigl\{\eta_{\min},\ \min\{10^{-1},\ \|g_k\|/\|g_0\|\}\bigr\},
+\end{equation}
+where \(g_k\) is the projected gradient at the \(k\)th iterate.  The iteration stops when
+\((h\dx)^{-1}\|g_k\|_\infty\le\varepsilon_g\), \(g_k\) being here the vector of partial derivatives
+with respect to the logits: \(\hJ\) is a Riemann sum whose terms carry the cell volume \(h\dx\).
+
+\begin{algorithm}[H]
+\caption{Global--local Newton--Krylov method for \(\hJ\)}\label{alg:newton}
+\begin{algorithmic}[1]
+\State \(\psi\gets\) logarithm of an initial path, projected;
+  \(\vartheta\gets1\); \(\mathit{local}\gets\text{false}\)
+\For{\(k=0,1,\dots,k_{\max}\)}
+  \State \(g\gets\) projected gradient of \(\hJ\) at \(\psi\)
+  \State \textbf{stop} if \((h\dx)^{-1}\|g\|_\infty\le\varepsilon_g\)
+  \State update \(H_+\) and the preconditioner \eqref{eq:precond} at \(\psi\); \(\eta\gets\eta_k\)
+    of \eqref{eq:forcing}; \(\mathit{accepted}\gets\text{false}\)
+  \If{\(\mathit{local}\) or \(\|g\|/\|g_0\|\le\vartheta\)}
+    \State \((\psi,\mathit{local},\mathit{accepted})\gets\textsc{ExactStep}(\psi,g,\eta)\)
+    \State \textbf{if} not \(\mathit{local}\) \textbf{then} \(\vartheta\gets\frac14\|g\|/\|g_0\|\)
+  \EndIf
+  \If{not \(\mathit{accepted}\)}
+    \State \(\psi\gets\textsc{GlobalStep}(\psi,g,\eta)\); \textbf{stop} if the line search fails
+  \EndIf
+\EndFor
+\State \Return \(\Sm(\psi)\) and \(\textsc{Certify}(\Sm(\psi))\)
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{Procedures called by \cref{alg:newton}}\label{alg:proc}
+\begin{algorithmic}[1]
+\Procedure{ExactStep}{$\psi,g,\eta$}
+  \State \(p\gets\) preconditioned conjugate gradient for \(\hJ''(\psi)p=-g\), relative residual
+    \(\eta\)
+  \State \Return \((\psi,\text{false},\text{false})\) if it meets a direction of nonpositive
+    curvature
+  \State \(\mathit{pred}\gets-\ip gp-\frac12\ip{\hJ''(\psi)p}p\); \Return
+    \((\psi,\text{false},\text{false})\) if \(\mathit{pred}\le0\)
+  \State \(r\gets(\hJ(\psi)-\hJ(\psi+p))/\mathit{pred}\); \Return
+    \((\psi,\text{false},\text{false})\) if \(r\le10^{-4}\)
+  \State \Return \((\psi+p,\ \text{[the solve converged and }r>3/4],\ \text{true})\)
+\EndProcedure
+\Procedure{GlobalStep}{$\psi,g,\eta$}
+  \State \(p\gets\) preconditioned conjugate gradient for \(H_+(\psi)p=-g\), relative residual
+    \(\eta\)
+  \State \textbf{if} it meets nonpositive curvature or \(\ip gp\ge0\) \textbf{then}
+    \(p\gets-(\text{preconditioner})^{-1}g\)
+  \State \(t\gets1\); halve \(t\), at most \(30\) times, until
+    \(\hJ(\psi+tp)\le\hJ(\psi)+10^{-4}\,t\ip gp\)
+  \State \Return \(\psi+tp\)
+\EndProcedure
+\Procedure{Certify}{$\nu$}
+  \State \(m\gets\) momenta \eqref{eq:optimal-constant}; \(J_{\mathrm{UB}}\gets J(\nu)\)
+  \State \(\chi\gets\) solution of \(L^*\chi^j=-\kappa^j\) with \(\kappa^j\) of \eqref{eq:kappa}
+  \For{\(\gamma=10^3,10^4,\dots,10^9\)}
+    \State from the best \(\chi\) so far, maximize \(\Dual_\gamma\) of \eqref{eq:softmin}; keep the
+      result if it increases \(\Dual\) of \eqref{eq:dual-functional}
+  \EndFor
+  \State \Return \(J_{\mathrm{UB}}\) and \(D_{\mathrm{LB}}=\Dual(\chi)\)
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+In the local phase the iteration is an inexact Newton method for the equation \(\nabla\hJ=0\) on the
+quotient space, with the forcing terms \eqref{eq:forcing} \cite{DES82}.  The method, for a more general
+class of dynamic transport problems, is also studied in \cite{BBVnewton}.
+
+\begin{proposition}[Local convergence]\label{prop:local}
+Let \(E\) be of class \(C^3\) on \(\Pp_M^I\), and let \(\psi^*\) be a critical point of \(\hJ\) such
+that \(J''(\Sm(\psi^*))\) is positive definite on \(T\).  There are \(\delta>0\) and \(C\) such that,
+if \(\|\psi_k-\psi^*\|\le\delta\) on the quotient and \(p_k\) satisfies
+\(\|\hJ''(\psi_k)p_k+\nabla\hJ(\psi_k)\|\le\eta_k\|\nabla\hJ(\psi_k)\|\), then
+\[
+  \|\psi_k+p_k-\psi^*\|\le C\bigl(\|\psi_k-\psi^*\|+\eta_k\bigr)\|\psi_k-\psi^*\| .
+\]
+\end{proposition}
+
+\begin{proof}
+By \cref{prop:hess-critical} and \cref{prop:softmax}(i), \(\hJ''(\psi^*)\) is positive definite on
+the quotient, since \(D\Sm(\psi^*)\) maps the quotient of each free logit bijectively onto
+\(\R^M_0\).  The map \(F=\nabla\hJ\) is of class \(C^2\) near \(\psi^*\), because \(J\) is \(C^3\) on
+\(\mathcal N\) by \cref{prop:reduced}(i).  Choose \(\delta\) such that, on the ball of radius \(\delta\)
+around \(\psi^*\), \(\|F'(\psi)^{-1}\|\le2\|F'(\psi^*)^{-1}\|\), \(\|F'(\psi)\|\le2\|F'(\psi^*)\|\), and
+\(F'\) is Lipschitz with constant \(\ell\).  Write \(e=\psi_k-\psi^*\) and
+\(r=F'(\psi_k)p_k+F(\psi_k)\).  Since \(F(\psi^*)=0\),
+\[
+  \psi_k+p_k-\psi^*=F'(\psi_k)^{-1}\bigl(F'(\psi_k)e-F(\psi_k)+F(\psi^*)+r\bigr),
+\]
+with \(\|F'(\psi_k)e-F(\psi_k)+F(\psi^*)\|\le\frac\ell2\|e\|^2\) and
+\(\|r\|\le\eta_k\|F(\psi_k)\|\le2\eta_k\|F'(\psi^*)\|\|e\|\).  This gives the estimate with
+\(C=2\|F'(\psi^*)^{-1}\|\max\{\ell/2,2\|F'(\psi^*)\|\}\).
+\end{proof}
+
+With \eqref{eq:forcing}, \(\eta_k\le\|g_k\|/\|g_0\|\le C'\|\psi_k-\psi^*\|\) as long as the floor
+\(\eta_{\min}\) is not active, and the convergence is quadratic; once \(\|g_k\|/\|g_0\|<\eta_{\min}\),
+it is linear with the factor \(C\eta_{\min}\), provided \(C\eta_{\min}<1\) (compare \cite[Theorem~2.3 and
+Corollary~3.5]{DES82}).  The proposition assumes a critical point, hence a minimizer of the grid problem
+with positive densities (\cref{prop:softmax}), a positive definite \(J''\) there, and iterates in the local
+phase near it.  None of these is proved for the geodesic problem, and in the runs of
+\cref{sec:geodesic-runs} the local phase is entered at most four times per run: the method as run is
+mostly a sequence of preconditioned, truncated Gauss--Newton steps with a line search.
+
+\subsection{Certificates}\label{sec:certificate}
+
+Consider first the geodesic problem, case~\ref{case:geodesic}, with nonnegative interior densities.
+For multipliers \(\chi=(\chi^0,\dots,\chi^{N-1})\in(\R^M)^N\) let
+\begin{equation}\label{eq:dual-R}
+  R^k=\chi^k-\chi^{k-1}-\frac h4\Bigl((L^*\chi^{k-1})^2+(L^*\chi^k)^2\Bigr)\qquad(1\le k\le N-1),
+\end{equation}
+the squares being taken pointwise, and
+\begin{equation}\label{eq:dual-functional}
+  \Dual(\chi)=\Bigl\langle\chi^0-\frac h4(L^*\chi^0)^2,\nu^0\Bigr\rangle
+  -\Bigl\langle\chi^{N-1}+\frac h4(L^*\chi^{N-1})^2,\nu^N\Bigr\rangle
+  +\sum_{k=1}^{N-1}\min_{0\le i<M}R^k_i .
+\end{equation}
+
+\begin{proposition}[Certificate for geodesics]\label{prop:certificate}
+For every \(\chi\) and every feasible pair \((\nu,m)\), \(\Dual(\chi)\le G_*\le G(\nu,m)\).  Moreover
+\(G_*=\max_\chi\Dual(\chi)\), the maximum being attained.
+\end{proposition}
+
+\begin{proof}
+Let \(\mathfrak L(\nu,m,\chi)=G(\nu,m)+\sum_j\ip{\chi^j}{Lm^j-\Delta\nu^j}\), for interior densities in
+\(\overline\Pp_M\) and the prescribed endpoints.  For \(r\ge0\) and \(s\in\R\),
+\(\min_{\mu\in\R}\{a(r,\mu)/h+s\mu\}=-\frac h2rs^2\), attained at \(\mu=-hrs\).  Applied at each point with \(r=\bar\nu^j_i\) and \(s=(L^*\chi^j)_i\), this gives
+\(\min_m\mathfrak L=\sum_j\bigl(-\frac h4\ip{(L^*\chi^j)^2}{\nu^j+\nu^{j+1}}-\ip{\chi^j}{\nu^{j+1}-\nu^j}\bigr)\).
+This expression is affine in each density; the coefficient of the interior density \(\nu^k\) is \(R^k\), and
+the endpoint terms are the first two terms of \eqref{eq:dual-functional}.  The minimum of
+\(\ip{R^k}{\nu}\) over \(\nu\in\overline\Pp_M\) is \(\min_iR^k_i\), attained at
+\(\nu=\delta_i/\dx\).  Hence \(\Dual(\chi)=\inf_{\nu,m}\mathfrak L(\nu,m,\chi)\).  For a feasible pair
+the multiplier term vanishes, so \(\Dual(\chi)\le G(\nu,m)\), and taking the infimum gives
+\(\Dual(\chi)\le G_*\).
+
+For the second assertion, let \(f_0(\nu,m)=\sum_jh^{-1}\A(\bar\nu^j,m^j)\) on the convex set
+\(\mathcal C\) of pairs with interior densities in \(\overline\Pp_M\) and \(f_0<\infty\).  The relative
+interior of \(\mathcal C\) contains the pairs whose interior densities are positive.  The linear
+interpolation of the endpoints with the momenta \(\Cop\Delta\nu^j\) satisfies the affine constraints
+\(Lm^j=\Delta\nu^j\) and lies in that relative interior, and \(G_*\) is finite
+(\cref{lem:grid-existence}).  The constraints being linear, \cite[Corollary~28.2.2]{Rockafellar70}
+gives a Kuhn--Tucker vector \(\chi^*\), that is \(G_*=\inf_{\mathcal C}\mathfrak L(\cdot,\cdot,\chi^*)=\Dual(\chi^*)\).
+\end{proof}
+
+Adding a constant \(c_j\) to each \(\chi^j\) does not change \(\Dual\): the densities have unit mass, so the
+first two terms change by \(c_0-c_{N-1}\) and the last by \(\sum_{k=1}^{N-1}(c_k-c_{k-1})=c_{N-1}-c_0\).
+The function \(\Dual\) discretizes the dual of \eqref{eq:geodesic}: for every admissible pair and every
+smooth \(\zeta\) on \([0,1]\times\T\) with \(\partial_t\zeta+\frac12(L^*\zeta)^2\le0\), Young's inequality
+gives \(\frac{\dd}{\dd t}\int\zeta(t)\,\dd\mu_t=\int\partial_t\zeta\,\dd\mu_t+\int L^*\zeta\,\dd m_t
+\le\A(\mu_t,m_t)\), hence
+\[
+  \E_L(\mu^0,\mu^1)\ge\int_\T\zeta(1)\,\dd\mu^1-\int_\T\zeta(0)\,\dd\mu^0 ,
+\]
+and \(R^k\approx-h(\partial_t\zeta+\frac12(L^*\zeta)^2)\) at \(t_k\) with \(\zeta(t_j)\approx-\chi^j\).  A
+discrete multiplier interpolated in time and corrected into a smooth subsolution would bound
+\(\E_L\) itself from below; we do not construct it.  For one step of the scheme with the Boltzmann entropy and \(V=W=0\), the
+same computation gives a smooth dual function.
+
+\begin{proposition}[Certificate for one step]\label{prop:certificate-jko}
+In case~\ref{case:jko} with \(f(r)=r\log r-r+1\) and \(V=W=0\), let
+\begin{equation}\label{eq:dual-jko}
+  \Dual_\tau(\chi)=\ip\chi{\rho^\tau_k}-\log\Bigl\langle\exp\Bigl(\chi+\frac\tau2(L^*\chi)^2\Bigr),\one\Bigr\rangle
+  \qquad(\chi\in\R^M).
+\end{equation}
+Then \(\Dual_\tau(\chi)\le G_*\le G(\nu,m)\) for every \(\chi\) and every feasible pair, and
+\(G_*=\max_\chi\Dual_\tau(\chi)\).
+\end{proposition}
+
+\begin{proof}
+On \(\overline\Pp_M\), \(\ip{f(\nu)}\one=\ip{\nu\log\nu}\one\).  Minimizing
+\(\frac1\tau\A(\nu,m)+\ip{\nu\log\nu}\one+\ip\chi{Lm-\nu+\rho^\tau_k}\) over \(m\) as in the previous
+proof leaves \(\ip{\nu\log\nu}\one-\ip s\nu+\ip\chi{\rho^\tau_k}\) with
+\(s=\chi+\frac\tau2(L^*\chi)^2\).  By the Gibbs variational principle,
+\(\min_{\nu\in\overline\Pp_M}\bigl(\ip{\nu\log\nu}\one-\ip s\nu\bigr)=-\log\ip{e^s}\one\), attained at
+\(\nu=e^s/\ip{e^s}\one\).  Weak duality follows as before.  The pair \(\nu=\rho^\tau_k\), \(m=0\) is
+feasible and lies in the relative interior of the domain, and \cite[Corollary~28.2.2]{Rockafellar70}
+gives strong duality.
+\end{proof}
+
+For one step, the strict convexity of the entropy also bounds the distance to the minimizer.
+
+\begin{corollary}[Certified step]\label{cor:step-l1}
+Under the assumptions of \cref{prop:certificate-jko}, let \(\nu^*\) be the density of the minimizer.  For
+every feasible pair \((\nu,m)\) and every \(\chi\),
+\(\frac12\ip{|\nu^1-\nu^{*}|}\one^2\le G(\nu,m)-G_*\le G(\nu,m)-\Dual_\tau(\chi)\).
+\end{corollary}
+
+\begin{proof}
+The density \(\nu^*\) is positive (\cref{sec:grid}).  Write \(G=T+H\) as functions of the density, with \(T\) the reduced
+transport term, convex and differentiable at \(\nu^*\), and \(H(\nu)=\ip{\nu\log\nu}\one\).  Optimality
+gives \(\nabla T(\nu^*)+\log\nu^*+1=\lambda\one\) for a constant \(\lambda\).  For \(\nu\in\overline\Pp_M\),
+convexity of \(T\) and \(\ip{\nu-\nu^*}\one=0\) give
+\(G(\nu)-G(\nu^*)\ge H(\nu)-H(\nu^*)-\ip{\log\nu^*+1}{\nu-\nu^*}=\ip{\nu\log(\nu/\nu^*)}\one\), the
+relative entropy of the probability vectors \(\dx\,\nu\) and \(\dx\,\nu^*\), which is at least
+\(\frac12\ip{|\nu-\nu^*|}\one^2\) by Pinsker's inequality.  The value \(G(\nu,m)\) is at least \(J(\nu)\), and
+\(G_*\ge\Dual_\tau(\chi)\).
+\end{proof}
+
+In the computations, \(\Dual_\tau\) is maximized by a quasi-Newton method from the multiplier
+defined by \(L^*\chi=-\kappa\).  The function \(\Dual\) of \eqref{eq:dual-functional} is concave and
+non-smooth.  It is maximized through the smoothed functions \(\Dual_\gamma\) obtained by replacing each
+\(\min_iR^k_i\) by
+\begin{equation}\label{eq:softmin}
+  -\frac1\gamma\log\sum_{i=0}^{M-1}e^{-\gamma R^k_i}\in
+  \Bigl[\min_iR^k_i-\frac{\log M}\gamma,\ \min_iR^k_i\Bigr],
+\end{equation}
+for the increasing sequence of \(\gamma\) of \cref{alg:proc}.  The initial multipliers satisfy
+\(L^*\chi^j=-\kappa^j\): with this choice, the minimizing momentum \(-h\bar\nu^jL^*\chi^j\) of the
+proof of \cref{prop:certificate} is the momentum \(m^j\) of the computed path.  The reported lower
+bound is the value of the exact function \(\Dual\), evaluated after each stage; the smoothing enters
+only the maximization.  The reported relative gap is \((J_{\mathrm{UB}}-D_{\mathrm{LB}})/J_{\mathrm{UB}}\),
+where \(J_{\mathrm{UB}}=J(\nu)\) is the value of the computed path.  It bounds the relative error on
+the value of the grid problem, independently of the gradient.  We call a value \emph{certified} when
+such a bracket is reported; both ends are evaluated in double precision, without interval arithmetic,
+so rounding errors are not bounded.  The bracket bounds the value, not the distance between paths, and
+it says nothing about the distance to the continuous problem.  The error \(\log M/\gamma\) of
+\eqref{eq:softmin} is per time cell, so the schedule of \(\gamma\) must grow with \(N\) and with the
+inverse of the value to be bracketed.

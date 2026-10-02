@@ -1,0 +1,1121 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{graphicx}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+\theoremstyle{plain}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\T}{\mathbb T}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\dx}{\Delta x}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\Qc}{\mathcal Q}
+\newcommand{\Kexp}{K_{\exp}}
+\newcommand{\kind}[1]{\textsf{\small[#1]}}
+\makeatletter
+\newcommand{\tablerows}[1]{\@@input #1 }% rows of a table, written by make_vacuum_tables.py
+\makeatother
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlist{itemsep=0.25em,topsep=0.3em}
+
+\title{An interior-point method for the entropic JKO steps\\[4pt]
+  \large Clarabel with exponential cones on the DLSS flows of the main paper}
+\author{Aymeric Baradat \and Jean-David Benamou \and Fran\c{c}ois-Xavier Vialard}
+\date{Draft, \today}
+
+\begin{document}
+\maketitle
+
+\section*{In short}
+
+We compute the steps of the JKO scheme of the main paper \cite{BBV26}, with the Boltzmann entropy, by an
+interior-point method: the solver Clarabel \cite{Clarabel}. The action is written with second-order cones
+and the entropy with exponential cones. Each step is then certified by the closed-form dual function of the
+main paper, evaluated at the multiplier returned by Clarabel, in interval arithmetic.
+
+On the grid of the main paper (\(M=128\) points, four flows of \(48\) steps), all \(192\) steps are
+certified. The gap between the upper and the lower bound is at most \(9.4\cdot10^{-17}\), and each computed
+density is within \(1.4\cdot10^{-8}\) in \(L^1\) of the exact step. A whole flow takes \(2.4\) to \(2.8\) s on
+one core. On the same core, Newton--Krylov takes \(4.6\) to \(7.8\) s and the rescaled Douglas--Rachford
+splitting (DR-S) \(4.6\) to \(5.4\) s. When the density contrast \(\max\nu/\min\nu\) grows from \(10^5\) to
+\(10^9\), the interior-point method still certifies every step, in the same time. Newton--Krylov then fails,
+and DR-S needs about \(14\) and \(44\) times longer at contrasts \(10^5\) and \(10^6\).
+
+We also use the method to ask whether the flow can vanish at a point (\cref{sec:vacuum}). For every positive
+datum we tried, the smallest density converges under refinement to a positive value. Near a minimum of order
+\(2q\), the dip converges to a fixed fraction \(c_q\) of the minimum, from \(0.80\) for order \(4\) down to \(0.15\) for
+order \(10\).
+
+Three choices are needed: the momentum is rescaled by \(\sqrt\tau\), the variables are scaled point by point
+by \(\sqrt{\nu^0}\), and a step is accepted on the certificate, never on the status reported by the solver.
+The limit is the size of the grid. The spectral operator is a dense matrix, so one iteration costs about
+\(M^3\) operations: one step takes \(29\) s at \(M=1024\). From \(M=256\) on, DR-S is faster.
+
+\section{The step}\label{sec:step}
+
+\paragraph{The grid.} We take \(M\) points \(x_i=i\dx\) on the circle \(\T=\R/\mathbb Z\), with
+\(\dx=1/M\). A grid function is a vector \(f\in\R^M\). We use the inner product
+\(\ip fg=\dx\sum_if_ig_i\), and \(\one\) is the constant function equal to one. A \emph{density} is a grid
+function \(\nu\ge0\) with mass \(\ip\nu\one=1\).
+
+\paragraph{The operator.} \(L\) is the spectral version of \(\partial_{xx}\). It multiplies the Fourier
+coefficient of frequency \(k\) by \(p(k)=-4\pi^2k^2\). The flows use \(M=128\), an even number. The
+frequencies are then \(k=0,\dots,M/2\), and the highest one, \(k=M/2\), has the real symbol \(-\pi^2M^2\).
+\(L\) is symmetric. Its kernel is the constants, so \(\ip{Lm}\one=0\) for every \(m\).
+
+\paragraph{The step.} Let \(\tau>0\) be the time step and \(\nu^0\) the previous density. The action
+density is \(a(q,m)=m^2/(2q)\) if \(q>0\), \(a(0,0)=0\), and \(a(q,m)=+\infty\) otherwise. The entropy
+density is \(f(r)=r\log r-r+1\), with \(f(0)=1\).
+
+\begin{definition}[The step]\label{def:step}
+Minimize
+\[
+  G(\nu,m)=\frac1\tau\ip{a(\nu,m)}\one+\ip{f(\nu)}\one
+\]
+over \(\nu\ge0\) and \(m\) in \(\R^M\), under the constraint \(Lm=\nu-\nu^0\). We write \(G_*\) for the
+minimum.
+\end{definition}
+
+This is case (b) of the grid problem of the main paper \cite[Definition~4.1]{BBV26}: one step of the
+scheme \cite[(18)]{BBV26} with the Boltzmann entropy and \(V=W=0\). The weight of the action is the new
+density \(\nu\). Since \(\ip{Lm}\one=0\), the constraint gives \(\ip\nu\one=\ip{\nu^0}\one=1\): the new
+density keeps mass one. The minimizer exists, is unique, and its density is positive
+\cite[Section~4.1]{BBV26}.
+
+\paragraph{The flows.} The main paper runs four flows. They start from
+\[
+  \nu_0=Z^{-1}\Bigl(\sqrt\varepsilon+\bigl[\tfrac12(1+\cos2\pi x)\bigr]^{p}\Bigr)^{2},
+  \qquad\varepsilon=10^{-3},\quad p\in\{2,4,8,16\},
+\]
+where \(Z\) gives mass one \cite[(59)]{BBV26}. The ratio \(\max\nu_0/\min\nu_0\) is \(1064\) for every
+\(p\).
+
+\paragraph{The time discretization.} The scheme is the minimizing movement: each step solves
+\cref{def:step} once, with \(\nu^0=\nu(t_k)\) and \(\tau=\tau_k=t_{k+1}-t_k\), and its density is
+\(\nu(t_{k+1})\). The step is implicit, since the action is weighted by the new density, and the scheme is of
+first order in time \cite[Section~7.4]{BBV26}. The time grid of the main paper has \(48\) steps:
+\begin{itemize}
+\item \(t_0=0\) and \(t_1=10^{-6}\), so the first step has \(\tau_0=10^{-6}\);
+\item \(t_1,\dots,t_{48}=10^{-2}\) equally spaced in \(\log t\), that is \(t_{k+1}=10^{4/47}\,t_k\) with
+  \(10^{4/47}\approx1.217\). The steps \(\tau_k\) then grow from \(2.2\cdot10^{-7}\) (\(k=1\)) to
+  \(1.8\cdot10^{-3}\) (\(k=47\)).
+\end{itemize}
+This grid puts many steps in the early transient, where the density changes fast. Its error and two other
+grids are discussed in \cite[Section~7.4, Table~12]{BBV26}. All the flows of this note use this grid. The limit of the scheme as \(\tau\to0\) is the DLSS equation
+\(\partial_t\rho+\partial_{xx}(\rho\,\partial_{xx}\log\rho)=0\) \cite[Corollary~3.10]{BBV26}. We call
+\emph{contrast} of a density the ratio \(\max\nu/\min\nu\).
+
+\section{The conic program}\label{sec:conic}
+
+An interior-point method for conic programs solves problems of the form
+\begin{equation}\label{eq:clarabel}
+  \min_x\ q^{\mathsf T}x\qquad\text{subject to}\qquad Ax+s=b,\quad s\in K,
+\end{equation}
+where \(K\) is a product of simple convex cones. We use three of them.
+\begin{itemize}
+\item The \emph{zero cone} \(\{0\}^n\). It encodes linear equations.
+\item The \emph{second-order cone} \(\Qc=\{(s_0,s_1,s_2)\in\R^3:\ s_0\ge(s_1^2+s_2^2)^{1/2}\}\).
+\item The \emph{exponential cone} \(\Kexp\), the closure of \(\{(x,y,z)\in\R^3:\ y>0,\ y\,e^{x/y}\le z\}\).
+\end{itemize}
+The two nonlinear terms of \(G\) are written with these cones through their \emph{epigraphs}: we add one
+variable per term, and we ask that it lie above the term.
+
+\begin{lemma}[The two epigraphs]\label{lem:epigraphs}
+Let \(\nu,m,t,u\in\R\) and \(z>0\).
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \((\nu+t,\ \nu-t,\ \sqrt2\,m)\in\Qc\) if and only if \(\nu\ge0\), \(t\ge0\) and \(2\nu t\ge m^2\). So
+  the smallest such \(t\) is \(a(\nu,m)\), and there is none when \(a(\nu,m)=+\infty\).
+\item \((-u,\ \nu,\ z)\in\Kexp\) if and only if \(\nu\ge0\) and \(u\ge\nu\log(\nu/z)\), with
+  \(0\log0=0\).
+\end{enumerate}
+\end{lemma}
+
+The second cone gives the relative entropy to a positive reference \(z\). We take \(z=\nu^0\), the
+previous density. Since \(\ip\nu\one=1\),
+\begin{equation}\label{eq:kl}
+  \ip{f(\nu)}\one=\ip{\nu\log(\nu/\nu^0)}\one+\ip{(\log\nu^0-1)\,\nu}\one+1 .
+\end{equation}
+The first term vanishes at \(\nu=\nu^0\), and the second is linear. For a small step, \(\nu\) is close to
+\(\nu^0\), and the cones are used near the point where their reference sits.
+
+\paragraph{Rescaled momentum.} We write the momentum as \(m=\sqrt\tau\,m'\) and its epigraph variable as
+\(t=\tau\,t'\). Then \(2\nu t\ge m^2\) becomes \(2\nu t'\ge m'^2\), and \(\frac1\tau\ip t\one=\ip{t'}\one\):
+the action and the entropy enter the objective with the same weight \(\dx\).
+
+\begin{proposition}[The step as a conic program]\label{prop:conic}
+Let \(\sigma=M\). Consider the problem in the variables \(x=(\nu,m',t',u)\in\R^{4M}\):
+\[
+  \text{minimize}\quad
+  \sigma\Bigl[\ip{t'}\one+\ip u\one+\ip{(\log\nu^0-1)\,\nu}\one\Bigr]
+\]
+subject to
+\begin{itemize}
+\item \(\sqrt\tau\,Lm'-\nu=-\nu^0\) (one zero cone of dimension \(M\));
+\item \((\nu_i+t'_i,\ \nu_i-t'_i,\ \sqrt2\,m'_i)\in\Qc\) for every \(i\);
+\item \((-u_i,\ \nu_i,\ \nu^0_i)\in\Kexp\) for every \(i\).
+\end{itemize}
+It has the form \eqref{eq:clarabel}. Its minimum is \(\sigma(G_*-1)\), and \((\nu,\sqrt\tau\,m')\)
+minimizes \(G\) exactly when \(x\) is a minimizer.
+\end{proposition}
+
+\emph{In words.} The program has \(4M\) variables and \(7M\) rows: \(M\) linear equations and \(2M\)
+cones of dimension three. The factor \(\sigma=M\) makes \(\sigma\dx=1\), so the objective is a plain sum
+with coefficients of order one. The cones force \(\nu\ge0\); no separate sign constraint is needed.
+
+\begin{lemma}[Rank]\label{lem:rank}
+The \(M\) linear equations of \cref{prop:conic} are independent, because their matrix
+\(\bigl[-I\ \ \sqrt\tau L\ \ 0\ \ 0\bigr]\) contains \(-I\). The kernel of \(L\) gives the free direction
+\(m'\mapsto m'+c\one\). The action fixes \(c\), since it is strictly convex in \(m'\) where \(\nu>0\).
+\end{lemma}
+
+The main paper eliminates the momentum instead, with \(m=\mathcal C(\nu-\nu^0)+c\one\), where \(\mathcal C\)
+inverts \(L\) on functions of mean zero \cite[Lemma~4.3]{BBV26}. This gives a second program, the
+\emph{\(\mathcal C\) form}, with the equations \(\sqrt\tau\,m'-\mathcal C\nu-\sqrt\tau\,c\one=-\mathcal C\nu^0\)
+and \(\ip\nu\one=1\). Both forms have a dense \(M\times M\) block: \(L\) in the first, \(\mathcal C\) in
+the second.
+
+\section{The interior-point method}\label{sec:ipm}
+
+We use Clarabel 0.11.1 \cite{Clarabel}, an open-source interior-point solver for problems of the form
+\eqref{eq:clarabel}. In short:
+\begin{itemize}
+\item It follows the \emph{central path}. This is a curve of strictly feasible points, one for each value
+  \(\mu>0\) of a barrier parameter. It ends at a primal solution and a dual solution as \(\mu\to0\).
+\item Each iteration takes one Newton step toward the next point of the path. The step solves one linear
+  system, the \emph{KKT system}. Its matrix contains \(A\), \(A^{\mathsf T}\), and one small block for each
+  cone.
+\item Clarabel factorizes the KKT matrix with a sparse \(LDL^{\mathsf T}\) factorization (QDLDL by default).
+  It stops when the primal and dual residuals and the duality gap are below given tolerances, with the
+  status \emph{Solved}, or with \emph{AlmostSolved} when it reaches only looser tolerances.
+\end{itemize}
+
+\paragraph{Cost.} The number of iterations of an interior-point method grows very slowly with the size of
+the problem. The cost of one iteration is that of the factorization. Here the KKT matrix contains the dense
+block \(\sqrt\tau L\), with \(M^2\) nonzero entries, so one factorization costs about \(M^3\) operations.
+This dense block comes from the spectral operator and from the direct factorization, not from the
+interior-point method itself.
+
+\paragraph{Settings.} We stop Clarabel when the absolute and relative duality gaps and the residuals are
+below \(10^{-12}\), or after \(150\) iterations. We use the factorization QDLDL on one thread. The other
+settings are Clarabel's defaults.
+
+\paragraph{Scaling point by point.} Let \(s\in\R^M\) be positive. Divide the four variables
+\(\nu_i,m'_i,t'_i,u_i\) of the point \(i\) by \(s_i\), and the \(i\)-th linear equation by \(s_i\). Each cone of
+\cref{prop:conic} involves the variables of one point only, and its three entries are divided by the same
+number \(s_i\); a cone is invariant under multiplication by a positive number. So this change of variables
+gives an equivalent program, with the same solution. It only changes the conditioning of the KKT system.
+We take \(s=\sqrt{\nu^0}\). This balances the points of small and large density.
+
+\paragraph{Acceptance of a step.} The solver may stop with a poor point, and its status does not say
+reliably whether it did (\cref{sec:robustness}). So each step is accepted on its certificate
+(\cref{sec:certificate}):
+\begin{enumerate}
+\item Solve with the \emph{first variant}: the program of \cref{prop:conic}, \(\sigma=M\), scaled by
+  \(\sqrt{\nu^0}\).
+\item Compute the gap \(J(\nu)-D_\tau(\chi)\) in double precision. Accept the step if the gap is at most
+  \(10^{-14}\). Between \(10^{-14}\) and \(10^{-12}\), decide on the rigorous gap computed in interval
+  arithmetic.
+\item If the step is not accepted, solve again with the next variant of a fixed list of six (without the
+  scaling; \(\sigma=1\); the factorization faer; the \(\mathcal C\) form; the reference \(z=1\)). We call this
+  a \emph{fallback}.
+\item If the step is accepted but the status is not \emph{Solved}, solve once more with the next variant and
+  keep the result with the smaller gap. We call this a \emph{second look}.
+\end{enumerate}
+Every step records whether it is certified, and whether it needed a fallback or a second look. A step that
+no variant certifies is reported, never accepted silently.
+
+\section{The certificate}\label{sec:certificate}
+
+The main paper certifies each step by a closed-form dual function \cite[Proposition~6.6]{BBV26}. For
+\(\chi\in\R^M\), let
+\begin{equation}\label{eq:dual}
+  D_\tau(\chi)=\ip\chi{\nu^0}-\log\Bigl\langle\exp\Bigl(\chi+\frac\tau2(L\chi)^2\Bigr),\one\Bigr\rangle .
+\end{equation}
+
+\begin{proposition}[Dual bound and certified step]\label{prop:certificate}
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \(D_\tau(\chi)\le G_*\) for every \(\chi\in\R^M\), and \(G_*=\max_\chi D_\tau(\chi)\).
+\item Let \(\nu^*\) be the density of the minimizer, \(\nu\) a density, and \(J(\nu)\) the smallest value of
+  \(G(\nu,m)\) over the momenta that satisfy the constraint. Then, for every \(\chi\),
+  \[
+    \tfrac12\,\ip{|\nu-\nu^*|}\one^2\ \le\ J(\nu)-G_*\ \le\ J(\nu)-D_\tau(\chi).
+  \]
+\end{enumerate}
+\end{proposition}
+
+So a pair \((\nu,\chi)\) gives a \emph{bracket} \([D_\tau(\chi),J(\nu)]\) that contains \(G_*\), and its
+width \(J(\nu)-D_\tau(\chi)\), the \emph{gap}, bounds the \(L^1\) distance from \(\nu\) to the exact step
+by \((2\,\mathrm{gap})^{1/2}\). The bound in (i) holds for \emph{every} \(\chi\): no feasibility condition
+is needed. This is the point that matters below.
+
+\paragraph{Where \(\chi\) comes from.} The interior-point method returns a dual vector \(y\) with one entry
+per row. Its entries on the \(M\) linear equations are multipliers of the constraint. With the scaling of
+\cref{prop:conic}, \(\chi=y_{\mathrm{eq}}/(\sigma\dx)=y_{\mathrm{eq}}\) (\cref{app:proofs}). When the rows are
+also scaled point by point (\cref{sec:ipm}), \(\chi_i=y_{\mathrm{eq},i}/s_i\). At an exact solution this
+\(\chi\) maximizes \(D_\tau\).
+
+\paragraph{Clarabel's own dual value is not a bound.} Clarabel also reports a dual objective. It is a lower
+bound only for a dual point that satisfies the dual constraints exactly, and the computed point does not.
+On the \(192\) steps of the four flows, it lies \emph{above} a rigorous upper bound of \(G_*\) on \(184\)
+steps, by up to \(1.4\cdot10^{-12}\). The value \(D_\tau(\chi)\) has no such defect.
+
+\paragraph{Rounding.} The terms of \(J\) and of \(D_\tau\) are of order one. In double precision each value
+therefore carries a rounding error of about \(10^{-15}\) (we measured up to \(1.1\cdot10^{-15}\)). A computed
+gap of that size says nothing, and some computed gaps are negative. So the certificate is computed in
+interval arithmetic, with \(133\)-bit intervals (the library mpmath):
+\begin{itemize}
+\item The float64 data \(\nu^0\), \(\tau\), the symbol \(p\), the density \(\nu\) and the multiplier
+  \(\chi\) are taken as exact numbers. Every operation is rounded outward, including \(\cos\), \(\exp\) and
+  \(\log\).
+\item The density is rescaled to the exact mass of \(\nu^0\), and the momentum is recomputed by the
+  elimination of \cite[Lemma~4.3]{BBV26}. This gives an exactly feasible pair, and an interval that contains
+  its value \(J\).
+\item The lower bound uses the Lagrangian dual function
+  \(g(\chi)=\ip\chi{\nu^0}+1-\bigl\langle\exp\bigl(\chi+\frac\tau2(L\chi)^2\bigr),\one\bigr\rangle\), which is
+  at most \(G_*\) for every \(\chi\), at the best constant shift of \(\chi\). There it equals \(D_\tau(\chi)\).
+\end{itemize}
+The result \(\mathrm{gap}_{\mathrm{ub}}\) is a rigorous upper bound of \(J(\nu)-G_*\), with no assumption on
+the rounding. By \cref{prop:certificate}(ii) it gives a rigorous \(L^1\) bound. It costs about \(0.1\) to
+\(0.2\) s per step at \(M=128\), two to four times the solve, and grows like \(M^2\).
+
+\section{Numerical results}\label{sec:results}
+
+\paragraph{Setup.} All times are wall-clock times on one performance core of an Intel i9-13950HX, with one
+thread, unless stated otherwise. The references are the stored flows of the main paper, computed by
+Newton--Krylov (NK) \cite[Section~7.4]{BBV26}, and the stored DR-S flows. The reference code computes the
+symbol of \(L\) from frequencies rounded to single precision. To compare with the stored flows, we use the
+same operator; \cref{rem:operator} discusses this choice. The scripts and the raw results are listed in
+\cref{app:run}.
+
+\subsection{One step at a time}\label{sec:perstep}
+
+For each flow and each \(k\), we solve the step from the stored NK density \(\nu(t_k)\) and compare the
+result with the stored \(\nu(t_{k+1})\). \Cref{tab:perstep} gives the results. We also certify the stored NK
+densities themselves.
+
+\begin{table}[ht]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+\(p\) & iterations & fallb.\,/\,2nd & \(\max\mathrm{gap}_{\mathrm{ub}}\) & \(L^1\) bound
+ & \(\max|\nu-\nu_{\mathrm{NK}}|\) & NK \(\max\mathrm{gap}_{\mathrm{ub}}\)\\
+\midrule
+\(16\) & \(21\)--\(75\) (\(46\)) & \(1\) / \(1\) & \(9.4\cdot10^{-17}\) & \(1.4\cdot10^{-8}\) & \(1.6\cdot10^{-8}\) & \(2.7\cdot10^{-17}\)\\
+\(8\)  & \(19\)--\(82\) (\(44\)) & \(0\) / \(0\) & \(8.6\cdot10^{-18}\) & \(4.1\cdot10^{-9}\) & \(1.8\cdot10^{-8}\) & \(1.3\cdot10^{-17}\)\\
+\(4\)  & \(21\)--\(74\) (\(47\)) & \(0\) / \(1\) & \(1.1\cdot10^{-17}\) & \(4.8\cdot10^{-9}\) & \(2.2\cdot10^{-8}\) & \(1.0\cdot10^{-17}\)\\
+\(2\)  & \(21\)--\(93\) (\(47\)) & \(0\) / \(0\) & \(1.9\cdot10^{-17}\) & \(6.2\cdot10^{-9}\) & \(2.8\cdot10^{-8}\) & \(2.1\cdot10^{-17}\)\\
+\bottomrule
+\end{tabular}
+\caption{The \(48\) steps of each flow, each solved from the stored NK input, \(M=128\). Iterations:
+smallest--largest (mean). Fallbacks and second looks: \cref{sec:ipm}. \(\mathrm{gap}_{\mathrm{ub}}\): rigorous gap of \cref{sec:certificate}. \(L^1\) bound:
+\((2\,\mathrm{gap}_{\mathrm{ub}})^{1/2}\). Last column: the same certificate for the stored NK density, with the multiplier from Clarabel.}
+\label{tab:perstep}
+\end{table}
+
+\begin{itemize}
+\item All \(192\) steps are certified. One step needed a fallback and two a second look. All end with
+  the status \emph{Solved}.
+\item One step takes about \(0.05\) s on average. The first step (\(\tau=10^{-6}\)) takes \(39\) to \(51\)
+  iterations, and its density is within \(3.3\cdot10^{-10}\) of the stored one.
+\item The computed densities differ from the stored NK densities by at most \(2.8\cdot10^{-8}\) at one point,
+  and by at most \(3.8\cdot10^{-9}\) in relative \(L^1\) distance.
+\item The stored NK steps are certified just as well. With Clarabel's multiplier for the lower bound, their
+  gaps are at most \(2.7\cdot10^{-17}\), hence an \(L^1\) bound of \(7.3\cdot10^{-9}\). The main paper reports
+  \(4.7\cdot10^{-8}\) \cite[Table~10]{BBV26}, because it computes the gap in double precision. So the
+  certified error of its steps is about six times smaller than it states.
+\end{itemize}
+
+\subsection{The four flows}\label{sec:flows}
+
+We now run each flow from its initial density, each step starting from the previous computed step.
+
+\begin{table}[ht]
+\centering\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+\(p\) & fallb.\,/\,2nd & iterations & \(\max\mathrm{gap}_{\mathrm{ub}}\)
+ & \(L^1\) distance to NK & entropy diff. & smallest \(\min\nu\) & at \(t=\)\\
+\midrule
+\(16\) & \(0\) / \(1\) & \(2145\) & \(8.3\cdot10^{-18}\) & \(1.5\cdot10^{-9}\) & \(1.2\cdot10^{-10}\) & \(2.853\cdot10^{-3}\) & \(3.40\cdot10^{-5}\)\\
+\(8\)  & \(0\) / \(0\) & \(2198\) & \(9.9\cdot10^{-18}\) & \(2.8\cdot10^{-9}\) & \(1.2\cdot10^{-10}\) & \(1.828\cdot10^{-3}\) & \(2.80\cdot10^{-5}\)\\
+\(4\)  & \(0\) / \(1\) & \(2267\) & \(6.2\cdot10^{-18}\) & \(3.6\cdot10^{-9}\) & \(1.3\cdot10^{-10}\) & \(1.379\cdot10^{-3}\) & \(1.89\cdot10^{-5}\)\\
+\(2\)  & \(0\) / \(0\) & \(2263\) & \(2.4\cdot10^{-17}\) & \(3.6\cdot10^{-9}\) & \(3.0\cdot10^{-10}\) & \(1.984\cdot10^{-3}\) & \(5.83\cdot10^{-6}\)\\
+\bottomrule
+\end{tabular}
+\caption{The four flows computed by the interior-point method, \(M=128\), \(48\) steps, all certified.
+Iterations: total over the flow. Distance to the stored NK flow: largest \(L^1\) distance over the \(49\) times. Entropy difference:
+largest difference of \(\ip{f(\nu)}\one\) over the times. Last two columns: smallest value of \(\min_i\nu_i\)
+along the flow, and its time; both equal those of the NK flow to the digits shown.}
+\label{tab:flows}
+\end{table}
+
+\begin{itemize}
+\item Every step of the four flows is certified, with \(L^1\) bounds of at most \(7.0\cdot10^{-9}\).
+\item The flows agree with the NK flows to \(3.6\cdot10^{-9}\) in \(L^1\) at all times, and to
+  \(3.6\cdot10^{-10}\) at the final time \(t=10^{-2}\).
+\item The entropy decreases at every step, as in the main paper. Its final values, \(1.02\cdot10^{-9}\),
+  \(1.02\cdot10^{-9}\), \(9.92\cdot10^{-10}\) and \(9.16\cdot10^{-10}\), equal those of \cite[Table~10]{BBV26}.
+\item With the exact operator (\cref{rem:operator}) the results are the same: all steps are certified, with
+  gaps of at most \(3.6\cdot10^{-17}\).
+\end{itemize}
+
+\paragraph{The densities.} \Cref{fig:profiles} shows the four flows at all \(49\) times, as
+\cite[Figure~7]{BBV26} does for the NK flows, and \cref{fig:minimum} the smallest value of the density along
+each flow.
+\begin{itemize}
+\item The minimum principle fails. The smallest density decreases from the first step on. It reaches \(0.31\),
+  \(0.28\), \(0.30\) and \(0.59\) times its initial value, for \(p=16,8,4,2\), at times between
+  \(6\cdot10^{-6}\) and \(3.4\cdot10^{-5}\). It then increases.
+\item For \(p=16\) and \(p=8\) the minimum leaves the point \(x=\frac12\): at \(t\approx10^{-5}\) the density has
+  two dips on either side of it (\cref{fig:profiles}). For \(p=4\) and \(p=2\) it stays at \(x=\frac12\).
+\item At \(t=10^{-2}\) the four densities are uniform to \(10^{-4}\).
+\end{itemize}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figs/dlss_profiles.pdf}
+\caption{The density \(\nu(t_k,\cdot)\) of the four flows, computed by the interior-point method, at the
+\(49\) times \(t_0,\dots,t_{48}\), from light (early) to dark (late), \(M=128\). Logarithmic scale. Dashed: the
+minimum of the datum.}
+\label{fig:profiles}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.72\textwidth]{figs/dlss_minimum.pdf}
+\caption{The smallest density \(\min_x\nu(t,x)\) along the four flows, divided by its initial value. Dots: the
+smallest value. Below the dashed line, the minimum is smaller than at \(t=0\).}
+\label{fig:minimum}
+\end{figure}
+
+\paragraph{Time.} \Cref{tab:time} compares the three methods on the same core. Each time is the median of five
+runs; the runs alternate between the methods.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+\(p\) & interior point & Newton--Krylov & DR-S & DR-S, \(4\) threads\\
+\midrule
+\(16\) & \(2.76\) [\(2.71\), \(2.82\)] & \(4.58\) [\(4.51\), \(4.64\)] & \(4.95\) [\(4.92\), \(5.05\)] & \(3.12\)\\
+\(8\)  & \(2.42\) [\(2.39\), \(2.48\)] & \(5.62\) [\(5.54\), \(5.69\)] & \(5.36\) [\(5.28\), \(5.42\)] & \(3.34\)\\
+\(4\)  & \(2.79\) [\(2.75\), \(2.85\)] & \(6.60\) [\(6.54\), \(6.69\)] & \(5.40\) [\(5.34\), \(5.44\)] & \(3.38\)\\
+\(2\)  & \(2.49\) [\(2.48\), \(2.54\)] & \(7.76\) [\(7.68\), \(7.84\)] & \(4.61\) [\(4.55\), \(4.69\)] & \(2.89\)\\
+\bottomrule
+\end{tabular}
+\caption{Time of one flow in seconds, \(M=128\): median [smallest, largest] of five runs on one core, one
+thread. Last column: DR-S on four cores (median of two runs). The interior-point time includes the double
+precision gap of every step. The interval certificate adds \(5.4\) s per flow.}
+\label{tab:time}
+\end{table}
+
+\begin{itemize}
+\item The interior-point method is \(1.7\) to \(3.1\) times faster than Newton--Krylov, and \(1.8\) to \(2.2\) times
+  faster than DR-S on one thread. DR-S on four cores is still \(1.1\) to \(1.4\) times slower than the
+  interior-point method on one.
+\item The interval certificate of the \(48\) steps costs \(5.4\) s, twice the solve. The double precision gap,
+  which serves as the acceptance test, is included in the solve time.
+\end{itemize}
+
+\subsection{High contrast}\label{sec:contrast}
+
+We make the data harder by lowering \(\varepsilon\) in the initial density: the contrast of \(\nu_0\) is then
+about \(1/\varepsilon\). The flow \(p=16\) is run from \(\varepsilon=10^{-5}\), \(10^{-6}\), \(10^{-7}\) and
+\(10^{-8}\). Along a flow the contrast grows above that of \(\nu_0\): up to \(1.1\cdot10^9\) for
+\(\varepsilon=10^{-8}\).
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+\(\varepsilon\) & largest input contrast & certified & fallbacks / 2nd & \(\max\mathrm{gap}_{\mathrm{ub}}\) & time (s)\\
+\midrule
+\(10^{-5}\) & \(3.0\cdot10^{5}\) & \(48/48\) & \(0\) / \(0\) & \(7.7\cdot10^{-18}\) & \(2.36\)\\
+\(10^{-6}\) & \(4.5\cdot10^{6}\) & \(48/48\) & \(0\) / \(0\) & \(1.6\cdot10^{-17}\) & \(2.42\)\\
+\(10^{-7}\) & \(4.9\cdot10^{7}\) & \(48/48\) & \(0\) / \(2\) & \(5.3\cdot10^{-17}\) & \(3.08\)\\
+\(10^{-8}\) & \(1.1\cdot10^{9}\) & \(48/48\) & \(0\) / \(0\) & \(2.8\cdot10^{-17}\) & \(2.51\)\\
+\bottomrule
+\end{tabular}
+\caption{The flow \(p=16\) from data of high contrast, \(M=128\), \(48\) steps. The largest \(L^1\) bound is
+\(1.0\cdot10^{-8}\). The flows \(p=8,4,2\) from \(\varepsilon=10^{-8}\) are also fully certified (one fallback for
+\(p=2\)).}
+\label{tab:contrast}
+\end{table}
+
+\Cref{fig:contrast} shows the smallest density of these flows. The lower the floor \(\varepsilon\), the
+deeper and the earlier the dip. The minimum falls to \(0.16\), \(0.12\), \(0.12\) and \(0.054\) times its initial
+value for \(\varepsilon=10^{-5}\) to \(10^{-8}\), at times from \(1.3\cdot10^{-5}\) down to \(4.8\cdot10^{-6}\).
+At \(\varepsilon=10^{-8}\) the smallest computed density is \(5.4\cdot10^{-9}\). This value is \emph{not}
+certified pointwise: the certificate bounds the \(L^1\) error of a step by \(10^{-8}\), and on the grid this only
+bounds each value to within \(M\) times that, about \(10^{-6}\). A pointwise bound would need a bound on the
+multiplier, through the Gibbs form \(\nu^*=e^{s(\chi^*)}/\ip{e^{s(\chi^*)}}\one\) of the minimizer; we have not
+done it. The depth of the dip also depends on the time step: with \(40\) times more steps it is about three times
+deeper at \(\varepsilon=10^{-8}\) (results/jko\_dip\_study.json).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.85\textwidth]{figs/dlss_minimum_contrast.pdf}
+\caption{The smallest density along the flow \(p=16\), divided by its initial value, for the floors
+\(\varepsilon=10^{-3}\) (the main paper) to \(10^{-8}\), \(M=128\). Dots: the smallest value.}
+\label{fig:contrast}
+\end{figure}
+
+The two other methods were run on the first two cases.
+\begin{itemize}
+\item \emph{Newton--Krylov} stops at its limit of \(60\) iterations on every step, for both
+  \(\varepsilon=10^{-5}\) and \(10^{-6}\). Its relative gaps lie between \(2\cdot10^{-4}\) and \(0.84\), its
+  densities fall to about \(3\cdot10^{-13}\), and its flow ends at an \(L^1\) distance of about \(1.3\) from the
+  certified flow. We did not try a larger limit.
+\item \emph{DR-S} converges. Its flow agrees with the interior-point flow to \(1.6\cdot10^{-9}\)
+  (\(\varepsilon=10^{-5}\)) and \(2.3\cdot10^{-9}\) (\(10^{-6}\)) in \(L^1\). But it needs \(1.4\cdot10^5\) and
+  \(3.9\cdot10^5\) iterations, against about \(2\cdot10^4\) at \(\varepsilon=10^{-3}\). At
+  \(\varepsilon=10^{-5}\) it takes \(33.6\) s on one core (\(20.3\) s on four), \(14\) times the interior-point
+  time. At \(10^{-6}\), on the slower efficiency cores, it takes \(212\) s, against \(4.9\) s for the
+  interior-point method on the same cores.
+\end{itemize}
+The interior-point method is insensitive to the contrast. This agrees with the theory of interior-point
+methods, whose bounds on the number of iterations do not depend on the conditioning of the problem. In
+floating point, the scaling by \(\sqrt{\nu^0}\) is what keeps the linear algebra accurate
+(\cref{sec:robustness}).
+
+\subsection{What makes it robust}\label{sec:robustness}
+
+We test single settings, each used alone without fallback, on \(912\) steps:
+\begin{itemize}
+\item[A] the \(192\) steps of \cref{sec:perstep};
+\item[B] the same inputs with the exact operator;
+\item[C] the \(192\) steps of the flows of \cref{sec:contrast};
+\item[D] the flows \(p=8,4,2\) from \(\varepsilon=10^{-8}\) (\(144\) steps);
+\item[E] three flows at \(M=256\) (\(144\) steps);
+\item[F] the flow \(p=16\) at \(M=512\) (\(48\) steps).
+\end{itemize}
+A step fails when its double precision gap exceeds \(10^{-14}\).
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+setting & A & B & C & D & E & F & total\\
+\midrule
+no momentum rescaling (\(m'=m\)), \(\sigma=1\), \(z=1\) & \(106\) & & & & & & \\
+\(\sigma=1\) & \(11\) & \(8\) & \(9\) & \(7\) & \(8\) & \(4\) & \(47\)\\
+\(\sigma=M\) & \(0\) & \(2\) & \(12\) & \(14\) & \(13\) & \(1\) & \(42\)\\
+\(\sigma=4\) & \(0\) & \(0\) & \(0\) & \(3\) & \(11\) & & \(14\) (A--E)\\
+\(\sigma=M\), scaled by \(\sqrt{\nu^0}\) (first variant) & \(1\) & \(1\) & \(0\) & \(0\) & \(0\) & \(0\) & \(2\)\\
+\bottomrule
+\end{tabular}
+\caption{Failed steps for single settings. All rows but the first use the rescaled momentum and the reference
+\(z=\nu^0\). An empty cell was not run.}
+\label{tab:robust}
+\end{table}
+
+\begin{itemize}
+\item \emph{The momentum must be rescaled.} Without it, the action has the weight \(\dx/\tau\), up to \(10^6\)
+  times that of the entropy, and \(106\) of the \(192\) steps stall, with gaps up to \(7.3\cdot10^{-10}\) and
+  density errors up to \(3\cdot10^{-4}\). A direct CVXPY model of the step is of this kind; it ends with the status
+  ``optimal\_inaccurate''.
+\item \emph{The scaling by \(\sqrt{\nu^0}\) removes almost all failures.} The objective scale alone is not
+  enough. A choice tuned on the paper's steps does not carry over: \(\sigma=4\) has no failure on A--C but \(14\) on D
+  and E. The exponent \(\frac12\) of the scaling was itself chosen on these sets: the exponents \(0.25\) to
+  \(0.75\) give \(1\) to \(6\) failures.
+\item \emph{The status is not a test.} A failed step ends with \emph{AlmostSolved} and a gap of \(10^{-14}\) to
+  \(10^{-6}\), and a certified step can also end with \emph{AlmostSolved}.
+\item \emph{Some settings break the method.} A smaller static regularization (\(10^{-11}\)) in the
+  \(\mathcal C\) form makes \(113\) to \(119\) of the \(192\) steps fail, with meaningless output.
+\end{itemize}
+With the first variant and the fallback list, no step of any of these sets, nor of the flows of
+\cref{sec:flows,sec:contrast}, is left uncertified. Before the scaling was added, the list of the first build
+left \(11\), \(9\) and \(4\) steps uncertified on the flows \(p=16,8,4\) from \(\varepsilon=10^{-8}\).
+
+\subsection{Larger grids}\label{sec:scaling}
+
+\Cref{tab:scaling} gives the first step of the flow \(p=16\) (\(\tau=10^{-6}\)) for growing \(M\).
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+\(M\) & \(128\) & \(256\) & \(512\) & \(1024\) & \(2048\)\\
+\midrule
+iterations & \(32\) & \(53\) & \(51\) & \(60\) & \(79\)\\
+time (s) & \(0.033\) & \(0.33\) & \(2.5\) & \(29\) & \(374\)\\
+time per iteration (s) & \(1.0\cdot10^{-3}\) & \(6.2\cdot10^{-3}\) & \(4.9\cdot10^{-2}\) & \(0.48\) & \(4.7\)\\
+peak memory (MB) & \(61\) & \(68\) & \(95\) & \(201\) & \(566\)\\
+interval certificate (s) & \(0.19\) & \(0.72\) & \(2.8\) & \(11\) & --\\
+\bottomrule
+\end{tabular}
+\caption{One step (the first step of the flow \(p=16\)), first variant, one core. At \(M=2048\) the status is
+\emph{AlmostSolved}; the double precision gap is \(6.7\cdot10^{-16}\), and the interval certificate was not run.}
+\label{tab:scaling}
+\end{table}
+
+\begin{itemize}
+\item The number of iterations grows slowly. The time per iteration grows by a factor \(6\) to \(10\) at each
+  doubling of \(M\): about \(M^3\), the cost of factorizing the dense block \(\sqrt\tau L\).
+\item Memory is not the limit: \(566\) MB at \(M=2048\).
+\item Whole flows of \(p=16\):
+  \begin{itemize}
+  \item \(M=256\): \(15.4\) s, all steps certified (gaps at most \(7.5\cdot10^{-18}\)), against \(4.3\) s for DR-S;
+  \item \(M=512\): \(238\) s on the efficiency cores (about \(2\) min on a performance core), against \(5.3\) s
+    for DR-S;
+  \item \(M=1024\): \(1777\) s on the efficiency cores, against \(7.1\) s for DR-S.
+  \end{itemize}
+  All steps are certified (at \(M=1024\), by the double precision gap only), and the final densities agree
+  with DR-S to \(1.2\cdot10^{-8}\) at one point. The DR-S times are
+  stored ones; its cost hardly depends on \(M\).
+\end{itemize}
+
+\section{Can the flow vanish at a point?}\label{sec:vacuum}
+
+As far as we know, the theory does not decide whether the DLSS flow from a positive density can reach zero at a
+point in finite time. The scheme cannot: every step is positive, because \(f'(0)=-\infty\). So the question can
+only be asked of the limit \(\tau\to0\), \(M\to\infty\). Vanishing would show as a smallest density
+\(\inf_{t,x}\nu(t,x)\) that keeps decreasing toward zero under refinement, at a converged time \(t^*>0\). Its absence
+shows as a smallest density that converges to a positive value. We use the interior-point method because it
+remains reliable at high contrast (\cref{sec:contrast}).
+
+\subsection{A refinement survey}\label{sec:survey}
+
+We take positive data with an isolated minimum, and data whose fronts collide:
+\begin{itemize}
+\item \(\nu_0\propto\delta+\sin^{2q}(\pi(x-\frac12))\), with \(2q=2,4,8,16\) and \(\delta=10^{-2},10^{-4},10^{-6}\):
+  the minimum is \(\delta\) up to the normalization, at \(x=\frac12\), and it is a zero of order \(2q\) when \(\delta=0\);
+\item two bumps of different heights at \(x=0\) and \(x=0.4\), on a floor \(\varepsilon\), so that the two gaps have
+  lengths \(0.4\) and \(0.6\).
+\end{itemize}
+Each flow runs up to \(t=10^{-3}\) on three time grids that start at \(t_1=10^{-8},10^{-9},10^{-10}\) with \(236\),
+\(565\) and \(1317\) steps. Some runs are repeated with \(M=256\). All \(48\) runs are certified at every step.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+datum & \(\delta\) (or \(\varepsilon\)) \(=10^{-2}\) & \(10^{-4}\) & \(10^{-6}\)\\
+\midrule
+\(\delta+\sin^{2}\), order \(2\) & \(1\) & \(1\) & \(1\)\\
+\(\delta+\sin^{4}\), order \(4\) & \(0.83\) & \(0.80\) & \(0.82\)\\
+\(\delta+\sin^{8}\), order \(8\) & \(0.52\) & \(0.33\) & \(0.28\)\\
+\(\delta+\sin^{16}\), order \(16\) & \(0.39\) & \(0.12\) & \(0.065\)\\
+two bumps (\(x_{\inf}=0.695\)) & -- & \(0.41\) & \(0.74\)\\
+\bottomrule
+\end{tabular}
+\caption{The smallest value of \(\min_x\nu(t,x)/\min_x\nu_0\) along the flow, finest time grid, \(M=128\). A value \(1\)
+means that the minimum never decreases.}
+\label{tab:survey}
+\end{table}
+
+\begin{itemize}
+\item \emph{No sign of vanishing.} Under time refinement, the smallest value changes less and less: for example
+  \(0.0848\), \(0.0721\), \(0.0649\) for order \(16\) and \(\delta=10^{-6}\), whose differences shrink by a factor \(0.57\).
+  This is the behaviour of a first-order scheme that converges. With \(M=256\) the values are the same to four digits.
+\item \emph{The flatter the minimum, the deeper the dip.} A quadratic minimum never decreases: there the minimum
+  principle holds. A quartic one dips to \(0.8\) of its value, and flatter ones dip much more.
+\item \emph{The time of the dip scales like \(\delta^{2/q}\)} (\cref{fig:vacuum}): the measured exponents are
+  \(0.99\), \(0.49\) and \(0.28\), against \(1\), \(\frac12\) and \(\frac14\).
+\end{itemize}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figs/dlss_vacuum_survey.pdf}
+\caption{Data \(\delta+\sin^{2q}(\pi(x-\frac12))\). Left: the smallest value of \(\min_x\nu/\min_x\nu_0\) against
+\(\delta\), for the orders \(2q\). Right: the time of the dip; dashed, the slopes \(\delta^{2/q}\).}
+\label{fig:vacuum}
+\end{figure}
+
+\subsection{The scaling and the inner problem}\label{sec:inner}
+
+The DLSS equation \(\partial_t\rho+\partial_{xx}(\rho\,\partial_{xx}\log\rho)=0\) on the line has two invariances.
+If \(\rho\) is a solution, so is \(\lambda\rho\) for every \(\lambda>0\), because \(\partial_{xx}\) cancels the
+constant \(\log\lambda\). So is \(\rho(s^{-4}t,s^{-1}x)\) for every \(s>0\), because both sides scale like \(s^{-4}\).
+
+Near \(x=\frac12\), the datum is \(\delta+(\pi y)^{2q}\) with \(y=x-\frac12\). Set \(s=\delta^{1/(2q)}\) and use the
+\emph{inner variables}
+\[
+  Y=\frac ys,\qquad T=\frac t{s^4},\qquad N=\frac\nu{\min\nu_0}.
+\]
+The datum becomes \(N_0(Y)=1+(\pi Y)^{2q}\), whatever \(\delta\). This explains the time scale \(\delta^{2/q}\). It
+also predicts that, as \(\delta\to0\), the relative depth of the dip tends to a constant \(c_q\): the smallest value of
+\(\min_YN\) for the flow on the line from \(1+(\pi Y)^{2q}\). We call this flow the \emph{inner problem}.
+
+On the circle, the same change of variables gives the datum \(1+(L\sin(\pi Y/L))^{2q}\) on a periodic interval of
+length \(L=\delta^{-1/(2q)}\). So the inner problem is the limit \(L\to\infty\) of our flows with
+\(\delta=L^{-2q}\). We compute
+\[
+  c_q(L)=\inf_t\frac{\min_x\nu(t,x)}{\min_x\nu_0}\qquad\text{for}\quad\delta=L^{-2q},
+\]
+with \(32\) grid points per unit of \(Y\) (\(16\) at \(L=16\)), and a time grid scaled by \(L^{-4}\): \(T\) runs from
+\(10^{-6}\) to \(3\cdot10^{-3}\) with \(328\) steps.
+
+\paragraph{Checks.} At \(L=8\), \(16\) and \(32\) points per unit give the same \(c_q(L)\) to four digits. Twice as
+many steps, with a first time ten times smaller, change it by \(0.1\,\%\) (\(2q=4\)) and \(2\,\%\) (\(2q=8\)).
+
+\paragraph{When the computed minimum can be trusted.} The initial contrast is about \(L^{2q}\). When the smallest
+density falls below about \(10^{-11}\), the values are below the tolerance of the solver. To detect this, we
+compare at each step the computed density with the density given by the multiplier,
+\(w=e^{s(\chi)}/\ip{e^{s(\chi)}}\one\), \(s=\chi+\frac\tau2(L\chi)^2\). They are equal at an exact solution. We
+measured this for the largest \(L\) of the order \(8\) and for all runs of the orders \(10\) to \(16\). At the minimum,
+their logarithms differ by \(10^{-8}\) to \(3\cdot10^{-4}\), except in two runs. We discard these two, and a third
+run that has uncertified steps:
+\begin{itemize}
+\item \(2q=12\), \(L=8\): \(c=0.013\), log difference \(3\cdot10^{-2}\);
+\item \(2q=16\), \(L=4\): \(c=0.004\), log difference \(2\cdot10^{-2}\);
+\item \(2q=16\), \(L=5\): \(89\) uncertified steps.
+\end{itemize}
+In the first two, the smallest density is about \(10^{-12}\). Their sharp drops are artifacts of double precision.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+order \(2q\) & \(L=3\) & \(4\) & \(6\) & \(8\) & \(16\) & \(T\) of the dip\\
+\midrule
+\(4\)  &  & \(0.821\) &  & \(0.804\) & \(0.800\) & \(3.2\cdot10^{-4}\)\\
+\(6\)  &  & \(0.536\) &  & \(0.503\) & \(0.494\) & \(3.8\cdot10^{-4}\)\\
+\(8\)  &  & \(0.312\) &  & \(0.280\) & \(0.272\) & \(2.9\cdot10^{-4}\)\\
+\(10\) &  & \(0.177\) & \(0.160\) & \(0.153\) &  & \(2.1\cdot10^{-4}\)\\
+\(12\) &  & \(0.105\) & \(0.083\) & (\(0.013\)) &  & \(1.6\cdot10^{-4}\)\\
+\(16\) & \(0.053\) & (\(0.004\)) &  &  &  & \(1.1\cdot10^{-4}\)\\
+\bottomrule
+\end{tabular}
+\caption{The relative depth \(c_q(L)\) of the dip in the inner problem. In parentheses: discarded runs. For
+\(2q=12\), \(L=5\) gives \(0.095\).}
+\label{tab:inner}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figs/dlss_inner_problem.pdf}
+\caption{The inner problem. Left: \(c_q(L)\) against \(L\), reliable runs. Middle: the value at the largest reliable
+\(L\) against the order \(2q\); open circles: not converged in \(L\). Right: the profile at the dip in the inner
+variables, order \(8\), for \(L=4,8,16\), with the datum \(1+(\pi Y)^8\).}
+\label{fig:inner}
+\end{figure}
+
+\paragraph{What the inner problem shows.}
+\begin{itemize}
+\item \emph{The limit exists and is positive for the orders \(4\) to \(10\).} The values converge in \(L\):
+  \(c_2\approx0.80\), \(c_3\approx0.49\), \(c_4\approx0.27\) and \(c_5\approx0.15\). The profiles at the dip collapse
+  onto one curve in the inner variables (\cref{fig:inner}, right).
+\item \emph{\(c_q\) decreases geometrically with the order}, by a factor of about \(1.6\) to \(1.8\) when \(q\) grows
+  by one. For the orders \(12\) and \(16\) the values are not converged in \(L\). If \(c_q(L)\) decreases with \(L\), as
+  for the other orders, they are upper bounds: \(c_6\lesssim0.08\), \(c_8\lesssim0.05\).
+\item \emph{So the computations indicate no vanishing for a minimum of finite order.} Near such a minimum the
+  density stays above about \(c_q\min\nu_0\), and \(c_q(L)\) decreases toward \(c_q\) as \(L\) grows, so finite
+  \(\delta\) dips less. Vanishing would need \(c_q=0\). The flatter the minimum, the smaller \(c_q\): a plateau, the limit
+  \(q\to\infty\), has no positive lower bound relative to its floor. This agrees with the data (59) of the main
+  paper, a minimum of order \(64\) with a plateau, whose dip deepens as \(\varepsilon\to0\) (\cref{sec:contrast}).
+\end{itemize}
+
+\Cref{app:vacuum} gives a detailed account of the investigation, with all the runs. These are numerical
+indications, not a proof. The grids are finite, and so is \(L\). The small minima are checked
+by the consistency of the primal and dual densities, not certified. Double precision limits the flattest minima, and
+a solver in extended precision, for instance Newton's method on \(D_\tau\), would be needed to compute \(c_6\) and
+\(c_8\).
+
+\section{Conclusion}\label{sec:conclusion}
+
+\begin{itemize}
+\item \emph{On the grid of the main paper, the interior-point method is the best of the three solvers.} It
+  certifies every step to a gap below \(10^{-16}\), is the fastest on one core, and is insensitive to the
+  density contrast, where Newton--Krylov fails and DR-S slows down by a factor of \(7\) to \(20\) in
+  iterations.
+\item \emph{It needs care.} The momentum is rescaled by \(\sqrt\tau\), the variables by \(\sqrt{\nu^0}\), and a
+  step is accepted on the certificate, with a list of fallbacks. Clarabel's status and Clarabel's dual value are
+  not reliable.
+\item \emph{It does not scale with a direct factorization.} The cost is about \(M^3\) per iteration, because of
+  the dense spectral operator. The interior-point method itself is not the cause. A KKT solve that applies
+  \(L\) by the FFT, inside a preconditioned iterative method, would remove this cost. We have not tried it.
+\item \emph{No sign that the flow can vanish at a point} (\cref{sec:vacuum}). For positive data with a minimum
+  of finite order, the relative depth of the dip converges to a positive constant \(c_q\) of an inner problem. That
+  constant decreases geometrically with the order of the minimum, so very flat minima dip deeply.
+\item \emph{The certificate improves the main paper.} Computed in interval arithmetic, it certifies the
+  stored NK steps to \(7.3\cdot10^{-9}\) in \(L^1\), instead of the \(4.7\cdot10^{-8}\) reported.
+\end{itemize}
+
+\begin{remark}[The operator of the reference code]\label{rem:operator}
+The reference code computes the frequencies \(2\pi k\) in single precision, so the symbol of \(L\) has a
+relative error of up to \(1.5\cdot10^{-7}\). With the exact symbol, the first step of the flow \(p=16\) moves
+by \(1.1\cdot10^{-8}\) in \(L^1\), and the flow by at most \(4.1\cdot10^{-8}\) over the times. This is of the
+order of the certified accuracy of one step, and larger over a flow. So the certificate is a statement about
+the rounded operator. The code of the main paper should compute the frequencies in double precision.
+\end{remark}
+
+\begin{remark}[A misprint in the main paper]
+Section~7.4 of the main paper says \(m\in\{1,2,8,16\}\) just before the datum (59), which says
+\(m\in\{2,4,8,16\}\). The code and the stored flows use \(\{2,4,8,16\}\).
+\end{remark}
+
+\begin{remark}[Power entropies]
+For \(f(r)=r^\gamma\), \(\gamma>1\), the entropy is written with power cones instead of exponential cones.
+Single steps for \(\gamma=2\) and \(3\) end with the status \emph{Solved} in \(38\) to \(62\) iterations. The
+analogous dual function gives double precision gaps of at most \(1.3\cdot10^{-15}\), and up to
+\(2.3\cdot10^{-13}\) when the density reaches vacuum, which these entropies allow. We have not run whole flows.
+\end{remark}
+
+\appendix
+
+\section{Proofs}\label{app:proofs}
+
+\paragraph{\Cref{lem:epigraphs}.} (i) Since \((\nu+t)^2-(\nu-t)^2=4\nu t\), the inequality
+\(\nu+t\ge((\nu-t)^2+2m^2)^{1/2}\) holds if and only if \(\nu+t\ge0\) and \(4\nu t\ge2m^2\). Then \(\nu t\ge0\)
+and \(\nu+t\ge0\), so \(\nu\ge0\) and \(t\ge0\). If \(\nu>0\) the condition is \(t\ge m^2/(2\nu)\). If
+\(\nu=0\) it is \(m=0\) and \(t\ge0\). In both cases the smallest \(t\) is \(a(\nu,m)\) when it is finite, and
+there is no \(t\) when \(\nu=0\ne m\) or \(\nu<0\).
+
+(ii) If \(\nu>0\), \(\nu e^{-u/\nu}\le z\) is \(-u/\nu\le\log(z/\nu)\), that is, \(u\ge\nu\log(\nu/z)\). The
+closure adds the points with \(y=0\): \((x,0,z)\) with \(x\le0\) and \(z\ge0\). With \(x=-u\) this is
+\(\nu=0\) and \(u\ge0=0\log0\). There is no point with \(y<0\).
+
+\paragraph{\Cref{prop:conic}.} By \cref{lem:epigraphs}, the cones say that \(\nu\ge0\),
+\(t'_i\ge a(\nu_i,m'_i)\) and \(u_i\ge\nu_i\log(\nu_i/\nu^0_i)\). The objective increases with \(t'\) and
+\(u\), so at a minimizer they are equal to their lower bounds. The linear equation is
+\(L(\sqrt\tau\,m')=\nu-\nu^0\). With \(m=\sqrt\tau\,m'\), \(a(\nu,m)=\tau\,a(\nu,m')\), so
+\(\frac1\tau\ip{a(\nu,m)}\one=\ip{a(\nu,m')}\one\). By \eqref{eq:kl}, the bracket in the objective is
+\(G(\nu,m)-1\) at such points. The two problems therefore have the same feasible densities and momenta, and
+the objective of the conic program is \(\sigma(G-1)\).
+
+\paragraph{\Cref{lem:rank}.} The matrix of the equations has the block \(-I\) in the variables \(\nu\), so
+its rank is \(M\). If \(\nu>0\), the action \(\sum_im_i'^2/(2\nu_i)\) is strictly convex in \(m'\), so at most
+one \(c\) minimizes it along the line \(m'+c\one\).
+
+\paragraph{\Cref{prop:certificate}.} This is \cite[Proposition~6.6 and Corollary~6.7]{BBV26}. We recall the
+idea. Add \(\ip\chi{Lm-\nu+\nu^0}\) to \(G\) and minimize over \(m\) and over the densities \(\nu\). The
+minimum over \(m\) of \(\frac1\tau a(\nu_i,m_i)+(L\chi)_im_i\) is \(-\frac\tau2(L\chi)_i^2\nu_i\). The minimum
+over the densities of \(\ip{\nu\log\nu}\one-\ip s\nu\) is \(-\log\ip{e^s}\one\) (the Gibbs variational
+principle). With \(s=\chi+\frac\tau2(L\chi)^2\) this gives \(D_\tau(\chi)\), which is therefore at most
+\(G(\nu,m)\) for every feasible pair, whatever \(\chi\). Strong duality holds because \(\nu=\nu^0\), \(m=0\)
+is a feasible point in the relative interior of the domain. For (ii), the optimality condition and the
+convexity of the transport term give \(J(\nu)-G_*\ge\ip{\nu\log(\nu/\nu^*)}\one\), the relative entropy of
+\(\dx\,\nu\) to \(\dx\,\nu^*\), which is at least \(\frac12\ip{|\nu-\nu^*|}\one^2\) by Pinsker's inequality.
+
+\paragraph{The multiplier.} The Lagrangian of \eqref{eq:clarabel} contains the term
+\(y_{\mathrm{eq}}^{\mathsf T}(\sqrt\tau Lm'-\nu+\nu^0)\), where the product is the plain sum over the grid.
+The objective of the conic program is \(\sigma\) times that of the step, up to a constant. The Lagrangian
+of the step uses \(\ip\chi{Lm-\nu+\nu^0}=\dx\sum_i\chi_i(\sqrt\tau Lm'-\nu+\nu^0)_i\). Matching the two
+gives \(y_{\mathrm{eq}}=\sigma\dx\,\chi\), and \(\sigma\dx=1\).
+
+\section{How to reproduce the numbers}\label{app:run}
+
+The code is in \nolinkurl{antidiffusive-optimal-transport/PUBLIC/ipm_clarabel}. It needs Clarabel 0.11.1
+and mpmath (\texttt{pip install clarabel==0.11.1 mpmath}); CVXPY 1.7.5 is used for one cross-check only.
+\nolinkurl{jko_clarabel.py} holds the conic program, the list of variants, the acceptance rule, the interval
+certificate and the flow. Each script below writes one file in \nolinkurl{results/}; \texttt{taskset -c 8}
+pins a run to one core.
+
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{5.2cm}@{}}
+\toprule
+command & output & content\\
+\midrule
+\texttt{jko\_per\_step.py} & \nolinkurl{jko_per_step_note.json} & \cref{tab:perstep}\\
+\texttt{jko\_chain\_check.py -{}-group paper -{}-chains new -{}-iv} & \nolinkurl{jko_chain_check_paper.json} & \cref{tab:flows} (gaps, counts), exact operator\\
+\texttt{jko\_flows.py} & \nolinkurl{jko_flows.json} & \cref{tab:flows} (distances to NK)\\
+\texttt{jko\_timing.py -{}-repeats 5} & \nolinkurl{jko_timing.json} & \cref{tab:time}, and \(\varepsilon=10^{-5}\) with \texttt{-{}-eps 1e-5}\\
+\texttt{jko\_chain\_check.py -{}-group contrast -{}-chains new -{}-iv} & \nolinkurl{jko_chain_check_contrast.json} & \cref{tab:contrast}\\
+\texttt{jko\_chain\_check.py -{}-group nk} & \nolinkurl{jko_chain_check_nk.json} & NK and DR-S at high contrast\\
+\texttt{jko\_robustness.py -{}-workers 8} & \nolinkurl{jko_robustness*.json} & \cref{tab:robust}, rows 2--5\\
+\texttt{jko\_variants.py -{}-workers 6} & \nolinkurl{jko_variants.json} & \cref{tab:robust}, row 1\\
+\texttt{jko\_scaling.py -{}-Ms 128 256 512 1024 2048} & \nolinkurl{jko_scaling_new.json} & \cref{tab:scaling}\\
+\texttt{jko\_flows\_refined.py}, \texttt{jko\_chain\_check.py -{}-group refine}, \texttt{-{}-group big} & \nolinkurl{jko_flows_refined.json}, \nolinkurl{jko_chain_check_refine.json}, \nolinkurl{jko_chain_check_big.json} & flows at \(M=256\), \(512\), \(1024\)\\
+\texttt{jko\_certificate.py} & \nolinkurl{jko_certificate.json} & Clarabel's dual value against the bounds\\
+\texttt{jko\_operator\_check.py} & \nolinkurl{jko_operator_check.json} & \cref{rem:operator}, rank of the equations\\
+\texttt{jko\_power.py} & \nolinkurl{jko_power.json} & power entropies\\
+\texttt{jko\_dip\_study.py} & \nolinkurl{jko_dip_study.json} & depth of the dip against the time step\\
+\texttt{jko\_vacuum\_survey.py} & \nolinkurl{jko_vacuum_survey.json}, \nolinkurl{.npz} & \cref{tab:survey,fig:vacuum}\\
+\texttt{jko\_inner\_problem.py -{}-batch big|small|extra|recheck}, then \texttt{-{}-collect} & \nolinkurl{inner/*}, \nolinkurl{jko_inner_problem.json} & \cref{tab:inner,fig:inner}\\
+\texttt{make\_vacuum\_tables.py} & \nolinkurl{tables/vac_*.tex} (of this note) & the tables of \cref{app:vacuum}\\
+\texttt{jko\_figures.py} & \nolinkurl{figs/*.pdf} (of this note) & \cref{fig:profiles,fig:minimum,fig:contrast,fig:vacuum,fig:inner}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Every command is run as \texttt{PYTHONPATH=<Clarabel> taskset -c 8 python3 <command>}. The runs on the
+efficiency cores (\texttt{taskset -c 16-31}) give indicative times only. The NK and DR-S references are read
+from \nolinkurl{results/jko_notebook/}, \nolinkurl{results/dlss_drs/} and \nolinkurl{results/drs_refine/}.
+
+\section{The vanishing question: a detailed account}\label{app:vacuum}
+
+This appendix tells the investigation of \cref{sec:vacuum} in the order in which it was done, with all the numbers.
+The tables are written by \nolinkurl{make_vacuum_tables.py} from the stored results, so that they match the data.
+Unless stated otherwise, every step of every run is accepted by the certificate of \cref{sec:certificate}, in
+double precision. The small values of the density are \emph{not} certified pointwise (\cref{sec:contrast}); C.6 gives
+the check we use instead.
+
+\subsection{The starting point}
+
+\Cref{fig:contrast} was computed on the time grid of the main paper. On it, the smallest density of the flow \(p=16\)
+falls to \(0.31\), \(0.16\), \(0.12\), \(0.12\) and \(0.054\) times its initial value for \(\varepsilon=10^{-3}\), \(10^{-5}\),
+\(10^{-6}\), \(10^{-7}\) and \(10^{-8}\). This raised two questions. Is the relative depth of the dip roughly
+independent of \(\varepsilon\)? And can the flow reach zero? The scheme itself cannot: each step is positive. So both
+questions are about the limit \(\tau\to0\), \(M\to\infty\), and the first task is to see what the grid resolves.
+
+\subsection{Step 1: the time step decides the depth of the dip}\label{app:dipgrids}
+
+We ran the flow \(p=16\) up to \(t=2\cdot10^{-4}\) on five time grids, all with \(M=128\), and on the grid of the paper
+with \(M=256\):
+\begin{itemize}
+\item \emph{paper}: \(t_1=10^{-6}\), ratio \(10^{4/47}\) between successive times (\(29\) steps up to \(2\cdot10^{-4}\));
+\item \emph{fine}: \(t_1=10^{-6}\), ratio \(10^{1/47}\) (\(110\) steps);
+\item \emph{early}: \(t_1=10^{-8}\), ratio \(10^{1/47}\) (\(204\) steps);
+\item \emph{early2}: \(t_1=10^{-9}\), ratio \(10^{1/94}\) (\(500\) steps);
+\item \emph{early4}: \(t_1=10^{-10}\), ratio \(10^{1/188}\) (\(1186\) steps).
+\end{itemize}
+The last three refine both the steps and the first time. Assuming that the differences between them decrease
+geometrically, with ratio \(\rho\), we extrapolate their limit as \(a_3+(a_3-a_2)\rho/(1-\rho)\).
+
+\begin{table}[ht]
+\centering\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}ccccccccccc@{}}
+\toprule
+\(\varepsilon\) & paper & fine & early & early2 & early4 & \(M=256\) & \(\rho\) & limit & \(t\) of the dip & smallest \(\nu\)\\
+\midrule
+\tablerows{tables/vac_dip_grids.tex}
+\bottomrule
+\end{tabular}
+\caption{The smallest value of \(\min_x\nu/\min_x\nu_0\) along the flow \(p=16\) of data (59) with the floor
+\(\varepsilon\). The column \(M=256\) uses the grid of the paper. \(\rho\) and the limit: from early, early2, early4. The last
+two columns: early4.}
+\label{tab:dipgrids}
+\end{table}
+
+\begin{itemize}
+\item \emph{Space is resolved}: \(M=256\) gives the values of \(M=128\) to three digits.
+\item \emph{Time is not.} Along early, early2 and early4 the dip deepens at each refinement, and the differences
+  shrink with \(\rho\approx0.55\) to \(0.61\), as for a first-order scheme. The limit is about \(0.21\) at
+  \(\varepsilon=10^{-3}\) and \(0.009\) at \(\varepsilon=10^{-8}\). So the grid of the paper makes the dip too shallow:
+  its values are \(1.5\) to \(6\) times the limit. The same holds for the minimum shown in \cite[Figure~8]{BBV26},
+  which uses that grid.
+\item \emph{Both the steps during the dip and the first step matter.} With the first step of the paper and four times
+  more steps per decade (fine), the value at \(\varepsilon=10^{-3}\) drops from \(0.312\) to \(0.237\). At small \(\varepsilon\),
+  fine gives deeper dips than early, which has a smaller first step (\(0.022\) against \(0.034\) at
+  \(\varepsilon=10^{-8}\)). We have not analysed this effect of the first step, and we extrapolate only along early,
+  early2 and early4, which refine all steps together.
+\item \emph{The time of the dip is resolved}: it differs by less than \(4\,\%\) between early2 and early4.
+\item On the refined grids the depth decreases monotonically with \(\varepsilon\), roughly like \(\varepsilon^{0.27}\). On
+  the grid of the paper it does not (\(0.115\) at \(10^{-6}\), \(0.117\) at \(10^{-7}\)).
+\end{itemize}
+So the answer to the first question is no: the dip deepens as \(\varepsilon\) decreases.
+
+\subsection{Step 2: what the floor \texorpdfstring{\(\varepsilon\)}{epsilon} really tests}\label{app:fixedtime}
+
+At \(\varepsilon=0\) the datum is \(\cos^{64}(\pi x)\) up to the normalization. It is below \(10^{-8}\) on the whole interval
+\(|x-\frac12|<0.27\). So the floor sits on a wide interval of near vacuum, not under an isolated minimum. To see how
+this interval is filled, we look at the smallest density at fixed times as \(\varepsilon\to0\)
+(\cref{tab:fixedtime,fig:epsmerge}).
+
+\begin{table}[ht]
+\centering\footnotesize
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+\(\varepsilon\) & \(\min\nu_0\) & \(t=3\cdot10^{-6}\) & \(10^{-5}\) & \(3\cdot10^{-5}\) & \(10^{-4}\) & \(2\cdot10^{-4}\)\\
+\midrule
+\tablerows{tables/vac_fixed_time.tex}
+\bottomrule
+\end{tabular}
+\caption{\(\min_x\nu(t,x)\) at fixed times for the flow \(p=16\) with the floor \(\varepsilon\), grid early4.}
+\label{tab:fixedtime}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.75\textwidth]{figs/dlss_eps_merge.pdf}
+\caption{\(\min_x\nu(t,x)\) along the flow \(p=16\) for five floors \(\varepsilon\), grid early4. Each curve stays near
+its floor, dips sharply when the fronts arrive at \(x=\frac12\), and then joins a common curve.}
+\label{fig:epsmerge}
+\end{figure}
+
+\begin{itemize}
+\item Up to \(t\approx3\cdot10^{-6}\) the minimum is proportional to \(\varepsilon\): the interval stays at the level of
+  its floor.
+\item From \(t\approx3\cdot10^{-5}\) on the minimum no longer depends on \(\varepsilon\): \(2.2\cdot10^{-4}\) at
+  \(3\cdot10^{-5}\), \(0.021\) at \(10^{-4}\), \(0.10\) at \(2\cdot10^{-4}\). At \(10^{-5}\) it is the same for
+  \(\varepsilon\le10^{-7}\).
+\item In between, the two fronts described in \cite[Section~7.4]{BBV26} reach \(x=\frac12\), and the density there
+  dips once more before it rises (\cref{fig:epsmerge}).
+\end{itemize}
+In the limit \(\varepsilon\to0\), the near-vacuum interval thus seems to stay empty for a time between
+\(3\cdot10^{-6}\) and \(10^{-5}\), and then fill. This looks like a waiting time. It answers how vacuum is filled,
+not whether positive data can create a zero. For that, the data must have an isolated minimum. This is step 3.
+
+\subsection{Step 3: a refinement survey of isolated minima}\label{app:survey}
+
+The data are those of \cref{sec:survey}: \(\delta+\sin^{2q}(\pi(x-\frac12))\), two bumps that make the fronts collide off
+center, and one datum (59) for comparison. Each runs up to \(t=10^{-3}\) on three grids L1, L2, L3: \(t_1=10^{-8}\),
+\(10^{-9}\), \(10^{-10}\) and ratios \(10^{1/47}\), \(10^{1/94}\), \(10^{1/188}\) (\(236\), \(565\), \(1317\) steps). Three data are
+repeated with \(M=256\) on L3. The \(48\) runs took \(633\) s on \(24\) cores.
+
+\begin{table}[ht]
+\centering\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+datum & contrast & L1 & L2 & L3 & \(\rho\) & \(M=256\) & \(t_{\mathrm{dip}}\) & \(x_{\mathrm{dip}}\) & unc./fb.\\
+\midrule
+\tablerows{tables/vac_survey.tex}
+\bottomrule
+\end{tabular}
+\caption{The smallest value of \(\min_x\nu/\min_x\nu_0\) on the three time grids, \(M=128\). \(\rho\): ratio of the two
+successive differences. \(t_{\mathrm{dip}}\), \(x_{\mathrm{dip}}\): time and place of the dip, grid L3. Last column: uncertified steps
+and fallbacks, over all runs of the datum.}
+\label{tab:surveyfull}
+\end{table}
+
+\begin{itemize}
+\item \emph{Convergence.} For every datum with a dip, the differences between the grids shrink, with \(\rho\approx0.5\)
+  to \(0.6\). \(M=256\) gives the values of \(M=128\) to four digits. No value falls toward zero under refinement.
+\item \emph{A warning about the first step.} For \(\delta+\sin^4\) with \(\delta=10^{-6}\), the dip happens at
+  \(t\approx3\cdot10^{-10}\). L1 and L2 start later, at \(10^{-8}\) and \(10^{-9}\), and miss it entirely: their value is
+  \(1\). A first step longer than the dip hides it.
+\item \emph{The quadratic minimum never dips}, at every \(\delta\) and on every grid.
+\item \emph{The two bumps} dip in the middle of the longer gap (\(x=0.695\)), where the fronts collide.
+\end{itemize}
+
+\subsection{Step 4: the scaling of the dip}\label{app:scaling}
+
+The invariances of the equation (\cref{sec:inner}) predict that the time of the dip scales like \(\delta^{2/q}\), so
+that the inner time \(T=t\,\delta^{-2/q}\) of the dip does not depend on \(\delta\).
+
+\begin{table}[ht]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}ccccccccc@{}}
+\toprule
+\(2q\) & \(t_{\mathrm{dip}}\), \(\delta=10^{-2}\) & \(10^{-4}\) & \(10^{-6}\) & fit & \(2/q\) & \(T_{\mathrm{dip}}\), \(\delta=10^{-2}\) & \(10^{-4}\) & \(10^{-6}\)\\
+\midrule
+\tablerows{tables/vac_scaling.tex}
+\bottomrule
+\end{tabular}
+\caption{The time of the dip for the data \(\delta+\sin^{2q}\), grid L3, the exponent fitted to it, and the inner
+time \(T_{\mathrm{dip}}=t_{\mathrm{dip}}\,\delta^{-2/q}\).}
+\label{tab:scaling}
+\end{table}
+
+The exponents agree with \(2/q\), and \(T_{\mathrm{dip}}\) varies by at most \(25\,\%\) over four orders of magnitude
+of \(\delta\). The values of \(T_{\mathrm{dip}}\) are close to those found for the inner problem (\cref{tab:inner}): \(3.2\cdot10^{-4}\), \(2.9\cdot10^{-4}\) and
+\(1.1\cdot10^{-4}\) for the orders \(4\), \(8\) and \(16\).
+
+\subsection{Step 5: the inner problem}\label{app:inner}
+
+The inner problem is set up in \cref{sec:inner}: \(\delta=L^{-2q}\), a time grid scaled by \(L^{-4}\), and the depth
+\(c_q(L)\) as a function of the inner length \(L\).
+
+\paragraph{A first attempt, and its redesign.} The first batch used \(32\) points per unit of \(Y\) up to \(L=16\), that is
+\(M=512\), and \(516\) steps from \(T=10^{-7}\) to \(3\cdot10^{-2}\). At \(M=512\) a step takes \(2.5\) to \(5\) s, and the
+batch did not finish within the time limit of our runs; it saved nothing. We redesigned it:
+\begin{itemize}
+\item every job writes its result as soon as it ends;
+\item the window is \(T\in[10^{-6},3\cdot10^{-3}]\) (\(328\) steps), which contains the dip (\(T\approx10^{-4}\));
+\item \(L=16\) uses \(16\) points per unit (\(M=256\)), and two checks at \(L=8\) test this choice and the time step;
+\item the runs are split into batches of a few minutes.
+\end{itemize}
+The \(17\) runs of the redesign took \(221\) s for the seven runs at \(M=256\), and at most \(230\) s for each of the ten
+smaller ones, on separate cores.
+
+\paragraph{The checks.} At \(L=8\), \(16\) and \(32\) points per unit give the same \(c_q(L)\) to four digits, for the
+orders \(4\) and \(8\). The time check uses twice the steps per decade and a first time \(T=10^{-7}\). It lowers
+\(c_q(L)\) by \(0.1\,\%\) (order \(4\)) and \(2\,\%\) (order \(8\)).
+
+\paragraph{Two suspicious values.} For the order \(12\), \(c_q(L)\) went from \(0.105\) at \(L=4\) to \(0.013\) at \(L=8\).
+For the order \(16\), \(L=4\) gave \(0.004\), and \(L=5\) had \(89\) uncertified steps. Such drops did not happen for the lower
+orders, and in these runs the smallest density reaches about \(10^{-12}\). That is below the tolerance of the solver.
+We needed a test of the pointwise values.
+
+\paragraph{The primal--dual consistency test.} At a step with multiplier \(\chi\), let
+\(w=e^{s(\chi)}/\ip{e^{s(\chi)}}\one\) with \(s=\chi+\frac\tau2(L\chi)^2\). This is the density at which the dual function
+attains its value (the Gibbs principle in the proof of \cref{prop:certificate}), and it equals the minimizer at an
+exact solution. The computed density \(\nu\) comes from the primal variables of the solver, \(w\) from its dual
+variables. We compare \(\log w\) and \(\log\nu\) at the point where \(\nu\) is smallest. The difference measures the
+relative accuracy of the smallest value. It is not a certificate, but it detects a loss of accuracy. We reran with this test the
+largest-contrast run of the order \(8\), the runs of the order \(12\) and the run of the order \(16\) at \(L=4\). We also
+added runs, with the test, for the order \(10\) and at intermediate \(L\) for the orders \(12\) and \(16\).
+
+\begin{table}[ht]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}cccccccccll@{}}
+\toprule
+\(2q\) & \(L\) & \(M\) & steps & \(\delta\) & contrast & \(c_q(L)\) & \(T\) of the dip & unc./fallb./AS & log diff. & role\\
+\midrule
+\tablerows{tables/vac_inner.tex}
+\bottomrule
+\end{tabular}
+\caption{All runs of the inner problem. unc./fallb./AS: uncertified steps, fallbacks, steps that end with the status
+AlmostSolved. log diff.: \(|\log w-\log\nu|\) at the smallest density, at the step of the dip (``--'': not measured).
+Main runs give \cref{tab:inner}; the checks test the space and the time resolution.}
+\label{tab:innerfull}
+\end{table}
+
+\begin{itemize}
+\item In the runs that were tested, the logarithms agree to \(10^{-8}\) to \(3\cdot10^{-4}\) when the smallest density stays
+  above about \(10^{-10}\). The two suspicious runs disagree by \(2\) and \(3\,\%\). We discard them, and the run with
+  uncertified steps.
+\item With these runs removed, \(c_q(L)\) decreases smoothly with \(L\) for every order. For the order \(12\):
+  \(0.105\), \(0.095\), \(0.083\) at \(L=4,5,6\).
+\item Many steps end with the status \emph{AlmostSolved} and are certified anyway. This confirms that the status is not a
+  useful test (\cref{sec:robustness}).
+\end{itemize}
+
+\subsection{What we learned, and what is left}
+
+\begin{itemize}
+\item The grid of the main paper resolves space but not the dip in time. Its minima (\cite[Figure~8]{BBV26} and
+  \cref{fig:minimum,fig:contrast}) are shallower than those of the scheme with small steps, by a factor of \(1.5\) at
+  \(\varepsilon=10^{-3}\).
+\item The floor \(\varepsilon\) of data (59) tests how a near-vacuum interval is filled. In the limit
+  \(\varepsilon\to0\), the interval seems to stay empty for a short time and then fill.
+\item For a positive minimum of finite order \(2q\), the dip converges to a fixed fraction \(c_q\) of the minimum, at an
+  inner time that does not depend on \(\delta\). We find \(c_q\approx0.80\), \(0.49\), \(0.27\), \(0.15\) for the orders
+  \(4\) to \(10\). These values are positive and converged, and they decrease geometrically with the order. We see no
+  sign of vanishing.
+\end{itemize}
+Four things are left.
+\begin{enumerate}
+\item \emph{Precision.} Below a density of about \(10^{-11}\), double precision does not suffice. A Newton method on the
+  dual function \(D_\tau\), with its gradient in extended precision and started from the multiplier of the
+  interior-point method, would reach the orders \(12\) and \(16\) at larger \(L\).
+\item \emph{A pointwise certificate.} The Gibbs form \(\nu^*=e^{s(\chi^*)}/\ip{e^{s(\chi^*)}}\one\) turns a bound on
+  \(\chi-\chi^*\) into a relative bound on each value of the density. The consistency test above is its uncertified
+  version.
+\item \emph{The inner problem on the line.} A mapped grid in \(Y\) would avoid the periodic interval of length \(L\) and
+  its limit \(L\to\infty\).
+\item \emph{The plateau limit.} As the order grows, \(c_q\) seems to tend to zero. A family of data with a flat floor of
+  given width and height would test this limit directly, and connect it with the waiting time of step 2.
+\end{enumerate}
+
+\begin{thebibliography}{BBV26}
+\bibitem[BBV26]{BBV26}
+A.~Baradat, J.-D.~Benamou and F.-X.~Vialard.
+\newblock Signed diffusive optimal transport: discrete geodesics and gradient flows.
+\newblock Draft v2, 2026.
+
+\bibitem[GC24]{Clarabel}
+P.~J.~Goulart and Y.~Chen.
+\newblock Clarabel: an interior-point solver for conic programs with quadratic objectives.
+\newblock arXiv:2405.12762, 2024.
+\end{thebibliography}
+
+\end{document}

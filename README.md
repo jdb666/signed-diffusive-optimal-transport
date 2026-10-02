@@ -17,6 +17,7 @@ by a dual certificate.
 | | |
 |---|---|
 | `paper/` | the LaTeX sources, the figures and `Main.pdf` |
+| `paper/v2/` | the self-contained v2 draft (`V2.tex`, `V2.pdf`), its round-1 review, and two notes: `dr_note/` (why Douglas–Rachford is slow on diffusive geodesics) and `jko_ipm_note/` (the JKO steps with an interior-point method, Clarabel) |
 | `code/` | the solver, the drivers and the two notebooks |
 
 ## The paper

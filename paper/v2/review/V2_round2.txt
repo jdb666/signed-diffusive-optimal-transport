@@ -1,0 +1,2969 @@
+                   Signed Diffusive Optimal Transport:
+                  Discrete Geodesics and Gradient Flows
+
+        Aymeric Baradat         Jean-David Benamou              François-Xavier Vialard
+
+                                  Draft v2, September 2026
+
+
+                                            Abstract
+
+        The diffusive transport distance is obtained from the dynamic formulation of optimal
+    transport by replacing the continuity equation ∂t ρ + ∂x m = 0 with ∂t ρ = ∂xx m. We
+    study the numerical approximation of its geodesics, and of a gradient-flow scheme built
+    on it, on the one-dimensional torus. For a class of Fourier multipliers that contains ∂xx
+    and the fractional Laplacians of order between one and two, we prove that the time
+    discretization with midpoint densities Γ-converges for arbitrary probability endpoints, and
+    that the Fourier discretization in space converges at a fixed time step for smooth positive
+    endpoints. We prove that the implicit Euler scheme in the dual Ḣ 2 metric weighted by
+    the arrival density converges, under a positivity bound on the discrete solutions uniform
+    in the time step, to weak solutions of ∂t ρ + ∂xx (ρ ∂xx ξ) = 0; for the Boltzmann entropy
+    this is the Derrida–Lebowitz–Speer–Spohn equation. After an exact elimination of the
+    momentum, we compute the Hessian of the reduced objective at paths constant in time
+    and show that no Fourier preconditioner removes the effect of small densities; these
+    statements identify two sources of ill-conditioning of the discrete problems. We solve
+    these problems by a Newton–Krylov method in exponential coordinates, which creates no
+    spurious critical point, and we bracket every computed value by an explicit dual bound.
+    The experiments give geodesics with certified values, show that the signed diffusivity of a
+    diffusive geodesic changes sign where the density is smallest, and compute flows of the
+    Derrida–Lebowitz–Speer–Spohn equation along which the minimum of the density first
+    decreases, by a factor that persists under refinement.
+
+
+Contents
+
+1 Introduction                                                                                    2
+
+2 The continuous problems                                                                         4
+  2.1    Notation and the action . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      4
+  2.2    Geodesics . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    5
+  2.3    Gradient flows . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     8
+
+3 Time discretization                                                                             9
+  3.1 The discrete geodesic problem . . . . . . . . . . . . . . . . . . . . . . . . . . .         9
+  3.2    Convergence of the discrete geodesics . . . . . . . . . . . . . . . . . . . . . . .      10
+  3.3    Convergence of the minimizing movement . . . . . . . . . . . . . . . . . . . .           13
+
+
+                                                1
+    4 Space discretization and elimination of the momentum                                              15
+        4.1 The grid problem . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .        15
+        4.2   Elimination of the momentum . . . . . . . . . . . . . . . . . . . . . . . . . . .         16
+        4.3 The second variation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .        17
+        4.4   Convergence as M → ∞ . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .          19
+
+    5 Proximal splitting and the conditioning of the grid problem                                       20
+        5.1 The Douglas–Rachford iteration . . . . . . . . . . . . . . . . . . . . . . . . . .          20
+        5.2 The Hessian at a path constant in time          . . . . . . . . . . . . . . . . . . . . .   21
+        5.3   Small densities . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     22
+        5.4   Preconditioning . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     22
+
+    6 A Newton–Krylov method and a certificate                                                          23
+        6.1 The exponential parametrization . . . . . . . . . . . . . . . . . . . . . . . . .           23
+        6.2 The Newton–Krylov method . . . . . . . . . . . . . . . . . . . . . . . . . . . .            25
+        6.3   Certificates . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    27
+
+    7 Numerical results                                                                                 29
+        7.1   Geodesics with certified values . . . . . . . . . . . . . . . . . . . . . . . . . .       29
+        7.2   How a diffusive geodesic exchanges mass . . . . . . . . . . . . . . . . . . . . .         31
+        7.3   Refinement . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      34
+        7.4 The gradient flow . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       35
+
+    8 Conclusion                                                                                        39
+
+    A Proof of the convergence of the scheme                                                            40
+        A.1 The frozen cost . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       40
+        A.2 Existence of a step and the Euler equations . . . . . . . . . . . . . . . . . . .           41
+        A.3 Estimates . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       41
+        A.4 Compactness . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .         42
+        A.5 Passage to the limit . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .        43
+
+    B Code and reproducibility                                                                          44
+
+
+1   1    Introduction
+
+2   Let T = R/Z. For probability measures µ0 , µ1 on T, the dynamic formulation of optimal
+3   transport [BB00] reads
+               1 2 0 1             n 1
+                                    Z                                                     o
+4                W2 (µ , µ ) = inf     A(µt , mt ) dt : ∂t µt = −∂x mt , µ0 = µ0 , µ1 = µ1 ,            (1)
+               2                     0
+
+
+                                                      2
+     where A(µ, m) = 12 T |dm/dµ|2 dµ. The action is jointly convex in the density µ and
+                           R
+ 5
+
+ 6   the momentum m, and the constraint is linear, so (1) is a convex problem. This is the
+ 7   starting point of the numerical methods of [BB00; PPO14] and of the minimizing-movement
+ 8   construction of diffusion equations [JKO98].
+ 9   In the diffusive transport of Matthes, Rott and Schlichting [MRS25], the operator −∂x in the
+10   constraint is replaced by ∂xx :
+11                                            ∂t ρ = ∂xx m.                                    (2)
+12   The flux of mass is then −∂x m and not m. Writing m = ρκ, equation (2) becomes ∂t ρ =
+13   ∂xx (ρκ), a diffusion equation whose coefficient κ has noRRsign: the density diffuses where
+14   κ > 0 and anti-diffuses where κ < 0. The action is 12 ρκ2 . The resulting distance is
+15   studied on the real line in [MRS25] and on the circle in [Mat+25], where the fourth-order
+16   Derrida–Lebowitz–Speer–Spohn (DLSS) equation [Der+91]
+                                                                  
+17                                        ∂t ρ = −∂xx ρ ∂xx log ρ                                    (3)
+
+18   is discretized through this structure. With the constraint κ ≥ 0, (2) is the constraint of the
+19   martingale Benamou–Brenier problem [HT19; BV+20].
+20   We study the numerical approximation of geodesics for the diffusive distance and of a gradient-
+21   flow scheme built on it. The problems are posed for a general real Fourier multiplier L in
+22   place of ∂xx , and L = −∂x serves as a reference. The results are the following.
+
+23    (i) Discretization of geodesics. For the operators satisfying the hypotheses (H1)–(H3) of
+24        Section 2.2, which include ∂xx and the fractional Laplacians of order in (1, 2), (2EL )1/2 is a
+25        distance for which every pair of probability measures is at finite distance (Proposition 2.6).
+26        The time discretization in which the density of each cell is taken at its midpoint and
+27        the constraint is kept exact Γ-converges, with convergence of the values and of the
+28        minimizers, for arbitrary endpoints (Theorem 3.3). At a fixed time step, the Fourier
+29        discretization in space converges for smooth positive endpoints (Theorem 4.8).
+
+30   (ii) A gradient-flow scheme. One step minimizes the energy plus the squared dual Ḣ 2 norm
+31        of the increment, weighted by the new density: this is an implicit Euler scheme in a
+32        metric frozen at the new state. Its steps are positive when the energy has infinite slope
+33        at zero (Proposition 3.7). Under a positivity bound on the discrete solutions, uniform in
+34        the time step, the scheme converges to weak solutions of ∂t ρ + ∂xx (ρ ∂xx ξ) = 0, with ξ
+35        the first variation of the energy; for the Boltzmann entropy this is (3) (Theorem 3.9).
+
+36   (iii) Conditioning. After elimination of the momentum, the grid problem becomes the
+37         minimization of a smooth convex function J of the densities (Section 4). At a path
+38         constant in time, the Hessian of J is a tensor product whose condition number contains
+39         the factor (pmax /pmin )2 cot2 (π/2N ), where p is the symbol of L and N the number of
+40         time cells: K 4 cot2 (π/2N ) for ∂xx against K 2 cot2 (π/2N ) for −∂x , K being the largest
+41         frequency (Proposition 5.2). No preconditioner diagonal in the Fourier basis removes the
+42         effect of small densities (Proposition 5.4).
+
+43   (iv) Method and certificates. An exponential change of variables removes the positivity
+44        constraint without creating spurious critical points (Proposition 6.1). The problem is
+45        solved by a globalized Newton–Krylov method whose Hessian products and preconditioner
+46        use fast Fourier transforms and pointwise products. Explicit dual functions bracket the
+47        value of every discrete problem (Propositions 6.5 and 6.6), and for the gradient-flow
+48        steps the bracket also bounds the distance to the minimizer (Corollary 6.7).
+
+
+                                                      3
+49   Section 7 reports the computations: geodesics with certified values for both operators, a
+50   comparison with Douglas–Rachford splitting, the structure of the signed diffusivity of diffusive
+51   geodesics, refinement studies, and flows of (3).
+52   Quantitative convergence of discretizations of (1) is proved in [IL26] for a scheme based
+53   on the dual formulation, and unconditional convergence of a large class of discretizations
+54   with arbitrary endpoints in [Lav21]; for a ballistic Benamou–Brenier formulation of the
+55   porous medium and Burgers equations, second-order estimates for the dual variable of smooth
+56   solutions are proved in [MS26]. Finite-volume and mixed finite-element discretizations of
+57   (1) are studied in [NT21; NT22], and interior-point methods for them in [Fac+24]. Our
+58   gradient-flow scheme is the diffusive analogue of the linearized Wasserstein scheme of [CGT20].
+59   The DLSS equation is analyzed in [JM08] and obtained as the Wasserstein gradient flow of
+60   the Fisher information in [GST09]; its discretizations include [JP01; BEJ14; DMM10; MM16;
+61   MO17] and the scheme of [Mat+25], based on diffusive transport.
+62   Section 2 defines the continuous problems, Section 3 discretizes them in time and proves
+63   the two convergence theorems, Section 4 discretizes in space, eliminates the momentum
+64   and proves the convergence in space, Section 5 analyzes the conditioning of the discrete
+65   problems, Section 6 describes the method and the certificates, and Section 7 the computations.
+66   Appendix A contains the proofs for the gradient-flow scheme, and Appendix B lists the code
+67   and the stored results behind every table and figure.
+
+
+68   2     The continuous problems
+
+69   2.1   Notation and the action
+
+70   We write P(T) for the probability measures on T, M(T) for the finite signed measures
+71   and M+ (T) for the finite nonnegative ones. Weak convergence of measures is convergence
+72   against C(T). For an integer   q ≥ 0, ∥φ∥C q = max0≤j≤q ∥φ(j) ∥∞ . The Fourier coefficients
+                               R −2πikx
+73   of µ ∈ M(T) are µ b(k) = T e         dµ(x), k ∈ Z. A real Fourier multiplier is given by a
+74   symbol p : Z → C with p(−k) = p(k) and |p(k)| ≤ C(1 + |k|)r for some C and r; it acts
+75   on distributions by Lµ(k)
+                          c      = p(k)µb(k), maps real distributions to real distributions, and
+                  ∗
+                                            R
+76   its adjoint L for the pairing ⟨µ, φ⟩ = T φ dµ is the multiplier with symbol p(k). The two
+77   examples are L = −∂x , with p(k) = −2πik and L∗ = ∂x , and L = ∂xx , with p(k) = −4π 2 k 2
+78   and L∗ = L.
+
+     Definition 2.1 (Action). For µ ∈ M+ (T) and m ∈ M(T), A(µ, m) = 12                           2 dµ if
+                                                                                  R
+79
+                                                                                      T |dm/dµ|
+80   m ≪ µ, and A(µ, m) = +∞ otherwise.
+
+81   For finite measures on [0, 1] × T the same formula defines A(R, m).
+
+82   Lemma 2.2 (Dual form of the action). Let Q be a compact metric space, R ∈ M+ (Q) and
+83   m ∈ M(Q). Then
+                                            nZ         1
+                                                         Z      o
+84                        A(R, m) = sup         b dm −     b2 dR .                     (4)
+                                     b∈C(Q)   Q        2 Q
+85   Consequently A is jointly convex, positively homogeneous of degree one, and lower semi-
+86   continuous for the weak convergence of (R, m). Let Q = [0, 1] × T and R = dt ⊗ µt with
+87   t 7→ µt ∈ P(T) weakly measurable. Then A(R, m) < ∞ if andR only if m = dt ⊗ mt for a
+88   weakly measurable family with mt ≪ µt for almost every t and 01 A(µt , mt ) dt < ∞; in that
+     case A(R, m) = 01 A(µt , mt ) dt.
+                    R
+89
+
+
+
+
+                                                    4
+90    Proof. Denote byR S the right-hand    side of (4). SupposeRfirst m = vR with v ∈ L1 (R). For
+      every b ∈ C(Q), b dm − 2 b dR = (bv − 12 b2 ) dR ≤ 12 v 2 dR, so S ≤ A(R, m). Let vn be
+                                  1R 2       R
+91
+
+92    the truncation of v at level n. By Lusin’s theorem there are b ∈ C(Q) with |b| ≤ n and b = vn
+93    outside a set of arbitrarily small R-measure;   by dominated convergence the corresponding
+                     R         1 2       1R 2
+94    values tend to (vn v − 2 vn ) dR ≥ 2 vn dR. Letting n → ∞ gives S ≥ A(R, m). Suppose now
+95    that m is not absolutely continuous with respect to R. Its singular part charges a compact set
+96    K with R(K) = 0 and m(K) ̸= 0, say m(K) > 0. For ε > 0 choose an open set U ⊃ K with
+97    R(U ) ≤ ε and |m|(U \ K) ≤ m(K)/2, and a continuous χ with 1K ≤ χ ≤ 1U . With b = tχ
+98    the value is at least tm(K)/2 − t2 ε/2, which is unbounded when t and then ε are chosen
+99    suitably. Hence S = +∞ = A(R, m). For fixed b the functional in braces is affine and weakly
+100   continuous in (R, m), which gives convexity and lower semicontinuity; homogeneity follows
+101   from the linearity of the bracket in (R, m).
+102   For the last assertion, if A(R, m) < ∞ then m = vR with v ∈ L2 (R), and mt = v(t, ·)µt is a
+103   weakly measurable family; Fubini’s theorem gives the   R1
+                                                                identity. Conversely, let m = dt ⊗ mt
+104   with mt ≪ µt . If B ⊂ Q is a Borel set with R(B) = 0 µt (Bt ) dt = 0, then µt (Bt ) = 0, hence
+105   mt (Bt ) = 0, for almost every t, and m(B) = 0. So m = vR for a Borel function v, and
+106   mt = v(t, ·)µt for almost every t by uniqueness of the disintegration; Fubini’s theorem again
+107   gives the identity. The function t 7→ A(µt , mt ) is measurable, as the supremum in (4) over a
+108   countable dense subset of C(T).
+
+      The lemma is classical; see [San15, Proposition 5.18] for the Benamou–Brenier functional.
+      With Q = T, (4) applies to A. For c > 0, µ1 ≤ µ2 in M+ (T), and a measurable family
+      (µω , mω ) indexed by a probability space (Ω, ϑ),
+
+                                   A(cµ, m) = c−1 A(µ, m),                     A(µ, cm) = c2 A(µ, m),    (5)
+                                   A(µ2 , m) ≤ A(µ1 , m),                                                (6)
+                     Z            Z                 Z
+                   A      µω dϑ,       mω dϑ ≤            A(µω , mω ) dϑ.                                (7)
+
+109   The first follows from the definition, the second from (4), and the third from (4), since a
+110   supremum of integrals is at most the integral of the suprema; ω 7→ A(µω , mω ) is measurable
+111   by the argument at the end of the proof. If π is a probability density on T, averaging (7)
+112   over the translations of (µ, m) gives
+
+113                                            A(π ∗ µ, π ∗ m) ≤ A(µ, m).                                (8)
+
+114   Finally, for µ ∈ P(T), the Cauchy–Schwarz inequality gives
+                                                               q
+115                                               |m|(T) ≤          2A(µ, m).                            (9)
+
+
+116   2.2   Geodesics
+
+117   Let L be a real Fourier multiplier with symbol p.
+
+118   Definition 2.3 (Admissible pair). An admissible pair is a weakly continuous curve µ :
+119   [0, 1] → P(T) together with a weakly measurable family (mt )t∈(0,1) ⊂ M(T) such that
+      R1                                                                               ∞
+120
+       0 |mt |(T) dt < ∞ and ∂t µt = Lmt in the sense of distributions: for every φ ∈ Cc ((0, 1) × T),
+                                   Z 1Z                        Z 1Z
+121                                            ∂t φ dµt dt +             L∗ φ dmt dt = 0.               (10)
+                                       0   T                    0    T
+
+
+
+                                                                5
+122   Definition 2.4 (Geodesic problem). For µ0 , µ1 ∈ P(T),
+                                   nZ 1                                                           o
+                     0      1
+123            EL (µ , µ ) = inf          A(µt , mt ) dt : (µ, m) admissible, µ0 = µ0 , µ1 = µ1 .          (11)
+                                     0
+
+
+124   For L = −∂x , 2EL (µ0 , µ1 ) = W22 (µ0 , µ1 ) [BB00]. For L = ∂xx , (2EL )1/2 is the diffusive
+125   transport distance on the circle studied in [Mat+25, Section 2]; the distance on the real Rline is
+126   introduced in [MRS25]. On R, the constraint ∂t ρ = ∂xx m conserves the first moment x dρ
+127   when m decays at infinity, and the distance of [MRS25] is defined between centred measures;
+128   on T there is no such invariant, and every pair is at finite distance (Proposition 2.6). We use
+129   the following hypotheses on L.
+
+130   (H1) p(0) = 0.
+
+131   (H2) |p(k)| ≤ Cp (1 + |k|)r for all k ∈ Z, with Cp > 0 and an integer r ≥ 1.
+
+132   (H3) For every s > 0 the function with Fourier coefficients esp(k) is a smooth probability
+133        density πs , positive everywhere, and there are C∗ ≥ 1 and β ∈ [0, 1) such that
+                                                t β
+134                             πs (x) ≤ C∗             πt (x)    (0 < s ≤ t ≤ 1, x ∈ T).                  (12)
+                                                 s
+
+135   We set Θ∗ = C∗ /(1 − β), Ps λ = πs ∗ λ for λ ∈ M(T), and P0 λ = λ. Under (H3), (Ps )s≥0 is a
+136   semigroup of Markov operators, Ps λ → λ weakly as s → 0, and ∂s Ps λ = LPs λ in the sense
+137   of distributions, all three properties being read on the Fourier coefficients. Hypothesis (H1)
+138   says that L preserves the total mass, (H2) bounds its order, and (H3) says that L generates
+139   a regularizing convolution semigroup whose kernels at two times are comparable. Since π1 is
+140   continuous and positive, |ep(k) | = |π                  ̸ 0, and π
+                                            b1 (k)| < 1 for k =        b1 (k) → 0 as |k| → ∞; hence
+141   supk̸=0 Re p(k) < 0 and p0 := inf k̸=0 |p(k)| > 0. The operator L is therefore invertible on
+142   distributions of zero mean, with the bounded symbol 1/p.
+143   The time-continuous curves are compared in the space X = C([0, 1]; P(T)), P(T) carrying
+144   the weak topology, with the distance of uniform convergence
+                                                                 nZ                           o
+      dX (µ, η) = sup d−q (µt , ηt ),        d−q (α, β) = sup         φ d(α−β) : ∥φ∥C q ≤ 1 ,         q = r +2.
+                  t∈[0,1]                                         T
+145                                                                                                        (13)
+
+146   Lemma 2.5 (Three estimates).             (i) d−q metrizes the weak convergence on P(T), and
+147      (P(T), d−q ) is compact.
+
+148    (ii) Under (H1)–(H2) there is CL such that ∥L∗ φ∥∞ ≤ CL ∥φ∥C q for every φ ∈ C q (T).
+
+149    (iii) Under (H1)–(H2), every admissible pair satisfies, for 0 ≤ s ≤ t ≤ 1,
+                                                           s
+                                                                      Z t
+150                                 d−q (µt , µs ) ≤ CL 2(t − s)            A(µσ , mσ ) dσ.                (14)
+                                                                       s
+
+
+151   Proof. (i) The unit ball of C q (T) is relatively compact in C(T), and weak convergence of
+152   probability measures is uniform on relatively compact subsets of C(T); hence weak convergence
+153   implies convergence for d−q . Conversely, convergence for d−q implies convergence against every
+154   φ ∈ C q , hence against every φ ∈ C(T) by density, the masses being equal to one. Compactness
+155   follows from Prokhorov’s theorem. (ii) Integrating by parts q times, |φ(k)|
+                                                                              b    ≤ ∥φ∥C q (2π|k|)−q
+
+
+                                                             6
+      for k ̸= 0. With p(0) = 0, ∥L∗ φ∥∞ ≤ k̸=0 |p(k)||φ(k)|  ≤ Cp ∥φ∥C q k̸=0 (1+|k|)r (2π|k|)−r−2 ,
+                                              P                               P
+156                                                      b
+157   and the series converges. (iii) For φ ∈ C (T) and 0 < s < t < 1, test (10)R with φ(x)ζn (t′ ),
+                                                  ∞
+
+158   where ζn ∈ Cc∞ ((0, 1)) tends to 1[s,t] ; the weak continuity of µ gives φ d(µt − µs ) =
+      R tR ∗                                                      q                       q
+159
+       s L φ dmσ dσ. By (ii) this identity extends to φ ∈ C , approximated in C by smooth
+160   functions, and by continuity of µ to s, t ∈ {0, 1}. With (ii),    (9) and the Cauchy–Schwarz
+      inequality in time, the right-hand side is at most CL ∥φ∥C q st (2A(µσ , mσ ))1/2 dσ, which gives
+                                                                    R
+161
+
+162   (14).
+
+163   Proposition 2.6 (Finiteness, metric, examples). Assume (H1)–(H3).
+
+164     (i) EL (µ0 , µ1 ) < ∞ for all µ0 , µ1 ∈ P(T).
+
+165    (ii) (2EL )1/2 is a distance on P(T).
+
+166    (iii) L = ∂xx satisfies (H1)–(H3) with r = 2, C∗ = 1, β = 12 , Θ∗ = 2. For 1 < α < 2, the
+167          operator L = −(−∂xx )α/2 , with symbol −(2π|k|)α , satisfies them with r = 2, C∗ = 1,
+168          β = 1/α, Θ∗ = α/(α − 1).
+
+169   Proof. (i) Fix a ∈ (0, 12 ). The pair µt = Pt µ0 , mt = Pt µ0 , 0 ≤ t ≤ a, satisfies ∂t µt = Lmt
+170   and A(µt , mt ) = 12 ; it joins µ0 to Pa µ0 with action a/2. Reversing time and the sign of the
+171   momentum, µt = P1−t µ1 , mt = −P1−t µ1 , 1 − a ≤ t ≤ 1, joins Pa µ1 to µ1 with the same
+172   action. The densities ρi of Pa µi are smooth and bounded below by minT πa > 0, and so is
+173   ρs = (1 − s)ρ0 + sρ1 , s ∈ [0, 1]. The function w with Fourier coefficients (ρb1 − ρb0 )(k)/p(k),
+174   k ̸= 0, and w(0)
+                  b    = 0 is smooth and satisfies Lw = ρ1 − ρ0 . On [a, 1 − a] the pair µt = ρs dx,
+175   mt = w dx/(1 − 2a), with s = (t − a)/(1 − 2a), satisfies the constraint and has finite action.
+176   The three pieces match at t = a and t = 1 − a, and their concatenation is admissible.
+177   (ii) Reversing time and the sign of the momentum shows that EL is symmetric. If EL (µ0 , µ1 ) =
+178   0, a minimizing sequence has actions tending to zero, and (14) gives µ1 = µ0 . For the triangle
+179   inequality let (µa , ma ) and (µb , mb ) be admissible from µ0 to µ1 and from µ1 to µ2 , with actions
+180   Aa and Ab . For θ ∈ (0, 1), the curve equal to µat/θ on [0, θ] and to µb(t−θ)/(1−θ) on [θ, 1], with
+181   the momenta θ−1 mat/θ and (1 − θ)−1 mb(t−θ)/(1−θ) , is admissible, the boundary terms at t = θ
+                                                                                        1/2     1/2    1/2
+182   cancelling by continuity, and its action is Aa /θ+Ab /(1−θ). The choice θ = Aa /(Aa +Ab )
+               1/2    1/2
+183   gives (Aa + Ab )2 . Hence EL (µ0 , µ2 )1/2 ≤ EL (µ0 , µ1 )1/2 + EL (µ1 , µ2 )1/2 .
+184   (iii) The symbols satisfy (H1) and (H2). For ∂xx , πs is the periodic heat kernel
+      P            −1/2 exp(−|x + n|2 /4s), and for s ≤ t each term satisfies
+185      n∈Z (4πs)
+
+                                              2                                 2
+186                         (4πs)−1/2 e−|x+n| /4s ≤ (t/s)1/2 (4πt)−1/2 e−|x+n| /4t .
+                                                  P
+187   For 1 < α < 2, πs is the periodization n gs (x + n) of the symmetric stable density gs on R
+                                      α                                                            α/2
+188   with Fourier transform e−s|2πξ| , so that gs (x) = s−1/α g1 (s−1/α x). The function λ 7→ e−λ
+                                                                                               α
+189   is completely monotone on (0, ∞), since α/2 < 1; by Bernstein’s theorem e−|2πξ| is a
+190   mixture of centered Gaussian characteristic functions, so g1 is a mixture of centered Gaussian
+191   densities: positive, even and nonincreasing on [0, ∞). For s ≤ t, |s−1/α x| ≥ |t−1/α x|, hence
+192   gs (x) ≤ (t/s)1/α gt (x), and summation over n gives (12). In both cases πs is smooth, its
+193   Fourier coefficients decaying faster than any power.
+
+194   For ∂xx , the finiteness in (i), with a quantitative bound, and the metric property are proved
+195   in [Mat+25, Lemma 1 and Proposition 2], by the same connectors; we give the proof because
+196   they are used again in Section 3.2.
+
+
+                                                        7
+197   Remark 2.7 (The Wasserstein case). For L = −∂x the semigroup of (H3) is the group of
+198   translations, which does not regularize; (H3) fails, and Theorem 3.3 does not cover W2 . For
+199   W2 , convergence of space–time discretizations with arbitrary endpoints, in the joint limit of
+200   the two steps and without condition on their ratio, is proved in [Lav21]; a time discretization
+201   with exact spatial treatment, as in Theorem 3.3, is not covered by its statements.
+
+202   Proposition 2.8 (Existence of geodesics). Assume (H1)–(H2) and EL (µ0 , µ1 ) < ∞. Then
+203   the infimum in (11) is attained.
+
+204   Proof. Let (µn , mn ) be a minimizing sequence, with actions bounded by A0 . By (14) the
+205   curves µn are equicontinuous with values in the compact space (P(T), d−q ), and by the
+206   Arzelà–Ascoli theorem a subsequence converges in X to     √ some µ. By (9) the space–time
+207
+                  n            n
+      measures m = dt ⊗ mt have total variation at most 2A0 , and a further subsequence
+208   converges weakly to some m. Uniform convergence gives dt ⊗ µnt ⇀ dt ⊗ µt , and (10) passes
+209   to the limit because L∗ φ is continuous. By Lemma 2.2, m = dtR⊗ mt , (µ, m) is admissible
+210   with the prescribed endpoints, and its action is at most lim inf n 01 A(µnt , mnt ) dt.
+
+
+211   2.3   Gradient flows
+
+212   The minimizing-movement scheme is stated on the flat torus Td of unit volume, since neither
+213   its definition nor the proof of Theorem 3.9 depends on the dimension; the computations
+214   of Section 7 are one-dimensional. For a matrix-valued distribution M = (Mab ) we set
+      div Div M = a,b ∂ab Mab ; |M | and M : N denote the Frobenius norm and product. For
+                     P
+215
+
+216   ν ∈ M+ (Td ) and a finite matrix-valued measure M , let
+
+                                           dM 2
+                                        Z
+217                      A(ν, M ) =             dν             if M ≪ ν,    +∞ otherwise,           (15)
+                                        Td dν
+
+218   so that A = 2A when d = 1. The arrival-frozen cost of µ, ν ∈ P(Td ) is
+
+                              D2fr (µ, ν) = inf A(ν, M ) : div Div M = ν − µ .
+                                                 
+219                                                                                                 (16)
+
+220   In dimension one it is twice the action of a single time cell of length one, with the density
+221   taken at the arrival point. It is not symmetric in (µ, ν), and no triangle inequality is claimed
+222   or used for it. Since A is jointly convex and the constraint is affine, ν 7→ D2fr (µ, ν) is convex,
+223   and Dfr (µ, µ) = 0.
+224   The energies are
+                                                       1
+                                    Z                      Z                    Z
+225                        F(ρ) =           V ρ dx +            (W ∗ ρ)ρ dx +        f (ρ) dx,      (17)
+                                      Td               2   Td                   Td
+
+226   with F(ρ) = +∞ if the probability measure ρ is not absolutely continuous or if the last
+227   integral is infinite, under the following hypotheses.
+
+228   (E1) V, W ∈ C 2 (Td ) and W is even.
+
+229   (E2) f : [0, ∞) → [0, ∞] is lower semicontinuous, strictly convex, superlinear at infinity, of
+230        class C 2 on (0, ∞) with f ′′ > 0 there.
+
+231   (E3) For every c > 0 there are qc > 1 and Cc < ∞ with |f ′ (r)|qc ≤ Cc (1 + f (r)) for all r ≥ c.
+
+
+
+
+                                                                8
+232   The sign condition f ≥ 0 in (E2) is a normalization: adding an affine function a + br
+233   to f changes F by the constant a + b on probability densities. The Boltzmann entropy
+234   f (r) = r log r − r + 1 satisfies (E2)–(E3), and so do the power functions f (r) = rγ , γ > 1.
+235   Given τ > 0 and ρ0 ∈ P(Td ) with F(ρ0 ) < ∞, the scheme is
+                                                    n 1                       o
+236                           ρτk+1 ∈ argmin              D2fr (ρτk , ρ) + F(ρ) ,    ρτ0 = ρ0 .              (18)
+                                         ρ∈P(Td )    2τ
+
+237   Each step has a minimizer (Proposition A.2), unique when F is strictly convex, for instance
+238   when W = 0, since the transport term is convex. No geodesic is computed inside a step. The
+239   piecewise-constant interpolation is ρ̄τ (t) = ρτk+1 for t ∈ (kτ, (k + 1)τ ], and ρ̄τ (0) = ρ0 . The
+240   target equation is
+
+                            ∂t ρ + div Div ρ ∇2 ξ = 0,                 ξ = V + W ∗ ρ + f ′ (ρ),
+                                                          
+241                                                                                                          (19)
+
+242   which reduces to (3) when d = 1, V = W = 0 and f is the Boltzmann entropy.
+
+
+243   3     Time discretization
+
+244   3.1    The discrete geodesic problem
+
+245   Let N ≥ 1, h = 1/N and tj = jh. A discrete path consists of nodes ν 0 , . . . , ν N ∈ P(T) and
+246   momenta m0 , . . . , mN −1 ∈ M(T) with
+
+247                                        Lmj = ν j+1 − ν j            (0 ≤ j < N ).                        (20)
+
+248   Its midpoint densities are ν̄ j = 21 (ν j + ν j+1 ).
+
+249   Definition 3.1 (Discrete geodesic problem). For µ0 , µ1 ∈ P(T),
+                                    −1
+                                  nNX  1                                                               o
+250       EL,N (µ0 , µ1 ) = inf              A(ν̄ j , mj ) : (ν, m) a discrete path, ν 0 = µ0 , ν N = µ1 .   (21)
+                                   j=0
+                                         h
+
+                                                      Rt
+251   The momentum mj plays the role of tjj+1 mt dt. The next lemma says that the constraint
+252   is not approximated, and that the only modification is the evaluation of the density at the
+253   midpoint of the cell.
+
+254   Lemma 3.2 (Affine interpolation). Let (ν, m) be a discrete path, and let µN be the affine
+255   interpolation of the nodes, µN (t) = ν j + (t − tj )h−1 (ν j+1 − ν j ) for t ∈ [tj , tj+1 ], with the
+256   momentum mN (t) = mj /h on the same cell. Then (µN , mN ) is admissible and
+                                    N −1                       Z 1
+                                    X    1
+257                                        A(ν̄ j , mj ) ≤           A(µN (t), mN (t)) dt.                   (22)
+                                     j=0
+                                         h                      0
+
+
+258   Proof. On each cell ∂t µN = h−1 (ν j+1 − ν j ) = L(mj /h), and µN is continuous at the
+259   nodes, so (10) holds. The average of µN over the cell is ν̄ j . By (7), applied with the
+260   normalized Lebesgue measure of the cell and the constant momentum mj /h, and by (5),
+          Rt
+261   h−1 tjj+1 A(µN , mj /h) dt ≥ A(ν̄ j , mj /h) = h−2 A(ν̄ j , mj ). Summing over the cells gives
+262   (22).
+
+
+
+                                                                 9
+263   A curve µ ∈ X is identified with the discrete path it interpolates when it is affine on each
+264   cell. We define I, IN : X → [0, ∞] by
+                                     Z 1                                          N −1
+                                                                                  X   1
+265                     I(µ) = inf         A(µt , mt ) dt,       IN (µ) = inf           A(ν̄ j , mj ),
+                                m     0                                   (mj )
+                                                                                  j=0
+                                                                                      h
+
+266   the first infimum being over the families (mt ) such that (µ, m) is admissible, the second over
+267   the momenta satisfying (20) when µ is the affine interpolation of nodes ν j = µ(tj ); both
+268   functionals are +∞ if µ0 =   ̸ µ0 or µ1 ̸= µ1 , and IN (µ) = +∞ if µ is not affine on the cells.
+269   Thus inf X I = EL (µ0 , µ1 ) and inf X IN = EL,N (µ0 , µ1 ).
+
+
+270   3.2      Convergence of the discrete geodesics
+
+271   Theorem 3.3 (Convergence of the time discretization). Assume (H1)–(H3), and let µ0 , µ1 ∈
+272   P(T).
+
+273     (i) Every sequence (µN ) with supN IN (µN ) < ∞ is relatively compact in X .
+
+274    (ii) If µN → µ in X , then I(µ) ≤ lim inf N IN (µN ).
+
+275    (iii) For every µ ∈ X there is a sequence µN → µ in X with lim supN IN (µN ) ≤ I(µ).
+
+276   Consequently EL,N (µ0 , µ1 ) → EL (µ0 , µ1 ). For N large the infimum in (21) is attained, and
+277   every cluster point in X of a sequence of discrete paths µN with IN (µN ) − EL,N (µ0 , µ1 ) → 0
+278   is a minimizer of I.
+
+279   By Proposition 2.6, EL (µ0 , µ1 ) < ∞; the endpoints are arbitrary, Dirac masses included. The
+280   hypotheses hold for L = ∂xx and for the fractional operators of Proposition 2.6(iii).
+
+281   Proof of (i) and (ii). Let A0 < ∞ and let (µN )N ∈Λ , Λ ⊂ N infinite, be discrete paths
+      with IN (µN ) < A0 . Choose momenta mj satisfying (20) with j ej ≤ A0 , where ej =
+                                                                              P
+282
+
+283   h−1 A(ν̄ j , mj ), and let mN (t) = mj /h on the jth cell. Since ν̄ j ∈ P(T), (9) gives |mj |(T) ≤
+        2hej . For s < t and φ ∈ C q (T), Lemma 3.2 and Lemma 2.5(ii) give
+      p
+284
+
+                 Z                               Z tZ                                                q
+                                                         L∗ φ dmN (σ) dσ ≤ CL ∥φ∥C q
+                                                                                           X
+285                   φ d(µN (t) − µN (s)) =                                                    ℓj       2ej /h,
+                  T                                s T                                      j
+
+286   whereqℓj ≤ h is the length of [s, t] ∩ [tj , tj+1 ].              By the Cauchy–Schwarz inequality,
+                                   1/2 (P 2e ℓ /h)1/2 ≤
+                                                             p
+               2ej /h ≤ (                                        2A0 (t − s). Hence
+      P                     P
+287     j ℓj                j ℓj )       j  j j
+
+                                                        q
+288                     d−q (µN (t), µN (s)) ≤ CL 2A0 |t − s|            (s, t ∈ [0, 1], N ∈ Λ).                   (23)
+
+289   The curves µN are equicontinuous with values in the compact space (P(T), d−q ), and the
+290   Arzelà–Ascoli theorem proves (i).
+291   For (ii), let µN → µ in X . We may assume that lim inf N IN (µN ) is finite and, after
+292   extraction, that it is the limit of IN (µN ) along an infinite set Λ on which IN (µN ) < A0 .
+                              above with cost at most IN (µ                                    j
+293   Choose the momenta  R1                                 √ N ) + 1/N , and set ν̄N (t) = ν̄ on
+      the jth cell. Then 0 |mN (t)|(T) dt = j |mj |(T) ≤ 2A0 , and after a further extraction
+                                               P
+294
+
+
+
+
+                                                             10
+                                                                                          √
+295   dt ⊗ mN (t) ⇀ m. On the jth cell, µN (t) and ν̄ j differ by at most CL |mj |(T) ≤ CL 2hA0 for
+296   d−q , so dt ⊗ ν̄N (t) ⇀ dt ⊗ µt . By (5),
+                                                     N −1                         N −1
+                                                     X                            X   1
+                                                            h A(ν̄ j , mj /h) =         A(ν̄ j , mj ).
+                                           
+297                   A dt ⊗ ν̄N , dt ⊗ mN =
+                                                      j=0                         j=0
+                                                                                      h
+
+298   The pair (µN , mN ) satisfies (10) (Lemma 3.2), and the limit
+                                                               R1
+                                                                    (µ, m) satisfies it as well, L∗ φ
+299   being continuous. By Lemma 2.2, m = dt ⊗ mt with 0 A(µt , mt ) dt ≤ lim inf N IN (µN );
+300   (µ, m) is admissible, and uniform convergence preserves the endpoints. Hence I(µ) ≤
+301   lim inf N IN (µN ).
+
+302   The construction of recovery sequences needs two lemmas. The first regularizes a continuous
+303   curve; the second joins an arbitrary endpoint to its regularization at a discrete cost controlled
+304   by (12).
+
+305   Lemma 3.4 (Regularization of a curve). Assume (H1)–(H3). Let (µ, m) be an admissible
+306   pair with finite action and ε > 0. There is an admissible pair (µ
+                                                                      b, m)
+                                                                         b with the same endpoints
+307   such that                          Z      1                  Z                  1
+308                        b, µ) ≤ ε,
+                       dX (µ                        A(µ    b t ) dt ≤ (1 + ε)
+                                                      bt , m                              A(µt , mt ) dt,   (24)
+                                            0                                     0
+
+309        bt is smooth and constant near t = 0 and t = 1, and supt |∂tk µ
+      t 7→ µ                                                               bt |(T) < ∞ for every k ≥ 1.
+310   For every a > 0, the pair (Pa µ
+                                    bt , Pa m
+                                            b t ) is admissible, has smooth densities bounded below by
+311   minT πa > 0, and its action is at most that of (µ   b, m).
+                                                             b
+
+312   Proof. Let σ : [0, 1] → [0, 1] be smooth and nondecreasing, constant near 0 and 1, with
+313   σ(0) = 0, σ(1) = 1, 0 ≤ σ ′ ≤ 1 + ε and dX (µ ◦ σ, µ) ≤ ε/2; such a map is obtained by
+314   integrating a smooth nonnegative density of total mass one supported away from short
+315   end intervals, the last condition following from the uniform continuity of µ. The      pair
+      µσt = µσ(t) , mσt = σ ′ (t)mσ(t) is admissible: in the integrated form µt = µ0 + L 0t ms ds,
+                                                                                        R
+316
+                    R σ(t)
+317   the map t 7→ 0 ms ds is absolutely continuous with derivative σ ′ (t)mσ(t) . The change of
+      variables u = σ(t) and (5) give 01 A(µσt , mσt ) dt ≤ ∥σ ′ ∥∞ 01 A(µt , mt ) dt. Extend the pair
+                                          R                          R
+318
+
+319   to R by the endpoint values and zero momentum, and convolve both components in time
+320   with a smooth mollifier supported in an interval shorter than the plateaux of σ; the result
+321   (µ
+       b, m)
+          b keeps the endpoints and the constraint. By (7) the convolution does not increase the
+322   action, each µ bt is a probability measure, and supt |∂tk µ
+                                                                bt |(T) is at most the L1 norm of the
+323   kth derivative of the mollifier. Choosing the mollifier after σ, the uniform continuity of µ
+324   gives dX (µb, µ) ≤ ε. Finally Pa commutes with L and with ∂t , (8) bounds the action, and
+                  R
+325      bt (x) = T πa (x − y) dµ
+      Pa µ                       bt (y) ≥ minT πa .
+
+326   Lemma 3.5 (Discrete semigroup connectors). Assume (H3). Let λ ∈ P(T), h > 0 and an
+327   integer n ≥ 1 with nh ≤ 1. The nodes ν j = Pjh λ, 0 ≤ j ≤ n, with P0 λ = λ, and the momenta
+            R (j+1)h
+328   mj = jh        Ps λ ds, 0 ≤ j < n, satisfy (20) and
+
+                                    n−1
+                                    X   1 1 j
+                                          A 2 (ν + ν j+1 ), mj ≤ Θ∗ nh.
+                                                              
+329                                                                                                         (25)
+                                    j=0
+                                        h
+
+330   The reversed path, from Pnh λ to λ with the momenta −mn−1−j , has the same cost.
+
+331   Proof. The constraint follows by integrating ∂s Ps λ = LPs λ over the cell. Let νej = h−1 mj
+332   be the average of Ps λ over the cell; then h−1 A(νej , mj ) = h−1 A(νej , hνej ) = h/2. For 0 < s ≤
+
+                                                             11
+333   (j + 1)h, convolving (12) with λ gives Ps λ ≤ C∗ ((j + 1)h/s)β P(j+1)h λ, and integration over
+334   the cell gives
+                              C∗ (j + 1) h     j 1−β i
+335                     νej ≤              1−             P(j+1)h λ ≤ Θ∗ P(j+1)h λ,
+                                1−β            j+1
+336   because u1−β ≥ u for u = j/(j + 1) ∈ [0, 1). Hence 12 (ν j + ν j+1 ) ≥ 12 P(j+1)h λ ≥ (2Θ∗ )−1 νej ,
+337   and by (5)–(6) the jth term of (25) is at most 2Θ∗ · h/2 = Θ∗ h. The reversed path has the
+338   same midpoint densities and momenta of opposite sign.
+
+339   Proof of (iii). If I(µ) = ∞, take µN = µ. Let I(µ) < R∞, and fix sequences ηℓ ↓ 0 and aℓ ↓ 0
+340   with aℓ < 14 . For each ℓ choose a momentum mℓ with 01 A(µt , mℓt ) dt ≤ I(µ) + ηℓ , and apply
+341                                                          bℓ , m
+      Lemma 3.4 with ε = ηℓ . This gives an admissible pair (µ    b ℓ ) with the endpoints of µ,
+                                                          Z 1
+342                         bℓ , µ) ≤ ηℓ ,
+                        dX (µ                    Iℓ :=            bℓt , m
+                                                                A(µ     b ℓt ) dt ≤ (1 + ηℓ )(I(µ) + ηℓ ).            (26)
+                                                           0
+
+343   Construction for fixed ℓ. For N large set h = 1/N , n̄ = ⌈aℓ N ⌉, t∗ = n̄h and N ′ = N − 2n̄ ≥ 1.
+344   On the first n̄ cells use the connector of Lemma 3.5 from µ0 to Pt∗ µ0 , and on the last n̄ cells
+345   the reversed connector from Pt∗ µ1 to µ1 . On the middle N ′ cells, with si = i/N ′ , set
+                                                                                   Z si+1
+346               ν   n̄+i
+                                   bℓsi (0 ≤ i ≤ N ′ ),
+                             = Pt∗ µ                            m  n̄+i
+                                                                          = Pt∗             b ℓs ds (0 ≤ i < N ′ ).
+                                                                                            m                         (27)
+                                                                                    si
+
+347   The nodes agree at the twoRjunctions, and (20) holds on every cell. Write             ρs = Pt∗ µbℓs ,
+                                        s                                                 s
+               b ℓs , and let νei = N ′ sii+1 ρs ds be the cell average, so that mn̄+i = sii+1 ws ds. By
+                                                                                        R
+348   ws = Pt∗ m
+349   (7) and (5), and since 1/h = N = N ′ /(1 − 2t∗ ),
+                                                                          Z si+1
+                                      1                      1
+350                                     A(νei , mn̄+i ) ≤                          A(ρs , ws ) ds.                    (28)
+                                      h                   1 − 2t∗          si
+
+351                                                   bℓs is a probability measure; hence ρs ≥ minT πaℓ
+      Since t∗ ≥ aℓ , Pt∗ = Paℓ Pt∗ −aℓ , and Pt∗ −aℓ µ
+352   and sups ∥∂ss ρs ∥∞ ≤ ∥πaℓ ∥∞ sups |∂ss µ   ℓ
+                                                 bs |(T), uniformly in N . The trapezoidal rule gives
+353
+         i   1
+      ∥νe − 2 (ν n̄+i +ν n̄+i+1              ′2 −1
+                                )∥∞ ≤ (12N ) sups ∥∂ss ρs ∥∞ , and with the positive lower bound
+354   there is Cℓ , independent of N , such that νei ≤ (1 + Cℓ N ′−2 ) 12 (ν n̄+i + ν n̄+i+1 ). With (5), (6),
+355   (28) and (8), the middle cells cost at most (1 + Cℓ N ′−2 )(1 − 2t∗ )−1 Iℓ , and by Lemma 3.5
+                                                                          1 + Cℓ N ′−2
+356                                       IN (µℓ,N ) ≤ 2Θ∗ t∗ +                        Iℓ ,                           (29)
+                                                                            1 − 2t∗
+357   where µℓ,N is the affine interpolation of the constructed nodes.
+358   Limit N → ∞ for fixed ℓ. Two facts are used: convolution with a probability measure does
+359   not increase ∥ · ∥C q , so d−q (Ps α, Ps β) ≤ d−q (α, β); and, dT denoting the distance on T,
+                                                     Z
+360                           sup d−q (Pa λ, λ) ≤         dT (y, 0) πa (y) dy −→ 0                 (a → 0),           (30)
+                             λ∈P(T)                   T
+
+361   the convergence holding because πa ⇀ δ0 . Since 0 ≤ t∗ − aℓ ≤ h, these facts, the uniform
+362   bound on ∂t µ    bℓ and (23) show that µℓ,N converges in X , as N → ∞, to the curve γ ℓ equal
+363
+               0
+      to Pt µ on [0, aℓ ], to Paℓ µbℓ(t−a )/(1−2a ) on [aℓ , 1 − aℓ ], and to P1−t µ1 on [1 − aℓ , 1]. Moreover
+                                            ℓ      ℓ
+364   dX (γ ℓ , µ) → 0 as ℓ → ∞: on the middle interval by (30), by |(t − aℓ )/(1 − 2aℓ ) − t| ≤
+365   aℓ /(1 − 2aℓ ), by the uniform continuity of µ and by (26); on the two end intervals by
+366   d−q (Ps µi , µt ) ≤ d−q (Ps µi , µi ) + d−q (µi , µt ).
+367   Diagonal sequence. Choose increasing integers Nℓ such that, for N ≥ Nℓ , 2⌈aℓ N ⌉ < N ,
+368   dX (µℓ,N , γ ℓ ) ≤ ηℓ , Cℓ N ′−2 ≤ ηℓ and |t∗ − aℓ | ≤ ηℓ . For N ≥ N1 let ℓ(N ) = max{ℓ : Nℓ ≤ N }
+369   and µN = µℓ(N ),N . Then ℓ(N ) → ∞, µN → µ in X , and (26)–(29) give lim supN IN (µN ) ≤
+370   I(µ).
+
+                                                                  12
+371   Proof of the consequences. The argument is the fundamental theorem of Γ-convergence
+372   [DM93; Bra02]. Let µ be a minimizer of I (Proposition 2.8) and µN a recovery sequence for
+373   it; then lim supN EL,N (µ0 , µ1 ) ≤ lim supN IN (µN ) ≤ EL (µ0 , µ1 ). Conversely, let µN satisfy
+374   IN (µN )−EL,N (µ0 , µ1 ) → 0. The costs are bounded, and by (i) every subsequence has a further
+375   subsequence converging in X to some µ; by (ii), EL (µ0 , µ1 ) ≤ I(µ) ≤ lim inf N EL,N (µ0 , µ1 ).
+376   Hence the values converge and µ is a minimizer.
+377   For N large the construction of the proof of (iii) gives a discrete path of finite cost. At
+378   fixed N the interior nodes range in the compact set P(T)N −1 , (9) bounds the momenta of a
+379   minimizing sequence in total variation, (20) passes to weak limits because L∗ φ ∈ C(T) for
+380   smooth φ, and the cost is lower semicontinuous by Lemma 2.2; hence the discrete infimum is
+381   attained.
+
+382   The theorem gives no rate. The discrete functional differs from the continuous one only
+383   through the midpoint evaluation of the density (Lemma 3.2), but the infimum in (21) also
+384   runs over affine paths only, and the two effects are not separated. Measured values are
+385   reported in Section 7.3.
+
+
+386   3.3    Convergence of the minimizing movement
+
+387   The analysis of (18) starts from a description of the arrival-frozen cost by a weighted fourth-
+388   order elliptic problem. For ρ ≥ c > 0 let Ḣρ2 be the completion of the smooth functions of
+      zero mean on Td for the norm ( ρ|∇2 η|2 dx)1/2 .
+                                      R
+389
+
+
+390   Lemma 3.6 (Weighted biharmonic duality). Let µ ∈ P(Td ) and ν = ρ dx ∈ P(Td ) with
+391   ρ ≥ c > 0 and Dfr (µ, ν) < ∞. The form η 7→ ⟨ν − µ, η⟩ extends continuously to Ḣρ2 , and there
+      is a unique Φ ∈ Ḣρ2 with Td ρ∇2 Φ : ∇2 η dx = ⟨ν − µ, η⟩ for all η ∈ Ḣρ2 . The unique optimal
+                                R
+392
+
+393   measure in (16) is M = ρ∇2 Φ dx, and
+                                    Z                          n           Z              o
+394                 D2fr (µ, ν) =        ρ|∇2 Φ|2 dx = sup 2⟨ν − µ, η⟩ −        ρ|∇2 η|2 dx .        (31)
+                                    Td                η∈Ḣρ2               Td
+
+
+395   By (31), Dfr (µ, ν) is the norm of ν − µ in the dual of Ḣρ2 , the weight being the arrival density.
+396   The scheme (18) is therefore an implicit Euler scheme for the gradient flow of F in a metric
+397   frozen at the new state. This is the diffusive analogue of the implicitly linearized JKO scheme
+398   of [CGT20], in which the Wasserstein distance is replaced by the dual Ḣ 1 norm weighted by
+399   the unknown density, and whose convergence is proved there for the Fokker–Planck equation
+400   with positive data; see also [LLW20; Car+22] for other one-step schemes. It is not the
+401   minimizing movement of the diffusive distance (2E∂xx )1/2 ; a variational time discretization in
+402   that distance is left for future research in [Mat+25]. With φk+1 = Φk+1 /τ , where Φk+1 is
+403   the potential of the pair (ρτk , ρτk+1 ), a minimizer bounded below satisfies (Proposition A.3)
+      ρτk+1 − ρτk                                    τ
+                  = div Div ρτk+1 ∇2 φk+1 ,   φk+1 − |∇2 φk+1 |2 +V +W ∗ρτk+1 +f ′ (ρτk+1 ) = λk+1 ,
+                                         
+           τ                                         2
+404                                                                                            (32)
+405   with λk+1 a constant. Up to the term τ2 |∇2 φk+1 |2 , this is the implicit Euler scheme for
+406   (19): ∇2 φk+1 plays the role of −∇2 ξ. In dimension one ∇2 φ is the scalar ∂xx φ, the signed
+407   diffusivity κ of Section 1.
+408   Proposition 3.7 (Positivity of the steps). Assume (E1)–(E2) and f ′ (0+) = −∞. If
+409   F(ρτk ) < ∞ and ρτk > 0 almost everywhere, every minimizer ρτk+1 of (18) is positive almost
+410   everywhere. In particular, if ρ0 > 0 almost everywhere, so is every ρτk .
+
+                                                        13
+411   Proof. Write µ = ρτk , ρ∗ = ρτk+1 , Z = {ρ∗ = 0}, and ρε = (1 − ε)ρ∗ + εµ for ε ∈ (0, 1).
+412   By convexity of D2fr (µ, ·) and Dfr (µ, µ) = 0, D2fr (µ, ρε ) ≤ (1 − ε)D2fr (µ, ρ∗ ). The potential
+413   and interaction terms of F change by O(ε). On {ρ∗ > 0}, convexity gives f (ρε ) − f (ρ∗ ) ≤
+414   ε(f (µ) − f (ρ∗ )), an integrable bound. Suppose that |Z ∩ {µ > 0}| > 0. Then f (0) < ∞, since
+415   F(ρ∗ ) < ∞, and on Z ∩ {µ > 0} the quotient (f (εµ) − f (0))/ε decreases to −∞ as ε ↓ 0,
+416   because f ′ (0+) = −∞. The monotone convergence theorem gives (F(ρε ) − F(ρ∗ ))/ε → −∞,
+417   and together with the bound on the transport term this contradicts the minimality of ρ∗ .
+418   Hence ρ∗ > 0 almost everywhere on {µ > 0}.
+
+419   The proposition applies to the Boltzmann entropy. It gives no lower bound uniform in k and
+420   τ , which is what the convergence proof requires.
+
+421   Assumption 3.8 (Positivity floor). For every T > 0 there is cT > 0 such that, for all
+422   sufficiently small τ , ρτk ≥ cT almost everywhere whenever kτ ≤ T .
+
+423   The assumption includes ρ0 ≥ cT , and excludes initial data with vacuum. For positive initial
+424   data in H 1 (T), the DLSS equation has a unique solution locally in time [BLS94]. We do not
+425   know whether the assumption holds for (18), even for the DLSS equation; it can be checked
+426   a posteriori on computed flows (Section 7.4).
+
+427   Theorem 3.9 (Convergence of the scheme). Assume (E1)–(E3) and Assumption 3.8, and
+428   let τn ↓ 0. There are a subsequence and a weakly continuous curve ρ : [0, ∞) → P(Td ) of
+429   densities such that, for every T > 0, ρ̄τn → ρ in L1 ((0, T ) × Td ), and ρ̄τn (t) → ρ(t) weakly,
+430   uniformly in t ∈ [0, T ] for a distance that metrizes the weak convergence on P(Td ). With
+                                         √
+431   ξ = V + W ∗ ρ + f ′ (ρ), one has ρ ∇2 ξ ∈ L2 ((0, T ) × Td ), and ρ is a weak solution of (19)
+432   with initial value ρ0 : for every ζ ∈ Cc∞ ([0, ∞) × Td ),
+                     Z ∞Z                       Z                      Z ∞Z
+433                            ρ ∂t ζ dx dt +        ρ0 ζ(0, ·) dx =            ρ ∇2 ξ : ∇2 ζ dx dt.   (33)
+                      0   Td                    Td                     0   Td
+                                                     R tR
+434   Moreover, for every t > 0, F(ρ(t)) + 12                 2 2
+                                                      0 Td ρ|∇ ξ| dx ds ≤ F(ρ0 ).
+
+435   Corollary 3.10 (The DLSS equation). Under the assumptions of Theorem 3.9, with f (r) =
+436   r log r − r + 1, V = W = 0 and d = 1, the limit is a weak solution of (3).
+
+437   The proofs are given in Appendix A.
+
+438   Remark 3.11 (What the theorem does not prove). Assumption 3.8 is used four times: to
+439   turn the weighted action bound into an H 2 bound on the potentials, to make the quadratic
+440   term of (32) vanish, to allow perturbations of both signs in the Euler–Lagrange equation, and
+441   to transfer compactness from f ′ (ρ̄τ ) to ρ̄τ . Convergence to the DLSS equation without such
+442   an assumption is known for the structure-preserving scheme of [Mat+25], for every initial
+443   probability measure, and for the Wasserstein gradient flow of the Fisher information [GST09];
+                                                                √
+444   both use a priori estimates on second derivatives of ρ, which the entropy provides along
+445   their schemes. In (32), ∇2 φk+1 differs from −∇2 ξ by τ2 ∇2 |∇2 φk+1 |2 , and we cannot bound
+446   this term without  a lower bound on the density. The energy inequality contains half of the
+      dissipation ρ|∇2 ξ|2 of smooth solutions; it is weaker than the energy-dissipation inequality,
+                  R
+447
+
+448   which the frozen cost does not give. Weak solutions of the DLSS equation are not unique
+449   in general [JM08], and we do not identify the limit. In dimension d > 1 the tensor model
+450   div Div M gives the tensor form of the DLSS operator; the scalar model ∆m = ν − µ gives
+451   the different operator ∆(ρ∆ξ).
+
+
+
+                                                            14
+452   4     Space discretization and elimination of the momentum
+
+453   4.1    The grid problem
+
+      Let M ≥ 3 be odd, ∆x = 1/M , xi = i∆x for 0 ≤ i < M , and K = (M − 1)/2. Grid functions
+      are vectors of RM , indexed modulo M , with the inner product ⟨f, g⟩ = ∆x i fi gi ; 1 is the
+                                                                               P
+
+      constant function equal to one, RM
+                                       0 = {f : ⟨f, 1⟩ = 0}, and
+
+                               PM = {ν ∈ RM : νi > 0 for all i, ⟨ν, 1⟩ = 1},
+                               P M = {ν ∈ RM : νi ≥ 0 for all i, ⟨ν, 1⟩ = 1}.
+
+454   An element of P M is the vector of values of a grid density: ν represents the probability measure
+                                                                 M are fb(k) = ∆x P f e−2πikxi , |k| ≤ K.
+        i ∆x νi δxi . The discrete Fourier coefficients of f ∈ R
+      P
+455                                                                                iP i
+456   Since M is odd, the M frequencies −K, . . . , K are distinct modulo M , fi = |k|≤K fb(k)e2πikxi ,
+      and ⟨f, g⟩ = |k|≤K fb(k)gb(k) for real f, g.
+                      P
+457
+
+
+458   The operator L acts on grid functions through its symbol truncated to |k| ≤ K: Lf
+                                                                                     c (k) =
+459   p(k)f (k). We assume, in addition to (H1),
+          b
+
+460                                      p(k) ̸= 0      (1 ≤ |k| ≤ K).                                        (34)
+
+461   Then L maps real vectors to real vectors, ker L = span{1}, the range of L is RM         0 , the
+462
+                ∗                                                  M       M
+      adjoint L for ⟨·, ·⟩ has the symbol p(k), and we write C : R0 → R0 for the inverse of L on
+463   RM0 , with symbol 1/p(k). Both examples satisfy (34). For an even M the frequencies are
+464   −M/2 + 1, . . . , M/2, and the Nyquist frequency M/2 must carry a real symbol; this holds for
+465   ∂xx and fails for −∂x . Even grids are used only for the flows of Section 7.4, and the spectral
+466   statements of Section 5 are written for odd M .
+467   For ω, m ∈ R let a(ω, m) = m2 /(2ω) if ω > 0, a(0, 0) = 0, and a(ω, m) = +∞ otherwise. The
+468   function a is convex, lower semicontinuous and positively homogeneous of degree one on R2 ,
+469   being the perspective of m 7→ m2 /2. For ω ∈ [0, ∞)M and m ∈ RM the grid action is
+                                                                    X
+470                             A(ω, m) = ⟨a(ω, m), 1⟩ = ∆x              a(ωi , mi ),
+                                                                     i
+
+
+                                                                                        i ∆x mi δxi . For ω ∈ P M ,
+                                                             P                    P
+471   the action of Definition 2.1 for the grid measures     i ∆x ωi δxi and
+472   the Cauchy–Schwarz inequality gives
+
+473                                         ⟨|m|, 1⟩2 ≤ 2 A(ω, m).                                            (35)
+
+474   Definition 4.1 (Grid problem). Let N ≥ 1, h > 0, θ ∈ { 12 , 1}, a set I ⊂ {0, . . . , N } of free
+475   indices, prescribed nodes ν j ∈ PM for j ∈
+                                               / I, and a function E of the free nodes, convex and
+                                  I                             I . For nodes ν = (ν 0 , . . . , ν N ) and
+476   lower semicontinuous on P M , finite and of class C 2 on PM
+477   momenta m = (m0 , . . . , mN −1 ) let
+
+478                            ω j = θν j+1 + (1 − θ)ν j ,       ∆ν j = ν j+1 − ν j ,                         (36)
+479
+                               N −1
+                               X   1
+480                G(ν, m) =         A(ω j , mj ) + E(ν),         Lmj = ∆ν j        (0 ≤ j < N ).             (37)
+                               j=0
+                                   h
+
+481   A pair (ν, m) is feasible if it has the prescribed nodes, satisfies the constraints of (37),
+482   and ν j ∈ P M for j ∈ I. Nodes ν are admissible if they have the prescribed values and
+483   ν j ∈ PM for every j; we write N for the set of admissible nodes. The value of the problem is
+484   G∗ = inf{G(ν, m) : (ν, m) feasible}.
+
+                                                       15
+485   The admissible nodes form a relatively open convex subset of an affine space, whose tangent
+486   space is
+                   T = w = (w0 , . . . , wN ) : wj = 0 for j ∈
+                                                             / I, wj ∈ RM
+                       
+487                                                                     0 for j ∈ I .
+
+488   The two problems of Section 3 are instances of Definition 4.1.
+
+489   (a) Geodesics: θ = 12 , h = 1/N , I = {1, . . . , N − 1}, E = 0, and ν 0 , ν N ∈ PM are grid
+490       versions of µ0 , µ1 . The weight ω j = ν̄ j is the midpoint density, and (37) is the grid
+491       version of (21).
+
+492   (b) One step of the scheme (18) with d = 1: N = 1, θ = 1, h = τ , I = {1}, ν 0 = ρτk ,
+493       and E(ν) = ⟨V ν 1 , 1⟩ + 12 ⟨(W ∗M ν 1 )ν 1 , 1⟩ + ⟨f (ν 1 ), 1⟩ with the discrete convolution
+          (W ∗M ν)i = ∆x l W (xi − xl )νl . Under (E1)–(E2), E has the required properties when
+                             P
+494
+
+495       the matrix (W (xi − xl ))i,l is positive semidefinite, in particular when W = 0. The
+496       weight ω 0 = ν 1 is the arrival density. Since div Div = ∂xx and A = 2A in dimension one,
+           1    1   0      1     1   0
+497
+           τ A(ν , m ) = 2τ A(ν , m ), and (37) is the grid version of the step (18).
+
+498   The grid problem is a Fourier discretization of the time-discrete problems: the constraint
+499   holds exactly for the truncated operator, and the density enters the action through its nodal
+500   values. Its convergence as M → ∞ is not proved in this paper; measured values are given in
+501   Section 7.3.
+
+502   Lemma 4.2 (Existence). The value G∗ is finite and attained.
+
+503   Proof. For ν ∈ N the momenta mj = C∆ν j satisfy the constraints, the weights ω j are positive
+504   and E(ν) < ∞; hence G∗ < ∞. Let (νn , mn ) be a minimizing sequence. The free nodes lie
+505   in the compact set P M , and E, being lower semicontinuous on a compact set, is bounded
+506   below; hence the actions are bounded, and so are the momenta, by (35) and ⟨ω j , 1⟩ = 1.
+507   A subsequence converges to a feasible pair, since the constraints are linear, and G is lower
+508   semicontinuous because a and E are.
+
+509   In case (b) with f ′ (0+) = −∞, for instance the Boltzmann entropy, every minimizer has a
+510   positive node ν 1 : the argument of Proposition 3.7 applies verbatim, the transport term being
+511   convex in ν 1 and zero at ν 1 = ν 0 ∈ PM . In case (a) we do not know whether the minimizers
+512   have positive nodes (Section 7.2).
+
+
+513   4.2   Elimination of the momentum
+
+514   For ω ∈ RM with positive entries and f ∈ RM , the weighted mean and the weighted centered
+515   norm are
+                            ⟨f /ω, 1⟩                 D (f − ⟨f ⟩ )2     E         D (f + c)2     E
+                                                                  ω
+516               ⟨f ⟩ω =             ,    ∥f ∥2ω =                    , 1 = min                ,1 .   (38)
+                            ⟨1/ω, 1⟩                          ω              c∈R        ω
+
+517   The last equality holds because c 7→ ⟨(f + c)2 /ω, 1⟩ is a strictly convex quadratic whose
+518   derivative vanishes exactly at c = −⟨f ⟩ω . The seminorm ∥ · ∥ω vanishes exactly on the
+519   constants.
+
+520   Lemma 4.3 (Elimination of the momentum). Let ν ∈ N and 0 ≤ j < N . The solutions of
+521   Lm = ∆ν j are the vectors C∆ν j + c1, c ∈ R. Among them, A(ω j , ·) has the unique minimizer
+
+522                                mj = C∆ν j + cj 1,         cj = − C∆ν j ωj ,                        (39)
+
+                                                         16
+523   with A(ω j , mj ) = 21 ∥C∆ν j ∥2ωj , and it is characterized by
+                                                    D mj     E
+524
+                                                          j
+                                                            , 1 = 0.                                  (40)
+                                                      ω
+
+525   Proof. Since ⟨∆ν j , 1⟩ = 0, ∆ν j lies in the range of L, and the solutions form the line
+526   C∆ν j + ker L, with ker L = span{1}. With f = C∆ν j , the action of f + c1 is 12 ⟨(f + c)2 /ω j , 1⟩,
+527   and (38) gives the minimizer and the minimum. Equation (40) is the first-order condition in
+528   c.
+
+529   Remark 4.4 (Vacuum). If ωij = 0 at one point, a finite action forces mji = 0, which fixes cj .
+530   If ω j vanishes at two points i ̸= l, the action is finite only if C∆ν j takes the same value at
+531   both. Formula (39) is not defined in either case, and the remainder of this section assumes
+532   positive nodes.
+
+533   The reduced objective is, for ν ∈ N ,
+                                                                 N −1
+                                                                 X    1       2
+534                       J(ν) =       min         G(ν, m) =            C∆ν j ωj + E(ν).              (41)
+                                   m: Lmj =∆ν j
+                                                                 j=0
+                                                                     2h
+
+535   Proposition 4.5 (The reduced objective). (i) J is of class C k on N when E is, 2 ≤ k ≤
+536       ∞, and the momenta (39) are C ∞ functions of ν.
+
+537    (ii) J is convex on N .
+
+538    (iii) inf N J = G∗ . In particular, ν ∈ N minimizes J if and only if (ν, m), with the momenta
+539          (39), is a minimizer of (37).
+
+540   Proof. (i) The constant cj is a rational function of ν whose denominator ⟨1/ω j , 1⟩ is positive
+541   on N , and C∆ν j is linear in ν. (ii) The function a is jointly convex and ω j is linear in
+542   ν, so G is jointly convex; J is the partial minimum of G over the affine set defined by
+543   the constraints, hence convex. (iii) By construction J(ν) ≥ G∗ on N . Conversely, let
+544   (ν, m) be feasible with G(ν, m) < ∞, let ν0 ∈ N , and let m0 be its momenta (39), so that
+545   G(ν0 , m0 ) = J(ν0 ) < ∞. For t ∈ (0, 1] the pair (1 − t)(ν, m) + t(ν0 , m0 ) is feasible with
+546   admissible nodes, so J((1 − t)ν + tν0 ) ≤ (1 − t)G(ν, m) + tG(ν0 , m0 ), which tends to G(ν, m)
+547   as t → 0. Hence inf N J ≤ G∗ .
+
+548   By (iii) and Lemma 4.2, the infimum of J over positive nodes is the value of the problem
+549   with nonnegative nodes, whether or not the latter has a positive minimizer.
+
+
+550   4.3    The second variation
+
+551   Proposition 4.6 (Second variation). Let ν ∈ N , let m be the momenta (39), and set
+
+                                          mj
+552                                κj =        ,      wθj = θwj+1 + (1 − θ)wj .                       (42)
+                                          h ωj
+553   For every w ∈ T ,
+                                           N −1
+                                                1                 2
+                            ′′
+                                                  C∆wj − h κj wθj ωj + E ′′ (ν)[w, w].
+                                           X
+554                       J (ν)[w, w] =                                                               (43)
+                                            j=0
+                                                h
+
+
+                                                            17
+555   Proof. Step 1. For ω > 0, ∇2 a(ω, m) = ω −1 vv ⊤ with v = (−m/ω, 1); hence
+
+556                                  ∇2 a(ω, m)[(b, π), (b, π)] = ω −1 (π − (m/ω)b)2 .
+
+557   The weight ω j is linear in ν, with derivative wθj in the direction w, and mj /ω j = hκj . Hence,
+558   for momenta directions π = (π 0 , . . . , π N −1 ),
+                                                               −1
+                                                             N
+                                                                  1 D (π j − hκj wθj )2 E
+                                                                                       , 1 + E ′′ (ν)[w, w].
+                                                             X
+           Q(π) := D2 G(ν, m) (w, π), (w, π) =
+                                                      
+559
+                                                                               j
+                                                                                                                   (44)
+                                                              j=0
+                                                                  h          ω
+
+
+560   Step 2. Let Π = {π : Lπ j = ∆wj for all j}. If Lζ j = 0 for all j, that is ζ j = cj 1, then
+      ∂m G(ν, m) · ζ = j h−1 cj ⟨mj /ω j , 1⟩ = 0 by (40). Hence ℓ = ∂ν G(ν, m) · w + ∂m G(ν, m) · π
+                      P
+561
+
+562   does not depend on π ∈ Π. For ε small, ν + εw ∈ N , and by Proposition 4.5(i) its momenta
+563   are m + επε with πε ∈ Π bounded as ε → 0. Since G is C 2 near (ν, m),
+                                                                    2                               2
+564   J(ν + εw) = G(ν + εw, m + επε ) = J(ν) + εℓ + ε2 Q(πε ) + o(ε2 ) ≥ J(ν) + εℓ + ε2 min Q + o(ε2 ),
+                                                                                                        Π
+
+                                                                                                               2
+565   and, for every fixed π ∈ Π, feasibility of (ν +εw, m+επ) gives J(ν +εw) ≤ J(ν)+εℓ+ ε2 Q(π)+
+566   o(ε2 ). Comparison with the Taylor expansion of ε 7→ J(ν + εw) gives J ′′ (ν)[w, w] = minΠ Q,
+567   the minimum being attained by Step 3.
+568   Step 3. Since ∆wj ∈ RM                  j       j
+                               0 , Π = {π : π = C∆w + cj 1, cj ∈ R}. The constants cj
+569   enter separate terms of (44), and the minimum over each of them is given by (38) with
+570   f = C∆wj − hκj wθj .
+
+571   Each term of (43) has the form ⟨B ∗ W Bw, w⟩, where B is the multiplier C composed with a
+572   difference in time, corrected by the multiplication by hκj , and W is the operator of the form
+573   ∥ · ∥2ωj : a multiplication by 1/ω j corrected by a rank-one term. The multiplier is diagonal in
+574   the Fourier basis, the weight in the grid basis. In the two cases:
+
+575   (a) For geodesics,
+                                                           N −1
+                                                           X    1                 2
+                                              J(ν) =              C(ν j+1 − ν j ) ν̄ j ,
+                                                           j=0
+                                                               2h
+576                                                                                                                (45)
+                                                N −1
+                                ′′           1  X             h                2
+                           J (ν)[w, w] =       C(wj+1 − wj ) − κj (wj + wj+1 ) j .
+                                         j=0
+                                             h                2                ν̄
+
+
+577       Since mj /h is the momentum of the jth cell, κj = mj /(hν̄ j ) is the grid counterpart of
+578       the signed diffusivity κ = m/ρ of Section 1, and (40) reads ⟨κj , 1⟩ = 0.
+
+579   (b) For one step of the scheme, with ρ = ν 1 and w = w1 ,
+                                                            1             2
+                                              J(ρ) =          C(ρ − ρτk ) ρ + E(ρ),
+580
+                                                           2τ                                                      (46)
+                           ′′         1            2
+                        J (ρ)[w, w] =   Cw − τ κ w ρ + ⟨f ′′ (ρ)w, w⟩ + ⟨W ∗M w, w⟩.
+                                      τ
+581       The optimal momentum is the grid counterpart of the optimal flux
+                                                                        R
+                                                                            ρ ∂xx Φ of Lemma 3.6,
+582       κ = m/(τ ρ) corresponds to ∂xx φk+1 in (32), and ⟨κ, 1⟩ = 0 to T ∂xx φk+1 dx = 0.
+
+
+
+
+                                                                  18
+583   4.4    Convergence as M → ∞
+
+584   We now compare the grid problem for geodesics with the time-discrete problem (21), at fixed
+      N . A grid vector ν is identified with the measure ιM ν = i ∆x νi δxi , so that A(ω, m) =
+                                                                P
+585
+
+586   A(ιM ω, ιM m). For a function φ on T, φM denotes its vector of samples.
+587   Lemma 4.7 (Grid multipliers on smooth functions). Let b be a symbol with |b(k)| ≤
+588   Cb (1 + |k|)s , s ≥ 0, and let B and BM be the corresponding multipliers on T and on the grid
+589   (with the symbol truncated to |k| ≤ K). There is C depending on Cb and s such that, for
+590   φ ∈ C s+2 (T), ∥BM φM − (Bφ)M ∥∞ ≤ CM −1 ∥φ∥C s+2 .
+
+                                                                                b + lM ) for |k| ≤
+                                                                                   P
+591   Proof. The discrete Fourier coefficients of φM are φ     M (k) =
+                                                               d           l∈Z φ(k
+592   K. For |k| ≤ K and l =    ̸ 0, |k + lM | ≥ |l|M/2, and |φ(n)| b     ≤ ∥φ∥C s+2 (2π|n|)−s−2 for
+593   n ̸= 0; hence |φ
+                     d (k) − φ(k)|    ≤ C∥φ∥C s+2 M −s−2 . At a grid point, BM φM − (Bφ)M is
+                 P M
+                                b
+                                               2πikxi , bounded by C∥φ∥             s+1 M −s−2 , and of
+594   the sum of |k|≤K b(k)(φ  d M (k) − φ(k))e
+                                         b                                 C s+2 M
+      − |k|>K b(k)φ(k)e 2πikxi , bounded by C∥φ∥                     −2 ≤ C∥φ∥          −1 .
+                                                           |k|>K |k|
+        P                                                P
+595                b                               C s+2                        C s+2 M
+
+596   Theorem 4.8 (Convergence in space). Let L satisfy (H1)–(H2) and p0 = inf k̸=0 |p(k)| > 0,
+597   let µ0 , µ1 have smooth positive densities ρ0 , ρ1 , and let N ≥ 1. For odd M , let G∗ (M )
+598   be the value of the grid problem for geodesics whose endpoints are the normalized samples
+599   ρiM /⟨ρiM , 1⟩. Then G∗ (M ) → EL,N (µ0 , µ1 ) as M → ∞, and for minimizers (νM , mM ) of
+                                                                     j
+600   the grid problems, every weak cluster point of the nodes (ιM νM  )j is the family of nodes of a
+601   minimizer of (21).
+
+602   Proof. Lower bound. Let (νM , mM ) be feasible grid pairs whose costs are bounded along a
+                                       j
+603   subsequence. The measures ιM νM    are probability measures, and ιM mjM is bounded in total
+604   variation by (35); after extraction they converge weakly to some ν j and mj , and ν 0 = µ0 ,
+605   ν N = µ1 . For φ ∈ C ∞ (T),
+                                                                        Z
+                   j
+606          ⟨ιM ∆νM , φ⟩ = ⟨LM mjM , φM ⟩ = ⟨mjM , L∗M φM ⟩ =               L∗ φ d(ιM mjM ) + O(M −1 ),
+                                                                         T
+
+607   by
+      R ∗
+         Lemma 4.7 with b = p, where LM denotes the grid operator. In the limit, ⟨ν j+1 − ν j , φ⟩ =
+608     L φ dmj , that is Lmj = ∆ν j . The grid action is the action of the grid measures, and A is
+609   lower semicontinuous (Lemma 2.2). Hence the limit is a discrete path from µ0 to µ1 whose
+610   cost is at most the lim inf of the grid costs.
+611   Upper bound. Let (ν, m) be a discrete path from µ0 to µ1 with finite cost, and N ≥ 2 (for
+612   N = 1 the only node is the pair of endpoints and the second step below applies directly).
+613   Let πa be the periodic heat kernel. Set νaj = πa ∗ ν j for 0 < j < N , νa0 = µ0 , νaN = µ1 ,
+614   mja = πa ∗ mj for 0 < j < N − 1, and
+
+615         m0a = πa ∗ m0 + L−1 (πa ∗ µ0 − µ0 ),           mN
+                                                            a
+                                                              −1
+                                                                 = πa ∗ mN −1 + L−1 (µ1 − πa ∗ µ1 ),
+
+616   with L−1 the inverse of L on distributions of zero mean. Convolution commutes with L,
+617   so Lmja = νaj+1 − νaj for all j. The interior cells cost at most their original cost, by (8). In
+618   the first cell the weight is ωa0 = 12 (µ0 + πa ∗ ν 1 ). Since ρ0 ≥ c > 0 is smooth, πa ∗ ρ0 → ρ0
+619   uniformly, so ρ0 ≥ (1 − δa )πa ∗ ρ0 with δa → 0, and ωa0 ≥ (1 − δa )πa ∗ ν̄ 0 and ωa0 ≥ c/2.
+620   The correction ra = L−1 (πa ∗ µ0 − µ0 ) has Fourier coefficients (π     ba (k) − 1)ρb0 (k)/p(k), so
+                 −1 P
+621   ∥ra ∥∞ ≤ p0         ba (k) − 1||ρb0 (k)| → 0 by dominated convergence. For η > 0, A(ω, m + r) ≤
+                       k |π
+622   (1 + η)A(ω, m) + (1 + η −1 )A(ω, r); with (5), (6) and (8),
+
+                                                1+η                    1 + η −1
+623                           A(ωa0 , m0a ) ≤          A(ν̄ 0 , m0 ) +          ∥ra ∥2∞ .
+                                                1 − δa                    c
+
+                                                          19
+624   The last cell is treated in the same way. Choosing η = ∥ra ∥∞ , the cost of (νa , ma ) is at most
+625   (1 + o(1)) times the cost of (ν, m), plus o(1), as a → 0.
+626   Every node of (νa , ma ) has a smooth positive density, bounded below by min(c, min πa ). Let
+       j
+627   νM  be the normalized samples of the density of νaj , and mM the momenta of Lemma 4.3, so
+                                            j 2
+      that the grid cost is j (2h)−1 ∥CM ∆νM ∥ j . The normalization constants are 1 + O(M −2 ); by
+                           P
+628
+                                                         ν̄M
+                                                  j
+629   Lemma 4.7 with b = 1/p on k ̸= 0, CM ∆νM      converges uniformly to the samples of C∆νaj ; and
+630   the weighted centered norm (38), a combination of Riemann    sums of continuous functions with
+      a positive weight, converges to ∥C∆νaj ∥2 j = minc∈R (C∆νaj + c)2 /ν̄aj . Since the momenta with
+                                                          R
+631
+                                                   ν̄a
+632   Lm = ∆νaj are exactly C∆νaj +c, this minimum is at most 2A(ν̄aj , mja ). Hence lim supM G∗ (M )
+633   is at most the cost of (νa , ma ), and letting a → 0 gives lim supM G∗ (M ) ≤ EL,N (µ0 , µ1 ).
+634   The two bounds give the convergence of the values; the lower bound applied to minimizers
+635   gives the statement on cluster points.
+
+636   Together with Theorem 3.3, limN →∞ limM →∞ G∗ (M, N ) = EL (µ0 , µ1 ) for smooth positive
+637   endpoints. For the Wasserstein minimizing movement restricted to grid measures, convergence
+638   is proved in [HS26] under a condition on the ratio of the steps. No rate is proved. For smooth
+639   solutions a Fourier discretization converges faster than any power of 1/M ; the rates observed
+640   in Section 7.3 are algebraic.
+
+
+641   5     Proximal splitting and the conditioning of the grid problem
+
+642   5.1    The Douglas–Rachford iteration
+
+      The grid problem is convex and non-smooth, since a is not differentiable where the density
+      vanishes. Proximal splittings [FG83; LM79; CP11] apply to it, as they apply to (1) [BB00;
+      PPO14]. We describe the Douglas–Rachford iteration for geodesics (case (a)), which serves
+      as the reference in Section 7. With an additional variable q = (q 0 , . . . , q N −1 ) for the weights,
+      let U = (ν, m, q),
+                                                         N −1
+                                                         X   1
+                                            F (U ) =           ⟨a(q j , mj ), 1⟩,
+                                                         j=0
+                                                             h
+                      K = U : Lmj = ∆ν j , q j = ν̄ j (0 ≤ j < N ), ν 0 , ν N prescribed ,
+                            
+
+
+643   and let ιK be the indicator of the affine set K. The iteration is
+
+                                z k+1 = z k + PK 2 proxγF (z k ) − z k − proxγF (z k ),
+                                                                           
+644                                                                                                             (47)
+
+645   where PK is the orthogonal projection onto K, the projection and the proximal map being
+646   taken for the Euclidean inner product of the arrays. The constraints defining K commute with
+647   the spatial translations, so PK is computed by the discrete Fourier transform in space and,
+648   for each frequency, a tridiagonal solve in time, diagonalized by the discrete sine transform.
+649   Since F is a sum over grid points, proxγF is computed point by point by the next lemma,
+650   with γ∆x/h in place of γ.
+
+651   Lemma 5.1 (Proximal map of the perspective). Let γ > 0 and (q̃, m̃) ∈ R2 . The minimizer
+652   of γa(q, m) + 12 (q − q̃)2 + 12 (m − m̃)2 is (0, 0) if 2γ q̃ + m̃2 ≤ 0, and otherwise (q ∗ , m̃q ∗ /(q ∗ + γ)),
+653   where q ∗ is the unique positive root of g(q) = (q − q̃)(q + γ)2 − γ2 m̃2 .
+
+
+
+                                                                20
+654   Proof. The objective is strongly convex and lower semicontinuous, so it has a unique minimizer.
+655   For fixed q > 0 the minimum over m is attained at m = m̃q/(q + γ) and equals ψ(q) =
+656   γ m̃2 /(2(q + γ)) + 12 (q − q̃)2 . The function ψ is strictly convex on (−γ, ∞), (q + γ)2 ψ ′ (q) = g(q),
+657   and ψ ′ (0) = −(2γ q̃ + m̃2 )/(2γ). If 2γ q̃ + m̃2 > 0, then ψ ′ (0) < 0, the minimum over q > 0 is
+658   attained at the unique zero q ∗ > 0 of ψ ′ , and its value is smaller than ψ(0) = 12 (q̃ 2 + m̃2 ), the
+659   value at (0, 0). Otherwise ψ is nondecreasing on [0, ∞), no q > 0 does better than (0, 0), and
+660   the points with q = 0 ̸= m have infinite value.
+
+661   The formula is [PPO14, Proposition 1]; for perspective functions in general see [CM18]. The
+662   problem min(F + ιK ) constrains the nodes only through the weights q j = ν̄ j ≥ 0: it is a
+663   relaxation of the grid problem, in which an interior node may take negative values provided
+664   its two neighboring midpoints do not. It is convex, and it has the same value as the grid
+665   problem when the latter has a minimizer with positive nodes, since such a minimizer is a local,
+666   hence global, minimizer of the relaxation. Adding to F the indicators of {ν j ≥ 0} removes
+667   the relaxation and keeps the proximal map explicit, as a clipping of the nodes; Section 7.1
+668   compares the two variants. The relaxation has a minimizer: (35) bounds the momenta on
+669   sublevel sets, the constraint then bounds the increments ∆ν j , and F is lower semicontinuous.
+670   The linear interpolation of the endpoints, with the momenta C∆ν j , lies in K and in the
+671   relative interior of the domain of F . Under these two conditions the iterates (47) converge
+672   for every γ > 0, and proxγF (z k ) converges to a minimizer [LM79], [BC11, Theorem 25.6]. In
+673   Section 7 a feasible path is extracted from an iterate by projecting each interior node on P M ,
+674   mixing it with 10−12 times the uniform density so that (39) is defined, and computing the
+675   momenta of Lemma 4.3; its value is an upper bound for G∗ .
+
+
+676   5.2    The Hessian at a path constant in time
+
+677   On K, with positive nodes, the minimum of F over the momenta is the reduced objective
+678   J, and its Hessian (43) is the Schur complement of the momentum block of the Hessian of
+679   G (Step 2 of the proof of Proposition 4.6). At a path constant in time it is explicit. For
+      ω ∈ PM let Hω be the symmetric operator on RM                               2        ∗
+680                                                      0 with ⟨Hω v, v⟩ = ∥Cv∥ω ; H1 = C C is the
+681   multiplier with symbol |p(k)|−2 . Let pmin = min1≤|k|≤K |p(k)|, pmax = max1≤|k|≤K |p(k)|, and
+682   let cond(H) denote the ratio of the largest to the smallest eigenvalue of a symmetric operator
+683   H, positive definite on the space where it is considered.
+
+684   Proposition 5.2 (Spectrum at a constant path). (i) Geodesics. Let ω ∈ PM and ν j = ω
+685       for all j, the endpoints included. On T , J ′′ (ν) = h−1 D∗ D ⊗ Hω , where D is the
+686       forward difference in time on sequences (w1 , . . . , wN −1 ) extended by w0 = wN = 0. Its
+687       eigenvalues are h−1 4 sin2 (πn/2N )λ, 1 ≤ n ≤ N − 1, λ an eigenvalue of Hω , with the
+688       eigenvectors wj = sin(πnj/N )v, and
+                                                                 π 
+                                         cond J ′′ (ν) = cot2
+                                                      
+689                                                                     cond(Hω ).                        (48)
+                                                                 2N
+690         For ω = 1, the eigenvectors are wj = sin(πnj/N )e, e a real Fourier mode of frequency
+691         k ̸= 0, and the eigenvalues are
+                                  1         πn 
+692                      λk,n =     4 sin2        |p(k)|−2 ,     1 ≤ n ≤ N − 1, 1 ≤ |k| ≤ K;              (49)
+                                  h          2N
+693         hence cond(H1 ) = (pmax /pmin )2 , that is K 2 for L = −∂x and K 4 for L = ∂xx .
+
+
+
+
+                                                          21
+694    (ii) One step of the scheme. Let ρτk = ρ = 1, f (r) = r log r − r + 1 and V = W = 0. On
+            RM      ′′
+695           0 , J (ρ) of (46) has the real Fourier modes as eigenvectors, with the eigenvalues
+696         τ −1 |p(k)|−2 + 1, and
+                                                      1 + (τ p2min )−1       1
+                                    cond J ′′ (ρ) =
+                                                
+697
+                                                              2     −1
+                                                                       <1+ 2 .
+                                                      1 + (τ pmax )       τ pmin
+
+698   Proof. (i) At a constant path ∆ν j = 0, so mj = 0, κj = 0 and ν̄ j = ω. Hence J ′′ (ν)[w, w] =
+      h−1 j ⟨Hω ∆wj , ∆wj ⟩, which is the stated tensor product. The factor D∗ D is the discrete
+            P
+699
+
+700   Dirichlet Laplacian, with eigenvectors (sin(πnj/N ))j and eigenvalues 4 sin2 (πn/2N ); the
+701   largest is 4 cos2 (π/2N ) and the smallest 4 sin2 (π/2N ), which gives (48). For ω = 1 and
+      f ∈ RM                         2                     ∗                    −2 is even in k, and
+702            0 , ⟨f ⟩1 = 0 and ∥f ∥1 = ⟨f, f ⟩, so H1 = C C; its symbol |p(k)|
+703   for the two examples |p(k)| = 2π|k| and 4π 2 k 2 . (ii) Here m = 0, κ = 0, f ′′ (1) = 1, and
+704   J ′′ (1)[w, w] = τ −1 ⟨Cw, Cw⟩ + ⟨w, w⟩; both terms are diagonal in the Fourier basis.
+
+705   For N = 64, cond1/2 = (pmax /pmin ) cot(π/128) at the uniform path equals 1.3 · 103 for
+706   L = −∂x and 3.9 · 104 for L = ∂xx when M = 63, and 2.6 · 103 and 1.6 · 105 when M = 127.
+707   In (ii) the zeroth-order term ⟨f ′′ (ρ)w, w⟩ bounds the condition number independently of M ;
+708   the geodesic problem has no such term.
+
+
+709   5.3    Small densities
+
+710   For q > 0, the Hessian of a at (q, m) has the eigenvalue 0, in the direction (q, m), and the
+711   eigenvalue (1+(m/q)2 )/q, by Step 1 of the proof of Proposition 4.6. The integrand is therefore
+712   neither strongly convex nor smooth on its domain, and the linear convergence theory of the
+713   Douglas–Rachford iteration for a strongly convex and smooth function [GB17] does not apply.
+714   For one step of the scheme the effect of a small density on the reduced Hessian is explicit.
+715   Proposition 5.3 (Curvature at small density). In case (b) with f (r) = r log r − r + 1 and
+716   V = W = 0, the largest eigenvalue of J ′′ (ρ) on RM
+                                                        0 is at least 1/(2 mini ρi ).
+                                                                                                       √
+717   Proof. By (46), J ′′ (ρ)[u, u] ≥ ⟨u2 /ρ, 1⟩. Let i minimize ρ, let l ̸= i, and let u = (δi −δl )/ 2∆x,
+718   δi being the grid function equal to 1 at xi and to 0 elsewhere. Then u ∈ RM         0 , ⟨u, u⟩ = 1, and
+         2        1
+719   ⟨u /ρ, 1⟩ = 2 (1/ρi + 1/ρl ) ≥ 1/(2ρi ).
+
+
+720   5.4    Preconditioning
+
+721   The Douglas–Rachford iteration can be run in the norm of a symmetric positive definite
+722   operator P instead of the Euclidean norm. The proximal map of F , a sum over grid points,
+723   remains a computation point by point when P is block diagonal over the grid points, and
+724   the projection onto K remains a Fourier computation when P commutes with the spatial
+725   translations. An operator with both properties has the same block at every point of a time
+726   slice, as a comparison of P σ and σP for the translation σ shows: it is constant in space,
+727   and it can act neither on the spatial frequencies, as a preconditioner of the symbol would,
+728   nor on the weights. This concerns a metric shared by the two steps; primal–dual methods
+729   that use different diagonal preconditioners for the two blocks [PC11] are not covered. A
+730   preconditioner diagonal in the Fourier basis removes the factor (pmax /pmin )2 of cond(H1 );
+731   the next proposition shows that no such preconditioner removes the effect of the weights.
+732   Proposition 5.4 (Fourier preconditioners and the weight). Let ω ∈ PM , let s =           ̸ 0 be an
+733   offset and i, i′ indices, and write a = 1/ωi , b = 1/ωi+s , a′ = 1/ωi′ , b′ = 1/ωi′ +s .
+
+                                                        22
+734       (i) For every Fourier multiplier P positive definite on RM
+                                                                   0 ,
+
+                                                                      4ab/(a + b)
+                                            cond P −1/2 Hω P −1/2 ≥
+                                                                 
+735                                                                               .                  (50)
+                                                                        a′ + b′
+
+736    (ii) At the constant path ν j = ω, the same lower bound holds for cond(P −1/2 J ′′ (ν)P −1/2 ),
+737         for every positive definite P on T that is diagonal in the basis of the vectors sin(πnj/N )e,
+738         e a real Fourier mode.
+
+739   In particular, if ω equals ε at two points at distance s and 1 at two other points at the same
+740   distance, the condition numbers are at least 1/ε.
+
+741   Proof. (i) Let B = CP −1/2 , a multiplier invertible on RM                            M
+                                                                  0 , and gi = δi − δi+s ∈ R0 . The
+742   Rayleigh quotient of P −1/2 Hω P −1/2   at B gi is ∥gi ∥ω /⟨B gi , B gi ⟩. The multiplier B −1
+                                                   −1         2     −1    −1
+
+743   commutes with the grid translations, which are isometries, and gi′ is a translate of gi ; hence
+744   the denominators at gi and gi′ are equal, and the condition number is at least ∥gi ∥2ω /∥gi′ ∥2ω .
+745   By (38) with c = 0, ∥gi′ ∥2ω ≤ ⟨gi2′ /ω, 1⟩ = ∆x(a′ + b′ ). Expanding the square in (38) and
+746   using ⟨1/ω, 1⟩ ≥ ∆x(a + b),
+                              D g2    E     ⟨gi /ω, 1⟩2               ∆x2 (a − b)2      4ab
+                                i
+747               ∥gi ∥2ω =          ,1 −               ≥ ∆x(a + b) −              = ∆x     .
+                                ω            ⟨1/ω, 1⟩                  ∆x(a + b)        a+b
+748   (ii) Such a P acts on the subspace {wj = sin(πnj/N )v : v ∈ RM       0 } as a multiplier Pn , and
+749   J ′′ (ν) acts on it as h−1 4 sin2 (πn/2N )Hω by Proposition 5.2(i). The condition number on the
+750   whole space is at least the one on this invariant subspace, and (i) applies to Pn . For ω as in
+751   the last assertion, 4ab/(a + b) = 2/ε and a′ + b′ = 2.
+
+752   The right-hand side of (50) involves two points of the same time cell: a small value paired
+753   with a value of order one gives 4ab/(a + b) ≤ 4 min{a, b}, which is bounded independently of
+754   the small value. For the weights ν̄ j of the computed diffusive peaked geodesic of Section 7
+755   (M = 63, N = 64), the largest value of the right-hand side over j, s, i, i′ is 2.5 · 103 , attained
+756   at the offset s = 25, in a cell where max ν̄ j / min ν̄ j is 2.8 · 104 (Appendix B).
+757   Propositions 5.2 and 5.4 concern the Hessian of the reduced objective, in the density variables,
+758   at one state. They identify two sources of ill-conditioning: the factor cot2 (π/2N )(pmax /pmin )2 ,
+759   which a Fourier preconditioner addresses and a metric admissible for the splitting does not,
+760   and the weight 1/ω j , which no Fourier preconditioner addresses. They are statements on a
+761   model: the Hessian of J is not the Jacobian of the Douglas–Rachford operator, and they do
+762   not bound the number of iterations. The method of Section 6 preconditions the Hessian in
+763   the logit variables of Section 6.1, to which the propositions do not apply; its spectrum at
+764   computed paths is reported in Section 7.1.
+
+
+765   6     A Newton–Krylov method and a certificate
+
+766   6.1     The exponential parametrization
+
+767   For ψ ∈ RM let
+                                                           eψ
+768                                             S(ψ) =            ∈ PM ,
+                                                         ⟨eψ , 1⟩
+769   and let S act on a family ψ = (ψ j )j∈I node by node, the prescribed nodes being kept. We
+770   write Jb = J ◦ S, and ∇ for gradients with respect to ⟨·, ·⟩ on each node.
+
+                                                          23
+771   Proposition 6.1 (Exponential parametrization). (i) S is smooth, S(ψ + c1) = S(ψ) for
+772       c ∈ R, and DS(ψ)u = ν ⊙ u − ν⟨ν, u⟩ with ν = S(ψ), ⊙ denoting the pointwise product.
+773       DS(ψ) is self-adjoint, with kernel R1 and range RM
+                                                           0 , and S is a diffeomorphism from
+774       {ψ : ⟨ψ, 1⟩ = 0} onto PM .
+775    (ii) Jb is defined and of class C 2 on the whole space.
+776    (iii) If E is convex, ∇J(ψ)
+                              b    = 0 if and only if S(ψ) minimizes J on N .
+777    (iv) inf Jb = inf N J = G∗ .
+
+778   Proof. (i) S is a quotient of smooth functions with positive denominator, invariant under
+779   ψ 7→ ψ+c1. Differentiation gives the formula for DS, which is self-adjoint since ⟨DS(ψ)u, v⟩ =
+780   ⟨ν ⊙ u, v⟩ − ⟨ν, u⟩⟨ν, v⟩ is symmetric in u, v. DS(ψ)u = 0 means u = ⟨ν, u⟩ at every point,
+781   that is u constant. Given w ∈ RM   0 , u = w/ν satisfies ⟨ν, u⟩ = 0 and DS(ψ)u = w. The
+782   inverse of S on {⟨ψ, 1⟩ = 0} is ν 7→ log ν − ⟨log ν, 1⟩1. (ii) S takes values in PM , and J is
+783   C 2 on N by Proposition 4.5. (iii) By the chain rule and (i), (∇J(ψ))
+                                                                         b    j = DS(ψ j )∇J(ν)j for
+
+784   j ∈ I, which vanishes if and only if ∇J(ν)j is constant for every j ∈ I, that is, if and only if
+785   ∇J(ν) is orthogonal to T . J is convex on the relatively open convex set N , whose tangent
+786   space is T (Proposition 4.5); a point where the gradient is orthogonal to T is therefore a
+787   minimizer, and conversely. (iv) The image of S is N , and Proposition 4.5(iii) applies.
+
+788   The parametrization introduces no critical point that is not a minimizer, and it leaves the
+789   objective and its infimum unchanged. A barrier method, as in the interior-point treatment of
+790   dynamic optimal transport [Fac+24], solves a perturbed problem instead, and a logarithmic
+791   barrier adds at a node of density νi a curvature proportional to 1/νi2 . Convexity is not
+792   preserved by S. The next proposition shows that the second-order behavior at a solution is
+793   preserved.
+794   Proposition 6.2 (Hessian at a critical point). Let ψ be a critical point of Jb and ν = S(ψ).
+795   Then Jb′′ (ψ) = DS(ψ)∗ J ′′ (ν)DS(ψ).
+
+796   Proof. By the chain rule, Jb′′ (ψ)[u, u] = J ′′ (ν)[DS(ψ)u, DS(ψ)u] + ⟨∇J(ν), D2 S(ψ)[u, u]⟩, the
+797   second term being a sum over j ∈ I. At a critical point ∇J(ν)j = cj 1 for j ∈ I, by the proof
+798   of Proposition 6.1(iii). Differentiating ⟨S(ψ j ), 1⟩ = 1 twice gives ⟨D2 S(ψ j )[uj , uj ], 1⟩ = 0, so
+799   the second term vanishes.
+
+800   We write
+801                    Jb′′ (ψ) = H+ (ψ) + R(ψ),        H+ (ψ) = DS(ψ)∗ J ′′ (ν)DS(ψ),                  (51)
+802   where R(ψ)[u, u] = ⟨∇J(ν), D2 S(ψ)[u, u]⟩. When E is convex, H+ (ψ) is positive semidefinite
+803   for every ψ, and it is the pullback of the operator studied in Section 5. The term R(ψ) is
+804   indefinite in general and vanishes at critical points. Since DS(ψ)u is of order νi at a node
+805   where νi is small, the curvature 1/νi of Proposition 5.3 contributes to H+ at order νi : a node
+806   of small density produces a stiff direction for J and a flat direction for J.
+                                                                                  b If a minimizer
+807   of the grid problem has a vanishing entry, it is the limit of S(ψ) as the corresponding logit
+808   tends to −∞, and no finite ψ attains it.
+809   The gradient of Jb does not measure optimality uniformly. By Proposition 6.1(i), for j ∈ I,
+                                         j    j        j         j j           
+810                               (∇J(ψ))i = νi (∇J(ν))i − ⟨∇J(ν) , ν ⟩ .                               (52)
+                                    b
+
+811   The parenthesis is the defect of stationarity of J at the point xi , measured against a constant
+812   multiplier, and it is multiplied by the density of that point. A defect of order one at a point
+
+                                                        24
+813   where νij = 10−8 enters the gradient at size 10−8 . A bound of the error on the value by the
+814   gradient would require a lower bound on the curvature, and the smallest eigenvalue in (49)
+815   tends to zero as M and N grow. The certificate of Section 6.3 bounds that error directly.
+
+
+816   6.2    The Newton–Krylov method
+
+817   The method minimizes Jb on the quotient by the constants of each free logit; in practice the
+818   gradient and the Krylov vectors are projected on {⟨uj , 1⟩ = 0, j ∈ I}. A product with Jb′′ (ψ)
+819   is obtained by automatic differentiation of ∇J.
+                                                   b A product with H+ (ψ) is computed from (43)
+820
+                             j   j
+      with the coefficients ω , κ and ν frozen. Each product costs a fixed number of fast Fourier
+821   transforms and pointwise products per time cell, that is O(N M log M ) operations.
+822   Proposition 6.3 (Inverse of the weighted Gram operator). Let ω ∈ RM have positive entries,
+823   and let H be the symmetric operator on RM                      2
+                                               0 with ⟨Hv, v⟩ = ∥Cv∥ω . Then H is invertible on
+      RM         −1 = LM L∗ , where M is the multiplication by ω.
+824     0 and H           ω            ω
+
+
+825   Proof. Let r = 1/ω and W f = f /ω − r⟨r, f ⟩/⟨r, 1⟩ for f ∈ RM . By (38), ∥f ∥2ω = ⟨W f, f ⟩; W
+      is self-adjoint, maps RM into RM                                           ∗                  M
+826                                   0 , vanishes on the constants, and H = C W C. For u ∈ R0 ,
+827
+                                                                M          ∗       M
+      ⟨r, Mω u⟩ = ⟨u, 1⟩ = 0, hence W Mω u = u. Let g ∈ R0 , u = L g ∈ R0 and v = Mω u.
+828   Since L vanishes on the constants and CL is the identity on RM   0 , CLv = v − ⟨v, 1⟩1. Hence
+829   HLMω L∗ g = C ∗ W (v − ⟨v, 1⟩1) = C ∗ W Mω u = C ∗ L∗ g = (LC)∗ g = g. Thus H is onto, hence
+830   invertible, and H −1 = LMω L∗ .
+
+831   At zero momentum, each time cell of (43) contributes such an operator applied to ∆wj . The
+832   inverse LMω L∗ is a product of two multipliers and a pointwise multiplication; it inverts each
+833   cell exactly but does not invert the coupling between cells. The preconditioner used in the
+834   computations is instead a space–time multiplier, diagonal in the basis of Proposition 5.2(i).
+835   In the Euclidean coordinates of the logits, its eigenvalue for the spatial frequency k and the
+836   temporal frequency n is
+                  1             πn                             πn       ∆x          πn′ 
+      ϖk,n = ∆x        4 sin2            |p(k)|−2 +2hJ(ν) cos2             +10−3 max
+                                                                                  4 sin2         |p(k ′ )|−2 .
+                   h        2N                             2N            k ,n h   ′ ′      2N
+837                                                                                                      (53)
+838   The first term is ∆xλk,n , the Euclidean form of (49): it is exact at the constant path. The
+839   second term is the contribution of the terms h2 κj (wj + wj+1 ) of (45) when the cross terms are
+840   dropped, the densities are replaced by one and ν̄ j (κj )2 by its space–time mean, which equals
+841   2J(ν); the average in time 12 (wj + wj+1 ) has the eigenvalues cos2 (πn/2N ) in the sine basis.
+842   The last term is a constant, the value used in all runs; it bounds the amplification of the
+843   modes with the smallest first term. One application costs O(N M log(N M )) operations. As a
+844   multiplier, (53) addresses the factor (pmax /pmin )2 cot2 (π/2N ) of (48) and, by Proposition 5.4,
+845   not the weights.
+846   Algorithms 1 and 2 give the method. The initial path is the linear interpolation of the
+847   endpoints, except for the Wasserstein peaked and box pairs of Section 7.1, which start from a
+848   translation of the initial datum. The global phase takes a step computed from the positive
+849   model H+ , with an Armijo line search; the local phase takes the full step computed from the
+850   exact Hessian. Both inner solves are preconditioned conjugate gradient iterations stopped at
+851   the relative residual
+                                 ηk = max ηmin , min{10−1 , ∥gk ∥/∥g0 ∥} ,
+                                         
+852                                                                                             (54)
+853   where gk is the projected gradient at the kth iterate. The iteration stops when
+854   (h∆x)−1 ∥gk ∥∞ ≤ εg , gk being here the vector of partial derivatives with respect to
+855   the logits: Jb is a Riemann sum whose terms carry the cell volume h∆x.
+
+                                                           25
+      Algorithm 1 Global–local Newton–Krylov method for Jb
+       1: ψ ← logarithm of an initial path, projected; ϑ ← 1; local ← false
+       2: for k = 0, 1, . . . , kmax do
+       3:    g ← projected gradient of Jb at ψ
+       4:    stop if (h∆x)−1 ∥g∥∞ ≤ εg
+       5:    update H+ and the preconditioner (53) at ψ; η ← ηk of (54); accepted ← false
+       6:    if local or ∥g∥/∥g0 ∥ ≤ ϑ then
+       7:        (ψ, local, accepted) ← ExactStep(ψ, g, η)
+       8:        if not local then ϑ ← 41 ∥g∥/∥g0 ∥
+       9:    end if
+      10:    if not accepted then
+      11:        ψ ← GlobalStep(ψ, g, η); stop if the line search fails
+      12:    end if
+      13: end for
+      14: return S(ψ) and Certify(S(ψ))
+
+
+
+      Algorithm 2 Procedures called by Algorithm 1
+       1: procedure ExactStep(ψ, g, η)
+       2:     p ← preconditioned conjugate gradient for Jb′′ (ψ)p = −g, relative residual η
+       3:     return (ψ, false, false) if it meets a direction of nonpositive curvature
+       4:     pred ← −⟨g, p⟩ − 12 ⟨Jb′′ (ψ)p, p⟩; return (ψ, false, false) if pred ≤ 0
+       5:     r ← (J(ψ)
+                     b       b + p))/pred; return (ψ, false, false) if r ≤ 10−4
+                         − J(ψ
+       6:     return (ψ + p, [the solve converged and r > 3/4], true)
+       7: end procedure
+       8: procedure GlobalStep(ψ, g, η)
+       9:     p ← preconditioned conjugate gradient for H+ (ψ)p = −g, relative residual η
+      10:     if it meets nonpositive curvature or ⟨g, p⟩ ≥ 0 then p ← −(preconditioner)−1 g
+      11:     t ← 1; halve t, at most 30 times, until J(ψb + tp) ≤ J(ψ) b     + 10−4 t⟨g, p⟩
+      12:     return ψ + tp
+      13: end procedure
+      14: procedure Certify(ν)
+      15:     m ← momenta (39); JUB ← J(ν)
+      16:     χ ← solution of L∗ χj = −κj with κj of (42)
+      17:     for γ = 103 , 104 , . . . , 109 do
+      18:         from the best χ so far, maximize Dγ of (58); keep the result if it increases D of
+          (56)
+      19:     end for
+      20:     return JUB and DLB = D(χ)
+      21: end procedure
+
+
+
+856   In the local phase the iteration is an inexact Newton method for the equation ∇Jb = 0 on the
+857   quotient space, with the forcing terms (54) [DES82]. The method, for a more general class of
+858   dynamic transport problems, is also studied in [BBV26].
+859   Proposition 6.4 (Local convergence). Let E be of class C 3 on PM          I , and let ψ ∗ be a critical
+
+860   point of Jb such that J ′′ (S(ψ ∗ )) is positive definite on T . There are δ > 0 and C such that, if
+861   ∥ψk − ψ ∗ ∥ ≤ δ on the quotient and pk satisfies ∥Jb′′ (ψk )pk + ∇J(ψ  b k )∥ ≤ ηk ∥∇J(ψ
+                                                                                             b k )∥, then
+
+                              ∥ψk + pk − ψ ∗ ∥ ≤ C ∥ψk − ψ ∗ ∥ + ηk ∥ψk − ψ ∗ ∥.
+                                                                       
+862
+
+
+
+
+                                                        26
+863   Proof. By Proposition 6.2 and Proposition 6.1(i), Jb′′ (ψ ∗ ) is positive definite on the quotient,
+864   since DS(ψ ∗ ) maps the quotient of each free logit bijectively onto RM       0 . The map F = ∇J
+                                                                                                             b
+865
+                   2       ∗                   3
+      is of class C near ψ , because J is C on N by Proposition 4.5(i). Choose δ such that, on
+866   the ball of radius δ around ψ ∗ , ∥F ′ (ψ)−1 ∥ ≤ 2∥F ′ (ψ ∗ )−1 ∥, ∥F ′ (ψ)∥ ≤ 2∥F ′ (ψ ∗ )∥, and F ′ is
+867   Lipschitz with constant ℓ. Write e = ψk − ψ ∗ and r = F ′ (ψk )pk + F (ψk ). Since F (ψ ∗ ) = 0,
+
+                         ψk + pk − ψ ∗ = F ′ (ψk )−1 F ′ (ψk )e − F (ψk ) + F (ψ ∗ ) + r ,
+                                                                                        
+868
+
+
+
+869   with ∥F ′ (ψk )e − F (ψk ) + F (ψ ∗ )∥ ≤ 2ℓ ∥e∥2 and ∥r∥ ≤ ηk ∥F (ψk )∥ ≤ 2ηk ∥F ′ (ψ ∗ )∥∥e∥. This
+870   gives the estimate with C = 2∥F ′ (ψ ∗ )−1 ∥ max{ℓ/2, 2∥F ′ (ψ ∗ )∥}.
+
+871   With (54), ηk ≤ ∥gk ∥/∥g0 ∥ ≤ C ′ ∥ψk − ψ ∗ ∥ as long as the floor ηmin is not active, and the
+872   convergence is quadratic; once ∥gk ∥/∥g0 ∥ < ηmin , it is linear with the factor Cηmin , provided
+873   Cηmin < 1 (compare [DES82, Theorem 2.3 and Corollary 3.5]). The proposition assumes a
+874   critical point, hence a minimizer of the grid problem with positive nodes (Proposition 6.1), a
+875   positive definite J ′′ there, and iterates in the local phase near it. None of these is proved
+876   for the geodesic problem, and in the runs of Section 7.1 the local phase is entered at most
+877   four times per run: the method as run is mostly a sequence of preconditioned, truncated
+878   Gauss–Newton steps with a line search.
+
+
+879   6.3    Certificates
+
+880   Consider first the geodesic problem, case (a), with nonnegative interior nodes. For multipliers
+881   χ = (χ0 , . . . , χN −1 ) ∈ (RM )N let
+
+                                          h  ∗ k−1 2           
+882                 Rk = χk − χk−1 −         (L χ ) + (L∗ χk )2            (1 ≤ k ≤ N − 1),              (55)
+                                          4
+883   the squares being taken pointwise, and
+                                                                   −1
+                        D      h ∗ 0 2 0 E D N −1 h ∗ N −1 2 N E NX
+884           D(χ) = χ0 −        (L χ ) , ν − χ  + (L χ   ) ,ν  +      min Rik .                         (56)
+                               4                  4               k=1
+                                                                      0≤i<M
+
+
+885   Proposition 6.5 (Certificate for geodesics). For every χ and every feasible pair (ν, m),
+886   D(χ) ≤ G∗ ≤ G(ν, m). Moreover G∗ = maxχ D(χ), the maximum being attained.
+
+      Proof. Let L(ν, m, χ) = G(ν, m) + j ⟨χj , Lmj − ∆ν j ⟩, for interior nodes in P M and the
+                                              P
+887
+
+888   prescribed endpoints. For r ≥ 0 and s ∈ R, minµ∈R {a(r, µ)/h + sµ} = − h2 rs2 , attained
+889   at µ = −hrs. Applied at each point with r = ν̄ij and s = (L∗ χj )i , this gives minm L =
+             h    ∗ j 2 j      j+1 ⟩ − ⟨χj , ν j+1 − ν j ⟩ . This expression is affine in each node; the
+        j − 4 ⟨(L χ ) , ν + ν
+      P
+890
+
+891   coefficient of the interior node ν k is Rk , and the endpoint terms are the first two terms
+892   of (56). The minimum of ⟨Rk , ν⟩ over ν ∈ P M is mini Rik , attained at ν = δi /∆x. Hence
+893   D(χ) = inf ν,m L(ν, m, χ). For a feasible pair the multiplier term vanishes, so D(χ) ≤ G(ν, m),
+894   and taking the infimum gives D(χ) ≤ G∗ .
+      For the second assertion, let f0 (ν, m) = j h−1 A(ν̄ j , mj ) on the convex set C of pairs with
+                                                   P
+895
+
+896   interior nodes in P M and f0 < ∞. The relative interior of C contains the pairs whose
+897   interior nodes are positive. The linear interpolation of the endpoints with the momenta C∆ν j
+898   satisfies the affine constraints Lmj = ∆ν j and lies in that relative interior, and G∗ is finite
+899   (Lemma 4.2). The constraints being linear, [Roc70, Corollary 28.2.2] gives a Kuhn–Tucker
+900   vector χ∗ , that is G∗ = inf C L(·, ·, χ∗ ) = D(χ∗ ).
+
+
+                                                        27
+901   Adding a constant cj to each χj does not change D: the nodes have unit mass, so the first
+                                                          P −1
+902   two terms change by c0 − cN −1 and the last by N      k=1 (ck − ck−1 ) = cN −1 − c0 . The function
+903   D discretizes the dual of (11): for every admissible   pair andR every smooth  ζ on [0, 1] × T with
+      ∂t ζ + 12 (L∗ ζ)2 ≤ 0, Young’s inequality gives dt
+                                                      d R
+                                                          ζ(t) dµt = ∂t ζ dµt + L∗ ζ dmt ≤ A(µt , mt ),
+                                                                                R
+904
+
+905   hence                                        Z             Z
+906                                 EL (µ0 , µ1 ) ≥ ζ(1) dµ1 − ζ(0) dµ0 ,
+                                                  T              T
+
+907   and Rk ≈ −h(∂t ζ + 12 (L∗ ζ)2 ) at tk with ζ(tj ) ≈ −χj . A discrete multiplier interpolated in
+908   time and corrected into a smooth subsolution would bound EL itself from below; we do not
+909   construct it. For one step of the scheme with the Boltzmann entropy and V = W = 0, the
+910   same computation gives a smooth dual function.
+
+911   Proposition 6.6 (Certificate for one step). In case (b) with f (r) = r log r − r + 1 and
+912   V = W = 0, let
+                                               D      τ        E
+913                    Dτ (χ) = ⟨χ, ρτk ⟩ − log exp χ + (L∗ χ)2 , 1          (χ ∈ RM ).              (57)
+                                                       2
+914   Then Dτ (χ) ≤ G∗ ≤ G(ν, m) for every χ and every feasible pair, and G∗ = maxχ Dτ (χ).
+
+915   Proof. On P M , ⟨f (ν), 1⟩ = ⟨ν log ν, 1⟩. Minimizing τ1 A(ν, m) + ⟨ν log ν, 1⟩ + ⟨χ, Lm − ν + ρτk ⟩
+916   over m as in the previous proof leaves ⟨ν log ν, 1⟩ − ⟨s, ν⟩ + ⟨χ,ρτk ⟩ with s = χ + τ2 (L∗ χ)2 .
+917   By the Gibbs variational principle, minν∈P M ⟨ν log ν, 1⟩ − ⟨s, ν⟩ = − log⟨es , 1⟩, attained at
+918   ν = es /⟨es , 1⟩. Weak duality follows as before. The pair ν = ρτk , m = 0 is feasible and lies in
+919   the relative interior of the domain, and [Roc70, Corollary 28.2.2] gives strong duality.
+
+920   For one step, the strict convexity of the entropy also bounds the distance to the minimizer.
+
+921   Corollary 6.7 (Certified step). Under the assumptions of Proposition 6.6, let ν ∗ be the node
+922   of the minimizer. For every feasible pair (ν, m) and every χ, 12 ⟨|ν 1 −ν ∗ |, 1⟩2 ≤ G(ν, m)−G∗ ≤
+923   G(ν, m) − Dτ (χ).
+
+924   Proof. The node ν ∗ is positive (Section 4.1). Write G = T + H on the nodes, with T the
+925   reduced transport term, convex and differentiable at ν ∗ , and H(ν) = ⟨ν log ν, 1⟩. Optimality
+926   gives ∇T (ν ∗ )+log ν ∗ +1 = λ1 for a constant λ. For ν ∈ P M , convexity of T and ⟨ν −ν ∗ , 1⟩ = 0
+927   give G(ν)−G(ν ∗ ) ≥ H(ν)−H(ν ∗ )−⟨log ν ∗ +1, ν −ν ∗ ⟩ = ⟨ν log(ν/ν ∗ ), 1⟩, the relative entropy
+928   of the probability vectors ∆x ν and ∆x ν ∗ , which is at least 12 ⟨|ν − ν ∗ |, 1⟩2 by Pinsker’s
+929   inequality. The value G(ν, m) is at least J(ν), and G∗ ≥ Dτ (χ).
+
+930   In the computations, Dτ is maximized by a quasi-Newton method from the multiplier defined
+931   by L∗ χ = −κ. The function D of (56) is concave and non-smooth. It is maximized through
+932   the smoothed functions Dγ obtained by replacing each mini Rik by
+                                   M −1
+                              1             k
+                                               h          log M          i
+                                        e−γRi ∈ min Rik −
+                                   X
+933                          − log                              , min Rik ,                          (58)
+                              γ    i=0
+                                                 i          γ      i
+
+
+934   for the increasing sequence of γ of Algorithm 2. The initial multipliers satisfy L∗ χj = −κj :
+935   with this choice, the minimizing momentum −hν̄ j L∗ χj of the proof of Proposition 6.5 is the
+936   momentum mj of the computed path. The reported lower bound is the value of the exact
+937   function D, evaluated after each stage; the smoothing enters only the maximization. The
+938   reported relative gap is (JUB − DLB )/JUB , where JUB = J(ν) is the value of the computed
+939   path. It bounds the relative error on the value of the grid problem, independently of the
+
+                                                      28
+940   gradient. We call a value certified when such a bracket is reported; both ends are evaluated
+941   in double precision, without interval arithmetic, so rounding errors are not bounded. The
+942   bracket bounds the value, not the distance between paths, and it says nothing about the
+943   distance to the continuous problem. The error log M/γ of (58) is per time cell, so the schedule
+944   of γ must grow with N and with the inverse of the value to be bracketed.
+
+
+945   7     Numerical results
+
+946   All computations are in double precision (PyTorch 2.6.0). The code writes the constraint
+947   with the opposite sign convention (Appendix B); values are unaffected, and the fields shown
+948   below follow the convention of this paper. A value is certified in the sense of Section 6.3.
+
+
+949   7.1   Geodesics with certified values
+
+950   Three pairs of endpoints are used, each datum being a nonnegative function plus the constant
+951   10−2 , normalized to unit mass. Peaked: exp(−dT (x, 0.25)2 /(2σ 2 )), σ = 0.025, sent to the
+952   same function centered at 0.75; the function is smooth up to an error of order e−200 at the
+953   antipode of its centre. Box: the indicator of [0.20, 0.40] sent to that of [0.60, 0.80]. Diffuse:
+954   exp(−(x − 0.5)2 /(2σ 2 )) on [0, 1), σ = 0.20, sent to the same function with σ = 0.10; on T
+955   the first has a kink at x = 0, with slopes ±0.55 before normalization, and the second a kink
+956   of slopes ±0.19. The grid is M = 63, N = 64. Algorithm 1 is run with kmax = 160, at
+957   most 400 conjugate-gradient iterations per inner solve, ηmin = 10−7 , and the stopping test
+958   ∥gk ∥∞ ≤ 10−8 on the partial derivatives, that is εg = 10−8 N M ; the certificate uses at most
+959   500 iterations of a limited-memory quasi-Newton method per smoothing stage. Table 1 gives
+960   the results.
+
+            operator    case             JUB                  DLB           rel. gap    outer    exact     products
+                                                  −2                 −2           −5
+            −∂x         peaked      8.595940 · 10       8.595731 · 10      2.4 · 10     160          4        58 823
+            −∂x         box         6.505132 · 10−2     6.435832 · 10−2    1.1 · 10−2   160          1        46 269
+            −∂x         diffuse     3.531298 · 10−3     3.531072 · 10−3    6.4 · 10−5    4           2           694
+            ∂xx         peaked      1.533851 · 10−3     1.533713 · 10−3    9.0 · 10−5   117          1        41 085
+            ∂xx         box         1.680451 · 10−3     1.679785 · 10−3    4.0 · 10−4   144          2        43 973
+            ∂xx         diffuse     6.321705 · 10−5     6.305976 · 10−5    2.5 · 10−3    6           0         1 835
+
+             operator     case        primal time      certificate time   final ∥g∥∞    stopped by         min ν
+                                                                                 −8
+             −∂x          peaked         17.2 s             5.1 s         4.4 · 10        kmax           3.0 · 10−2
+             −∂x          box            14.0 s             5.9 s         1.0 · 10−5      kmax           5.0 · 10−4
+             −∂x          diffuse         0.5 s             5.4 s         4.7 · 10−9       εg            3.9 · 10−2
+             ∂xx          peaked         12.7 s             4.9 s         9.3 · 10−9        εg           3.0 · 10−5
+             ∂xx          box            13.0 s             4.9 s         9.4 · 10−9        εg           1.1 · 10−5
+             ∂xx          diffuse        0.6 s              4.8 s         6.8 · 10−9        εg           8.2 · 10−3
+
+      Table 1: Algorithm 1 at M = 63, N = 64, four threads. Top: the bracket [DLB , JUB ] of
+      Proposition 6.5, the relative gap, the numbers of outer iterations, of exact (local-phase) steps
+      and of Hessian–vector products. Bottom: the times of the primal solve and of the certificate,
+      the final projected gradient, the stopping criterion, and the smallest interior node.
+
+961   The local phase is entered at most four times per run. In the iteration logs, the inner solves
+962   of the global phase stop at the cap of 400 conjugate-gradient iterations at all but one of the
+963   printed iterations from k = 40 on, for the peaked and box pairs of both operators. For ∂xx
+
+
+                                                               29
+964   and the peaked pair, J(νk ) − JUB is 1.1 · 10−7 at k = 20 and 6.1 · 10−10 at k = 100, while
+965   JUB −DLB = 1.4·10−7 : after twenty iterations the bracket is limited by the dual maximization.
+966   The inner solves are explained by the spectra at the computed paths, obtained by assembling
+967   the operators on the quotient space (3906 unknowns). For ∂xx and the peaked pair, the
+968   positive model H+ has its eigenvalues in [1.3 · 10−15 , 0.15], and the operator preconditioned
+969   by (53) in [1.6 · 10−11 , 1.7 · 103 ]: both condition numbers are 1.1 · 1014 . The three smallest
+970   eigenvectors of H+ carry 98 % of their weight on the 41 nodes, out of 3969, where ν < 10−3 .
+971   In the density variables, J ′′ has its eigenvalues in [1.4 · 10−9 , 0.34] on T : it is positive definite
+972   at this path, with the condition number 2.4 · 108 . For the diffuse pair the condition numbers
+973   of H+ without and with the preconditioner are 4.4 · 108 and 1.2 · 108 , and for −∂x and the
+974   peaked pair 1.0 · 108 and 4.4 · 107 . The preconditioner, a multiplier, does not reach the flat
+975   directions created by the small densities (Section 6.1 and Proposition 5.4).
+976   For −∂x and the peaked pair, the displacement is antipodal: the two arcs from 0.25 to 0.75
+977   have equal length, and the computed geodesic splits the bump into two halves that move in
+978   opposite directions, with maxima at 0.175 and 0.333 at t = 0.125 and at 0 and 0.49 at t = 12 ;
+979   the arc [ 14 , 43 ) carries the mass 0.499 at t = 12 . The initial path of this run, a translation of
+980   the bump along one arc, has the value 0.105, against 0.0860. For −∂x and the box pair, the
+981   run stops at kmax with the gap 1.1 · 10−2 : the data are discontinuous, and the computed field
+982   oscillates, with up to 12 sign changes per time cell.
+983   Table 2 compares the method with the Douglas–Rachford iteration (47) on the peaked pair,
+984   with the step sizes γ = 204.8 for −∂x and γ = 409.6 for ∂xx , the initial paths of Table 1, and
+985   2.5 · 104 iterations, which take longer than the corresponding Newton–Krylov solves. The
+986   value of the splitting is the smallest value of the feasible paths extracted every 100 iterations
+987   (Section 5.1); both methods are measured against the lower bound of Table 1. For ∂xx the
+988   interior nodes of the splitting iterate take negative values, down to −1.1 · 10−2 , and their
+989   projection on P M moves them by 3.3 · 10−3 . Table 3 gives the decay of the gap, and Table 4
+990   its dependence on the step size, for runs started from the linear interpolation of the endpoints.
+
+            operator    method                feasible value     residual      rel. gap      time       min. node
+                                                          −2            −8            −5
+            −∂x         Newton–Krylov        8.595940 · 10       4.4 · 10      2.4 · 10      17.2 s      3.0 · 10−2
+            −∂x         Douglas–Rachford     8.613500 · 10−2     1.2 · 10−3    2.1 · 10−3    19.1 s      1.5 · 10−2
+            ∂xx         Newton–Krylov        1.533851 · 10−3     9.3 · 10−9    9.0 · 10−5    12.7 s     3.0 · 10−5
+            ∂xx         Douglas–Rachford     1.694021 · 10−3     3.1 · 10−2    9.5 · 10−2    19.2 s     −1.1 · 10−2
+
+      Table 2: The peaked pair at M = 63, N = 64. “Residual” is the final projected gradient for
+      Newton–Krylov and the relative fixed-point residual ∥z k+1 − z k ∥/∥z 1 − z 0 ∥ for the splitting.
+      The last column is the smallest interior node; for the splitting, before projection.
+
+                  operator   k = 1500        3000         6000         12000         24000       exponent
+                                    −2            −2            −2            −3            −3
+                  −∂x        6.9 · 10      3.9 · 10     1.9 · 10     7.4 · 10      2.2 · 10           −1.58
+                  ∂xx        6.7 · 10−1    6.7 · 10−1   4.3 · 10−1   1.9 · 10−1    1.0 · 10−1         −1.03
+
+      Table 3: Douglas–Rachford on the peaked pair (the runs of Table 2): the smallest certified
+      relative gap reached after k iterations, and the exponent of a power law fitted for k ≥ 5000.
+
+991   Over the step sizes tested, the smallest gap of the splitting after 2.5 · 104 iterations is 2.3 · 10−2
+992   for ∂xx , at γ = 1638.4, and 1.6 · 10−4 , at γ = 1638.4, for −∂x ; imposing the nonnegativity of
+993   the nodes does not improve it. For ∂xx the gap is divided by 1.6 to 2.2 when the number
+994   of iterations is doubled, and by 1.8 to 3.3 for −∂x . The comparison uses no acceleration or
+995   restart, on one grid. The method of Section 6 reaches gaps of 9.0 · 10−5 and 2.4 · 10−5 on this
+
+                                                           30
+                     1            1
+         γ/γ0        4            2
+                                                1              2              4               8            16            32
+                         −2           −3            −3             −3              −4             −4             −4
+         −∂x     2.2 · 10     8.3 · 10      3.2 · 10     1.1 · 10        2.9 · 10         1.6 · 10     6.8 · 10           —
+         ∂xx     2.6 · 10−1   1.7 · 10−1    9.5 · 10−2   3.8 · 10−2      2.3 · 10−2       1.3 · 10−1   7.0 · 10−1     7.3 · 10−1
+
+       Table 4: Douglas–Rachford on the peaked pair, 2.5 · 104 iterations from the linear interpolation
+       of the endpoints: certified relative gap as a function of the step size, with γ0 = 204.8 for −∂x
+       and γ0 = 409.6 for ∂xx . With the nonnegativity of the nodes imposed in the proximal map
+       (Section 5.1), the gap at γ = γ0 is 3.2 · 10−3 for −∂x and 6.7 · 10−1 for ∂xx .
+
+
+ 996   pair in comparable times.
+
+
+ 997   7.2      How a diffusive geodesic exchanges mass
+
+ 998   Figure 1 shows the six paths of Table 1, and Fig. 2 the field κj = mj /(hν̄ j ) of (42), a velocity
+ 999   for −∂x and a signed diffusivity for ∂xx . For ∂xx the flux of mass is −∂x m, not m, and a
+1000   peak is not transported: the initial concentration spreads where it stands and the final one
+1001   forms where it stands. In every time cell of the three diffusive paths, κj changes sign exactly
+1002   twice. Two sign changes at least are forced, since ⟨κj , 1⟩ = 0 by (40). For the peaked and
+1003   box pairs they separate an arc containing the initial concentration, where κj > 0, from an
+1004   arc containing the final one, where κj < 0; for the diffuse pair, where both concentrations are
+1005   centered at 21 , κj < 0 around the centre and κj > 0 near x = 0 (Figs. 2 and 3).
+1006   The sign changes occur where the density is smallest. For the peaked pair, the density at the
+1007   node preceding a sign change is, in the median, the third smallest of its time cell, at every
+1008   resolution M = 31, 63, 127, 255 of Table 6; for the diffuse pair this holds from M = 63 on
+1009   (Table 5 gives the six paths of Table 1). This is consistent with (39): the constant cj is a
+1010   mean of C∆ν j weighted by 1/ν̄ j , a weight concentrated where the density is small, so that
+1011   mj = C∆ν j + cj 1 is small there. For L = ∂xx , C maps measures to Lipschitz functions, so a
+1012   sign change of κj = mj /(hν̄ j ) that remains a jump as the grid is refined forces ν̄ j to vanish at
+1013   the jump. The computed κj changes sign between two neighboring nodes at every resolution
+1014   (Fig. 3), while its distribution is stable to three digits (Table 6); the smallest density of
+1015   the computed paths, between 1.6 · 10−6 and 4.9 · 10−6 for the peaked pair, depends on the
+1016   accuracy of the solve and shows no trend. These observations are consistent with minimizers
+1017   that vanish at isolated points, which the grid problem cannot represent with positive nodes
+1018   (Remark 4.4); we have not proved or disproved it.
+
+                                                         ∂xx                                 −∂x
+                                             peaked      box        diffuse   peaked         box       diffuse
+                          median rank         3.2 %      3.2 %       3.2 %    49.2 %        41.1 %     50.8 %
+                          90th percentile     6.5 %      9.7 %      40.3 %    81.1 %        72.6 %     100 %
+                          median |κ|          0.054      0.059      0.011         0.245     0.252      0.099
+                          90th percentile     0.081      0.104      0.021         0.441     0.380      0.159
+                          max |κ|             0.148      0.207      0.051         0.519     0.780      0.162
+
+       Table 5: Top: rank, within its time cell, of the density ν̄ j at the node preceding a sign change
+       of κj , 0 % being the smallest density of the cell; with M = 63, 3.2 % is the third smallest.
+       Bottom: distribution of |κ|. The six paths of Table 1.
+
+
+
+
+                                                                   31
+                         W2, peaked                                          W2, creneau                                       W2, diffuse
+    1.0                                            1.0                                                                                                  0.5
+    0.8                                            0.5                                                 0
+                                                                                                                                                        0.0
+    0.6                                            0.0                                                      1
+                                                                                                                                                         0.5
+t
+
+
+
+
+    0.4                                                 0.5
+                                                                                                            2
+    0.2                                                 1.0                                                                                              1.0
+                                                                                                            3
+    0.0                                                 1.5
+                       diffusive, peaked                                  diffusive, creneau                                diffusive, diffuse
+    1.0                                            1                                                                                                    0.5
+                                                                                                       0
+    0.8                                            0                                                                                                    0.0
+                                                                                                            1
+    0.6                                                 1                                                                                                0.5
+                                                                                                            2
+                                                        2
+t
+
+
+
+
+    0.4                                                                                                                                                  1.0
+                                                                                                            3
+                                                        3
+    0.2                                                                                                                                                  1.5
+                                                                                                            4
+                                                        4
+    0.0                                                                                                                                                  2.0
+          0.0   0.2      0.4        0.6     0.8               0.0   0.2       0.4       0.6     0.8             0.0   0.2      0.4       0.6     0.8
+                               x                                                    x                                                x
+
+
+                Figure 1: The six paths of Table 1, log10 ν; top row −∂x , bottom row ∂xx .
+
+
+
+
+                        W2, peaked                                          W2, creneau                                       W2, diffuse
+    1.0                                                                                                                                                0.15
+                                                  0.4                                                 0.4
+    0.8                                                                                                                                                0.10
+                                                  0.2                                                 0.2
+                                                                                                                                                       0.05
+    0.6
+                                                  0.0                                                 0.0                                              0.00
+t
+
+
+
+
+    0.4
+                                                                                                                                                        0.05
+                                                   0.2                                                 0.2
+    0.2                                                                                                                                                 0.10
+                                                   0.4                                                 0.4                                              0.15
+    0.0
+                      diffusive, peaked                                   diffusive, creneau                                diffusive, diffuse
+    1.0                                           0.10                                                                                                 0.03
+                                                                                                      0.10                                             0.02
+    0.8
+                                                  0.05
+                                                                                                      0.05                                             0.01
+    0.6
+                                                  0.00                                                0.00                                             0.00
+t
+
+
+
+
+    0.4
+                                                                                                       0.05                                             0.01
+                                                   0.05
+    0.2                                                                                                                                                 0.02
+                                                                                                       0.10
+    0.0                                            0.10                                                                                                 0.03
+          0.0   0.2      0.4       0.6     0.8                0.0   0.2      0.4        0.6    0.8              0.0   0.2      0.4       0.6     0.8
+                               x                                                    x                                                x
+
+
+Figure 2: The field κj = mj /(hν̄ j ) of the six paths, with its zero level in black. The color
+scale of each panel is saturated at the 98th percentile of |κ|.
+
+
+
+
+                                                                                    32
+                  diffusive, peaked                                   diffusive, creneau                                 diffusive, diffuse
+                                                                                            t = 0.13     0.03                    t = 0.13
+                                                    0.10                                    t = 0.51                             t = 0.51
+   0.05                                                                                     t = 0.88
+                                                                                                         0.02
+                                                                                                                                 t = 0.88
+                                                    0.05
+                                       t = 0.13
+   0.00                                t = 0.51     0.00                                                 0.01
+                                       t = 0.88
+                                                    0.05                                                 0.00
+   0.05
+                                                    0.10                                                 0.01
+      0.0   0.2     0.4       0.6     0.8     1.0      0.0      0.2     0.4       0.6      0.8     1.0      0.0    0.2     0.4       0.6      0.8   1.0
+                          x                                                   x                                                  x
+
+
+              Figure 3: Sections of κ at three times for the three diffusive paths.
+
+
+
+
+                   case                                      M = 31               M = 63           M = 127        M = 255
+                   peaked           median |κ|                 0.0534            0.0537              0.0537         0.0537
+                                    90th percentile            0.0804            0.0807              0.0810         0.0808
+                                    max |κ|                     0.148             0.148               0.148         0.148
+                                    median rank                 5.0 %             3.2 %              1.6 %          0.8 %
+                                    min ν                    1.9 · 10−6        3.0 · 10−6          4.9 · 10−6     1.6 · 10−6
+                   box              median |κ|                 0.0597            0.0595              0.0595         0.0594
+                                    90th percentile            0.1051            0.1043              0.1049         0.1050
+                                    max |κ|                     0.204             0.207               0.205         0.206
+                                    median rank                 6.7 %             3.2 %              1.6 %          0.8 %
+                                    min ν                    1.8 · 10−6        5.7 · 10−7          1.4 · 10−6     1.9 · 10−6
+                   diffuse          median |κ|                 0.0113            0.0113              0.0113         0.0113
+                                    90th percentile            0.0212            0.0212              0.0211         0.0212
+                                    max |κ|                     0.052             0.051               0.051         0.051
+                                    median rank                10.0 %            3.2 %               1.6 %          0.8 %
+                                    min ν                    2.6 · 10−4        1.7 · 10−4          2.7 · 10−4     4.1 · 10−4
+
+Table 6: The diffusive cases on four grids at N = 64, computed with the settings of Table 8
+(Section 7.3): distribution of |κ|, median rank of the density at the sign changes (as in
+Table 5), and smallest interior node.
+
+
+
+
+                                                                       33
+1019   7.3   Refinement
+
+1020   A test with a known answer. For u ∈ RM          0 and small ε, the grid problem from 1 to 1 + εu
+                        2
+       has the value ε2 ∥Cu∥2 + O(ε3 ): at leading order it is the minimization of j (2h)−1 ∥C(ν j+1 −
+                                                                                    P
+1021
+
+1022   ν j )∥2 , whose minimizer is the linear path. For u = cos(2πkx), −u is a translate of u, so the
+1023   expansion is even in ε, and 12 ∥Cu∥2 = (4(2πk)4 )−1 . Table 7 compares the computed upper
+1024   bounds with ε2 /(4(2πk)4 ) for L = ∂xx , M = 63, N = 64: the relative deviation decreases
+1025   like ε2 . The certified brackets are tight for the larger values only; for values below 10−7 the
+1026   maximization of D from the initial multiplier stalls.
+
+                       k      ε            JUB              ε2 /(4(2πk)4 )         relative deviation         rel. gap
+                                                    −5                    −5                  −2
+                       1     0.5     4.069327 · 10        4.010149 · 10                1.5 · 10           2.7 · 10−4
+                       1     0.1     1.605058 · 10−6      1.604060 · 10−6              6.2 · 10−4         4.1 · 10−3
+                       1    0.02     6.416402 · 10−8      6.416239 · 10−8              2.5 · 10−5         9.7 · 10−2
+                       3     0.5     5.024210 · 10−7      4.950802 · 10−7              1.5 · 10−2         2.9 · 10−2
+                       3     0.1     1.981925 · 10−8      1.980321 · 10−8              8.1 · 10−4         4.3 · 10−1
+                       3    0.02     7.921547 · 10−10     7.921283 · 10−10             3.3 · 10−5         4.8 · 10−1
+
+       Table 7: The geodesic from the uniform density to 1 + ε cos(2πkx), L = ∂xx , M = 63, N = 64,
+       smoothing parameters γ = 103 , . . . , 1014 .
+
+
+1027   Refinement in time and space. Table 8 gives the certified brackets of the diffusive peaked
+1028   and diffuse problems at M = 63 for N = 4, . . . , 256, and Table 9 the same quantities at
+1029   N = 64 for M = 31, . . . , 255. Algorithm 1 stops when (h∆x)−1 ∥gk ∥∞ ≤ 10−6 or after 500
+1030   outer iterations, with at most 600 conjugate-gradient iterations per inner solve; the certificate
+1031   uses γ = 10e N/64, e = 3, . . . , 12, with at most 1500 iterations per stage. For each refinement
+       the tables give the interval [DLB − JUB ′ , J       ′
+1032                                                 UB − DLB ], primes denoting the previous row, which
+1033   contains the change of the value of the discrete problem.
+
+                                               peaked                                               diffuse
+               N               JUB                 change of value                     JUB                change of value
+                                         −3                                                     −5
+               4       1.566575751 · 10                                        6.313421422 · 10
+               8       1.531686536 · 10−3        [−3.49, −3.49] · 10−5         6.319335294 · 10−5        [5.28, 6.18] · 10−8
+              16       1.532235661 · 10−3          [5.40, 5.50] · 10−7         6.320769404 · 10−5        [0.33, 2.07] · 10−8
+              32       1.533545200 · 10−3          [1.28, 1.32] · 10−6         6.321083914 · 10−5       [−2.83, 1.42] · 10−8
+              64       1.533847262 · 10−3          [2.30, 3.30] · 10−7         6.321141748 · 10−5       [−3.47, 3.20] · 10−8
+             128       1.533921444 · 10−3         [−0.33, 1.46] · 10−7         6.321167395 · 10−5       [−8.67, 3.55] · 10−8
+             256       1.533940751 · 10−3         [−2.08, 1.26] · 10−7         6.321185263 · 10−5       [−8.64, 8.71] · 10−8
+
+       Table 8: Time refinement, ∂xx , M = 63. The peaked runs with N ≥ 64 and the diffuse run
+       with N = 256 stop at the cap of 500 outer iterations.
+
+                                       peaked                            diffuse                    diffuse, periodized
+                              3            7                   5             8                      5
+                   M        10 JUB       10 ×change         10 JUB       10 ×change           10 JUB          108 ×change
+                 31        1.5332401                       6.311387                          7.012522
+                 63        1.5338473     [5.35, 6.34]      6.321142       [6.2, 12.4]        7.013844          [−2.8, 5.7]
+                127        1.5340461     [1.31, 2.71]      6.323429       [−2.6, 5.8]        7.014085          [−4.3, 4.4]
+                255        1.5340996     [0.00, 1.21]      6.324007       [−5.0, 5.4]        7.014165          [−4.6, 4.6]
+
+       Table 9: Space refinement, ∂xx , N = 64, same settings as Table 8. The periodized diffuse
+       datum is the sum over the images of the Gaussians, which removes the kinks.
+
+
+                                                                   34
+1034   In time, the value of the peaked problem increases with N from N = 8 on, and the certified
+1035   ratio of the changes between N = 16 and 32 and between 32 and 64 lies in [3.9, 5.7]; the other
+1036   intervals contain zero. In space, the value of the peaked problem increases with M at every
+1037   refinement, and the certified ratio of the first two changes lies in [2.0, 4.8]; the computed upper
+1038   bounds change by 6.1 · 10−7 , 2.0 · 10−7 and 5.4 · 10−8 . The peaked data are resolved on these
+1039   grids, their Fourier coefficients being below 10−5 from |k| = 31 on; a Fourier discretization of
+1040   a smooth geodesic would converge faster than any power of 1/M . The algebraic decrease of
+1041   the changes is consistent with a geodesic that is not smooth, as discussed in Section 7.2. For
+1042   the diffuse data the change is certified at the first refinement only. Their periodized version,
+1043   which has no kink, changes by 1.3 · 10−8 , 2.4 · 10−9 and 8.0 · 10−10 , against 9.8 · 10−8 , 2.3 · 10−8
+1044   and 5.8 · 10−9 for the data with kinks, and these changes are smaller than the brackets. The
+1045   box data are discontinuous and their samples change with M ; the values of the box problem,
+1046   1.6726, 1.6804, 1.6955 and 1.6875 times 10−3 for M = 31 to 255, are not monotone, and the
+1047   box pair is used in Table 6 only.
+
+
+1048   7.4    The gradient flow
+
+1049   The scheme (18) is run with d = 1, f (r) = r log r − r + 1 and V = W = 0, so that its limit is
+1050   the DLSS equation (Corollary 3.10), from the family of data of [Mat+25, Figure 1], where
+1051   m ∈ {1, 2, 8, 16},
+                                  √                         m 2
+                 ν0 (x) = Z −1                                           ε = 10−3 ,
+                                            1
+1052                                   ε+    2 (1 + cos 2πx)         ,                  m ∈ {2, 4, 8, 16},   (59)
+                                                                          √ √
+1053   Z being the normalization; the ratio max ν0 / min ν0 = ((1 + ε)/ ε)2 = 1064 is the same
+1054   for all m. The grid has M = 128 points, an even number, which is admissible for the
+1055   real symbol of ∂xx (Section 4.1). The time grid has 48 steps: t0 = 0, and the nodes
+1056   t1 = 10−6 , . . . , t48 = 10−2 are equally spaced in log t; the steps are not constant, whereas
+1057   Theorem 3.9 is stated for a constant step. Each step is solved in the variables of Section 6.1
+1058   by a Newton–Krylov iteration with the positive model H+ only, preconditioned by the
+1059   multiplier with symbol τ −1 |p(k)|−2 + 1, the Hessian of Proposition 5.2(ii); the forcing term is
+1060   min{10−1 , ∥gk ∥1/2 }, the step is determined by an Armijo line search, and the iteration stops
+1061   when ∥gk ∥∞ ≤ 10−11 . Every step is certified by Proposition 6.6, the dual function being
+1062   maximized by a limited-memory quasi-Newton method.
+
+                    m    F(ν0 )        F(ν(t48 ))   max absolute gap     max L1 bound     maxk |⟨κk , 1⟩|
+                    16   1.7238    1.02 · 10−9         1.0 · 10−15         4.5 · 10−8       6.6 · 10−12
+                     8   1.4055    1.02 · 10−9         1.1 · 10−15         4.7 · 10−8       5.8 · 10−12
+                     4   1.0899    9.92 · 10−10        1.1 · 10−15         4.7 · 10−8       2.5 · 10−12
+                     2   0.7869    9.16 · 10−10        1.0 · 10−15         4.5 · 10−8       1.5 · 10−12
+
+       Table 10: The four flows from (59), M = 128, 48 steps. Absolute gap JUB − DLB of each
+       step, and the bound (2(JUB − DLB ))1/2 on the L1 distance between the computed step and
+       the exact minimizer of the grid step (Corollary 6.7). The last column measures the relation
+       ⟨κ, 1⟩ = 0 of (40).
+
+1063   The absolute gaps of all steps are between −8.9 · 10−16 and 1.1 · 10−15 , at the level of the
+1064   rounding of the dual function, whose terms are of order one; the relative gaps at the last
+1065   steps, where the step values are of order 10−9 , are therefore not significant. Each computed
+1066   step is within 4.7 · 10−8 in L1 of the exact minimizer of its grid problem. The discrete Fisher
+                             √
+                     4 |∂x ν|2 , computed spectrally or by finite differences, and the functional
+                      R
+1067   information
+         R
+1068   − log ν decrease at every step of the four flows, as the entropy does; we have not proved
+
+                                                               35
+1069   this for the scheme. With the same data, a warm-started limited-memory quasi-Newton solve
+1070   of each step produces the same flows to within 1.4 · 10−3 in the supremum norm, in 1.7 to 3.7
+1071   times the time, with median relative gaps between 1.5 · 10−12 and 5.4 · 10−12 . The four flows
+1072   become indistinguishable as time increases (Table 11).
+
+
+
+
+       Figure 4: Left: the four data (59). Middle: the relative gap of every step, clipped at 10−17 .
+       Right: the entropy along the four flows.
+
+                       maxx |νm (t) − ν16 (t)|   t = 1.05 · 10−5   t = 1.10 · 10−4   t = 1.16 · 10−3
+                               m=8                   0.224             0.012             0.001
+                               m=4                   0.737             0.062             0.005
+                               m=2                   1.522             0.201             0.017
+
+                  Table 11: Distance between the flows started from the four data (59).
+
+
+1073   Accuracy in time. The scheme is of first order in time. Linearized at the uniform density, a
+1074   step reduces to the implicit Euler step for ∂t u = −∂xxxx u, which multiplies the Fourier mode k
+                                              4
+1075   by (1+(2πk)4 τ )−1 instead of e−(2πk) τ . On the logarithmic grid the last step has (2π)4 τ = 2.8,
+1076   and over (2.1 · 10−3 , 10−2 ] the product of the factors of the mode k = 1 is 7.6 · 10−4 , against
+1077   4.4 · 10−6 for the linearized equation: at the final time the computed flows overestimate the
+1078   amplitude of this mode by a factor of about 170, and the value F(ν(t48 )) ≈ 10−9 reflects this
+1079   error. Variational schemes of second order exist for Wasserstein gradient flows [GNT24]; we
+1080   have not adapted them. The relaxation times (2πk)−4 of the linearized equation span 7.2
+1081   decades at M = 128. Table 12 and Fig. 5 compare, for the flow m = 16, the logarithmic grid,
+1082   a uniform grid with the same number of steps, and the logarithmic grid with its steps capped
+1083   at 12 (2π)−4 , which has 65 steps; the reference has 400 steps equally spaced in log t from 10−9 ,
+1084   and its own last step has (2π)4 τ = 0.62. The logarithmic grid places nodes in the transient,
+1085   where the uniform grid has none before t ≈ 2 · 10−4 , but its error there is 3.4 · 10−1 in the
+1086   supremum norm, 3.5 % of the maximum of the datum; at t = 10−2 the uniform grid is the
+1087   more accurate. For a geodesic the time grid is uniform: on the diffusive paths of Table 1 the
+1088   action of each time cell differs from the mean by at most 0.02 % (peaked), 0.04 % (box) and
+1089   0.16 % (diffuse), and by at most 0.9 % and 1.3 % for the −∂x peaked and box paths.
+
+
+1090   The minimum of the density. Figure 6 shows the flow m = 16. Two fronts on which κ is
+1091   large and negative start at the edges of the bump and travel toward x = 12 , where they meet
+1092   at t ≈ 4 · 10−5 ; κ is positive on the rest of the circle. The entropy decreases at every step,
+1093   but the pointwise minimum of the density does not increase monotonically (Table 13, Figs. 7
+1094   and 8); for this fourth-order equation no comparison principle is expected. For m = 4, 8, 16
+1095   the datum is close to its minimum on a plateau, which covers 21 %, 40 % and 55 % of the circle
+
+                                                             36
+                     grid                  steps     error in the transient      error at t = 10−2
+                     uniform                48     no node before t ≈ 2 · 10−4      4.2 · 10−7
+                     logarithmic            48             3.4 · 10−1               6.2 · 10−5
+                     logarithmic, capped    65             3.4 · 10−1               2.0 · 10−6
+
+       Table 12: Three time grids for the flow m = 16, compared in the supremum norm with the
+       reference described in the text; “transient” is [10−6 , 10−4 ].
+
+
+
+
+       Figure 5: Left: distance to the reference along the flow m = 16 for the three grids of Table 12.
+       Right: the linearized relaxation times of the discrete operator.
+
+
+1096   within 1 %. For m = 16, the minimum first decreases at the feet of the bump, at x ≈ 0.32
+1097   and 0.68, where it is 4.8 · 10−3 at t = 5.8 · 10−6 ; it reaches x = 12 at t ≈ 2.3 · 10−5 , when the
+1098   two undershoots meet, is smallest at t ≈ 3.5 · 10−5 , and is back to its initial value before
+1099   t = 7.5 · 10−5 . Table 14 shows that this episode persists under refinement: the smallest value
+1100   decreases from 2.85 · 10−3 with 48 steps to 1.95 · 10−3 with 768 steps, a factor 4.7 below the
+1101   minimum of the datum, and does not change when M is doubled. The observation concerns
+1102   the discrete flows; its limit is consistent with a violation of the minimum principle by the
+1103   DLSS flow from these data.
+
+
+
+
+       Figure 6: The flow m = 16, 48 steps: the density on a logarithmic time axis, five density
+       profiles, and the signed diffusivity κ.
+
+
+
+
+                                                         37
+                                    m           min ν0           smallest minx ν        attained at
+                                    16       9.158 · 10−3         2.853 · 10−3        t = 3.40 · 10−5
+                                     8       6.520 · 10−3         1.828 · 10−3        t = 2.80 · 10−5
+                                     4       4.658 · 10−3         1.379 · 10−3        t = 1.89 · 10−5
+                                     2       3.354 · 10−3         1.984 · 10−3        t = 5.83 · 10−6
+
+Table 13: The pointwise minimum of the density along the four flows, 48 steps; the smallest
+value is attained at x = 12 .
+
+
+
+                        M      t1            steps   smallest minx ν          attained at    back to min ν0 at
+                                −6                                  −3                 −5
+                        128   10               48        2.853 · 10            3.40 · 10         6.1 · 10−5
+                        128   10−6            192        2.166 · 10−3          3.55 · 10−5       7.0 · 10−5
+                        128   10−6            768        1.951 · 10−3          3.63 · 10−5       7.2 · 10−5
+                        128   10−8             64        2.935 · 10−3          3.34 · 10−5       6.5 · 10−5
+                        128   10−8            256        2.215 · 10−3          3.38 · 10−5       6.8 · 10−5
+                        128   10−8           1024        1.982 · 10−3          3.58 · 10−5       7.2 · 10−5
+                        256   10−6            192        2.166 · 10−3          3.55 · 10−5       7.0 · 10−5
+                        256   10−8            256        2.215 · 10−3          3.38 · 10−5       6.8 · 10−5
+                        512   10−8            256        2.215 · 10−3          3.38 · 10−5       6.8 · 10−5
+
+Table 14: The flow m = 16 under refinement: grids {0} ∪ {t1 , . . . , 10−2 } with nodes equally
+spaced in log t, without certificate. The minimum of the datum is 9.158 · 10−3 .
+
+
+
+                                    m = 16                                                             m=8
+         101
+
+         100
+(t, )
+
+
+
+
+        10 1
+
+        10 2
+
+        10 3
+                                         x                                                              x
+                                    m=4                                                                m=2
+         101
+
+         100
+(t, )
+
+
+
+
+        10 1
+
+        10 2
+
+        10 3
+            0.0   0.2         0.4              0.6         0.8           1.0 0.0       0.2       0.4          0.6   0.8   1.0
+                                         x                                                              x
+
+
+Figure 7: Density profiles along the four flows, 48 steps, logarithmic scale, from dark (early)
+to light (late); the dashed line is the minimum of each datum.
+
+
+
+                                                                      38
+                                                m = 16
+                                                m=8
+                                         102    m=4
+                                                m=2
+
+
+
+
+                                   x 0
+                              (t)/min
+                                         101
+
+                          min
+                           x
+                                         100
+
+                                               10 6      10 5        10 4   10 3   10 2
+                                                                     t
+
+       Figure 8: The pointwise minimum of the density divided by its initial value, along the four
+       flows, 48 steps.
+
+
+1104   8    Conclusion
+
+1105   For a class of Fourier multipliers that contains ∂xx , the midpoint discretization in time
+1106   of the geodesic problem Γ-converges for arbitrary probability endpoints (Theorem 3.3),
+1107   and its Fourier discretization converges at a fixed time step for smooth positive endpoints
+1108   (Theorem 4.8). The implicit Euler scheme in the frozen dual Ḣ 2 metric converges to
+1109   weak solutions of ∂t ρ + div Div(ρ∇2 ξ) = 0 under a positivity bound uniform in the time step
+1110   (Theorem 3.9); each step is positive when the energy has infinite slope at zero (Proposition 3.7).
+1111   On a Fourier grid the momentum is eliminated exactly, and at a path constant in time
+1112   the condition number of the reduced Hessian contains the factor (pmax /pmin )2 cot2 (π/2N )
+1113   (Proposition 5.2), while no Fourier preconditioner removes the effect of small densities
+1114   (Proposition 5.4). The exponential parametrization introduces no spurious critical point, and
+1115   explicit dual functions bracket the value of each discrete problem, and for the gradient-flow
+1116   steps also the distance to the minimizer.
+1117   The computations give geodesics with certified values for both operators and certified steps
+1118   for the flows. The Newton–Krylov method reaches gaps below 10−4 where a plain Douglas–
+1119   Rachford iteration, with its best step size among those tested, stays above 2 · 10−2 for ∂xx .
+1120   At the computed diffusive geodesics the Hessian in the variables of the method is numerically
+1121   singular, its flat directions being carried by the nodes of small density. The signed diffusivity
+1122   of a diffusive geodesic changes sign exactly twice in every time cell, where the density is
+1123   smallest, and its distribution is stable under refinement, while the smallest density is not.
+1124   The values change under refinement at algebraic rates. The minimum of the DLSS flows
+1125   decreases during the transient by a factor that persists under refinement.
+1126   The following questions are open: a rate for Theorems 3.3 and 4.8; whether the minimizers
+1127   of the diffusive geodesic problem vanish at isolated points, which the observations suggest;
+1128   whether the positivity bound of Assumption 3.8 follows from the scheme; a comparison of the
+1129   frozen scheme with the minimizing movement of the diffusive distance itself; a preconditioner
+1130   that sees the weights; and the global convergence of Algorithm 1.
+
+
+
+
+                                                                39
+1131   A     Proof of the convergence of the scheme
+
+1132   This appendix proves Lemma 3.6, Theorem 3.9 and Corollary 3.10. Throughout, Td is the
+1133   flat torus of unit volume, (E1)–(E3) hold, and C denotes constants that may change from
+1134   line to line. For u ∈ H 2 (Td ) with zero mean, Parseval’s identity and |2πk| ≥ 2π > 1 for
+1135   k ∈ Zd \ {0} give
+1136                           ∥u∥2H 2 ≤ 3 ∥∇2 u∥2L2 , ∥∇u∥L2 ≤ ∥∇2 u∥L2 .                   (60)
+
+
+1137   A.1    The frozen cost
+
+1138   The matrix action (15) has the dual form
+                                                          n Z                     Z               o
+1139                        A(ν, M ) =         sup         2        B : dM −             |B|2 dν ,        (61)
+                                         B∈C(Td ;Rd×d )        Td                   Td
+
+1140   proved as Lemma 2.2; it is thereforeR jointly convex and weakly lower semicontinuous. Let ν =
+1141   ρ dx with ρ ≥ c > 0, and ∥η∥Ḣρ2 = ( ρ|∇2 η|2 )1/2 . By (60) and ρ ≥ c, ∥η∥H 2 ≤ (3/c)1/2 ∥η∥Ḣρ2 ,
+1142   so Ḣρ2 embeds continuously in the space of functions of zero mean in H 2 (Td ). If Dfr (µ, ν) < ∞
+1143   and M = mν is feasible with finite action, then for smooth η
+                                               Z
+1144                            ⟨ν − µ, η⟩ =         m : ∇2 η dν ≤ A(ν, M )1/2 ∥η∥Ḣρ2 ,                  (62)
+                                               Td
+
+1145   so η 7→ ⟨ν − µ, η⟩ extends uniquely to a continuous linear form on Ḣρ2 , which does not depend
+1146   on the choice of M . Below, ⟨ν − µ, η⟩ denotes this extension.
+
+       Proof of Lemma 3.6. By the Riesz theorem there is a unique Φ ∈ Ḣρ2 with ρ∇2 Φ : ∇2 η dx =
+                                                                                                      R
+1147
+
+1148   ⟨ν − µ, η⟩ for all η ∈ Ḣρ2 . For every feasible M = mν and every η ∈ Ḣρ2 , Young’s inequality
+       gives ⟨ν − µ, η⟩ = m : ∇2 η dν ≤ 21 A(ν, M ) + 21 ρ|∇2 η|2 . Hence
+                           R                              R
+1149
+
+
+                                1 2                             1
+                                                      n                 Z                     o
+1150                              Dfr (µ, ν) ≥ sup ⟨ν − µ, η⟩ −                  ρ|∇2 η|2 dx .            (63)
+                                2              η∈Ḣρ2           2           Td
+
+
+1151   The measure MΦ = ρ∇2 Φ dx is feasible, and testing the equation of Φ with Φ gives ⟨ν −µ, Φ⟩ =
+         ρ|∇2 Φ|2 . With η = Φ the right-hand side of (63) equalsR 12 ρ|∇2 Φ|2 = 12 A(ν, MΦ ). Hence
+       R                                                             R
+1152
+
+1153   equality holds in (63), MΦ is optimal, and D2fr (µ, ν) = ρ|∇2 Φ|2 . If M = mν is optimal,
+1154   the choice η = Φ turns Young’s inequality into an equality, which forces m = ∇2 Φ ν-almost
+1155   everywhere.
+
+1156   Lemma A.1 (First variation in the arrival density). Under the assumptions of Lemma 3.6,
+1157   let w ∈ C ∞ (Td ) have zero mean and νs = (ρ + sw) dx for |s| ≤ s0 , where s0 ∥w∥∞ ≤ c/2.
+1158   Then
+                                d     1 2                     1
+                                                       Z             
+1159                                    Dfr (µ, νs ) =     Φ − |∇2 Φ|2 w dx.
+                               ds s=0 2                 Td    2
+
+1160   Proof. Let u be the smooth solution of zero mean of ∆2 u = w and Y = ∇2 u, so that
+1161   div Div Y = w. If M is feasible for (µ, ν) with finite action, M + sY dx is feasible for (µ, νs ),
+1162   and its action is bounded uniformly in R|s| ≤ s0 because ρ + sw ≥ c/2. Let Φs be the potential
+1163   of (µ, νs ) given by Lemma 3.6; then (ρ + sw)|∇2 Φs |2 = D2fr (µ, νs ) is bounded, and so is
+1164   ∥∇2 Φs ∥L2 . Subtracting the equations of Φs and Φ,
+                            Z                                  Z            Z
+1165                             ρ∇2 (Φs − Φ) : ∇2 η = s           wη − s        w∇2 Φs : ∇2 η,
+
+
+                                                           40
+1166   and the choice η = Φs − Φ with (60) gives ∥∇2 (Φs − Φ)∥L2 ≤ C|s|. Let G(s) = 12 D2fr (µ, νs ),
+1167   which is the supremum in (63) with ρ + sw in place of ρ. Testing that supremum at s with
+1168   Φ, and at 0 with Φs , gives
+                                     1                                             1
+                            Z                                          Z                  
+1169                    s       w Φ − |∇2 Φ|2 ≤ G(s) − G(0) ≤ s              w Φs − |∇2 Φs |2 .
+                                     2                                             2
+1170   Dividing by s, with the inequalities reversed for s < 0, and letting s → 0 proves the claim.
+
+
+1171   A.2     Existence of a step and the Euler equations
+
+1172   Proposition A.2 (Existence of a step). If µ ∈ P(Td ) and F(µ) < ∞, the problem
+               1 2
+1173   minρ { 2τ Dfr (µ, ρ) + F(ρ)} has a solution.
+
+1174   Proof. The competitor ρ = µ, M = 0 has the finite value F(µ). Since f ≥ 0 and V, W are
+1175   bounded, F is bounded below, and along a minimizing sequence (ρn , Mn ) the actions are
+1176   bounded. By the Cauchy–Schwarz inequality, |Mn |(Td )2 ≤ A(ρn dx, Mn ). After extraction,
+1177   ρn dx ⇀ ν in P(Td ) and Mn ⇀ M as matrix measures; the constraint passes to the limit and
+1178   the action is lower Rsemicontinuous by (61). The potential and interaction terms are weakly
+1179   continuous. Since f (ρn ) is bounded and f is superlinear, the densities ρn are uniformly
+1180   integrable; by the Dunford–PettisR
+                                            theorem, after extraction, ρn ⇀ ρ weakly in L1 , and
+1181   ν = ρ dx. The functional ρ 7→ f (ρ) is convex, and lower semicontinuous for the strong
+1182   topology of L1 by Fatou’s lemma, hence weakly lower semicontinuous. The limit is therefore
+1183   admissible and minimizing.
+
+1184   From now on the minimizers ρτk satisfy Assumption 3.8. For T > 0 we use the floor at the
+1185   horizon T + 1 and write cT for it. Let Φτk+1 be the potential of Lemma 3.6 for (ρτk , ρτk+1 ) and
+1186   φτk+1 = Φτk+1 /τ .
+1187   Proposition A.3 (Euler equations). Let k ≥ 0, and assume ρτk+1 ≥ c almost everywhere
+1188   for some c > 0. There is λk+1 ∈ R such that (32) holds, the first equation in the sense of
+1189   distributions and the second almost everywhere.
+
+1190   Proof. The first equation is the equation of Φτk+1 divided by τ . Let w ∈ C ∞ (Td ) have
+1191   zero mean. Since ρτk+1 ≥ c, the densities ρτk+1 + sw are admissible for |s|∥w∥∞ ≤ c/2,
+1192   with both signs of s. Let q = qc/2 and α = 1 − 1/q in (E3). On [c/2, ∞), |((1 + f )α )′ | =
+                                    1/q
+1193   α|f ′ |(1 + f )−1/q ≤ αCc/2 , so for r ≥ c and |u| ≤ c/2, 1 + f (r + u) ≤ C(1 + f (r)) and
+       |f ′ (r +u)| ≤ C(1+f (r))1/q . These bounds dominate the difference quotients of f (ρτk+1 +sw),
+                                                                                                   R
+1194
+               d R
+                   f (ρτk+1 +sw)|s=0 = f ′ (ρτk+1 )w. With Lemma A.1 and the evenness of W , minimality
+                                      R
+1195   and ds
+1196   gives
+                             1 τ      1
+                         Z h                                                   i
+1197                           Φk+1 − |∇2 Φτk+1 |2 + V + W ∗ ρτk+1 + f ′ (ρτk+1 ) w dx = 0.
+                          Td τ        2
+1198   An integrable function orthogonal to every smooth function of zero mean is constant, and
+1199   the substitution Φτk+1 = τ φτk+1 gives (32).
+
+
+1200   A.3     Estimates
+
+1201   On (kτ, (k + 1)τ ] let ρτ (t) = ρτk , φτ (t) = φτk+1 , Qτ (t) = ρ̄τ (t)∇2 φτ (t) and rτ (t) = τ2 |∇2 φτ (t)|2 .
+1202   Then, in the sense of distributions on (0, ∞) × Td and almost everywhere respectively,
+                      ρ̄τ − ρτ
+1203                           = div Div Qτ ,         φτ − rτ + V + W ∗ ρ̄τ + f ′ (ρ̄τ ) = λτ (t).              (64)
+                          τ
+
+                                                            41
+       Lemma A.4 (Action estimate). For every T > 0 and τ ≤ 1,
+                                     Z TZ
+                                                  ρ̄τ |∇2 φτ |2 dx dt ≤ 2 F(ρ0 ) − inf F ,
+                                                                                               
+                                                                                                                         (65)
+                                       0    Td                                             Z
+             ∥φτ ∥L2 (0,T ;H 2 ) ≤ CT ,          ∥rτ ∥L1 ((0,T )×Td ) ≤ CT τ,        sup           f (ρ̄τ (t)) dx ≤ C,   (66)
+                                                                                     t≤T     Td
+
+1204   where C depends only on F(ρ0 ), V and W .
+
+                                                                1 2 τ τ
+1205   Proof. Comparing ρR τk+1 with the competitor ρτk gives 2τ Dfr (ρk , ρk+1 ) + F(ρτk+1 ) ≤ F(ρτk ), and
+       1 2     τ τ             τ     2 τ    2
+1206
+       τ Dfr (ρk , ρk+1 ) = τ ρk+1 |∇ φk+1 | by Lemma 3.6. Summing over the cells that meet (0, T )
+1207   gives (65). The floor, (60) and the zero mean of φτ give the H 2 bound, which, multiplied by
+1208   τ /2, gives the bound on rτ . Finally F(ρτk ) ≤ F(ρ0 ), and the potential and interaction terms
+1209   are bounded by ∥V ∥∞ + 21 ∥W ∥∞ .
+
+1210   On signed measures of zero mass we use the norm
+
+                               ∥σ∥−2,∞ = sup ⟨σ, ζ⟩ : ζ ∈ C ∞ (Td ), ∥∇2 ζ∥∞ ≤ 1 .
+                                                     
+1211
+
+
+
+1212   It metrizes the weak convergence on P(Td ): the tests of zero mean in its unit ball are bounded
+1213   and equicontinuous by the Poincaré inequality, hence relatively compact in C(Td ), and the
+1214   converse follows by density.
+
+1215   Lemma
+        p      A.5 (Time equicontinuity). For every T > 0 and s, t ∈ [0, T ], ∥ρ̄τ (t) − ρ̄τ (s)∥−2,∞ ≤
+1216   C |t − s| + τ .
+                                                                                   R τ
+1217   Proof. For n < m, (32), the Cauchy–Schwarz inequality,                       ρ k+1 = 1 and (65) give
+
+                                                     m−1
+                                                     X           Z                       q
+1218              |⟨ρτm − ρτn , ζ⟩| ≤ ∥∇2 ζ∥∞                τ       ρτk+1 |∇2 φτk+1 | ≤ C (m − n)τ ∥∇2 ζ∥∞ .
+                                                     k=n
+
+1219   If s ∈ (nτ, (n + 1)τ ] and t ∈ (mτ, (m + 1)τ ], then ρ̄τ (s) = ρτn+1 , ρ̄τ (t) = ρτm+1 and (m − n)τ ≤
+1220   |t − s| + τ .
+
+
+1221   A.4     Compactness
+
+1222   For y ∈ Td , u(· + y) denotes the translate in space of a function u on (0, T ) × Td .
+
+       Lemma A.6 (Translations). For every T > 0,
+
+                                 ∥f ′ (ρ̄τ )(· + y) − f ′ (ρ̄τ )∥L1 ((0,T )×Td ) ≤ CT (|y| + τ ),                        (67)
+                                 lim lim sup sup ∥ρ̄τ (· + y) − ρ̄τ ∥L1 ((0,T )×Td ) = 0,                                (68)
+                                 ε→0       τ →0      |y|≤ε
+
+
+1223   and (ρ̄τ )τ is uniformly integrable on (0, T ) × Td .
+
+1224   Proof. Translate the second equation of (64) and subtract it from itself; λτ cancels. By (66)
+1225   and (60), ∥φτ (· + y) − φτ ∥L1 ≤ |y|∥∇φτ ∥L1 ≤ CT |y|; since V, W ∈ C 1 and ρ̄τ (t) has unit mass,
+1226   the translations of V and W ∗ρ̄τ are bounded by CT |y|; and ∥rτ (·+y)−rτ ∥L1 ≤ 2∥rτ ∥L1 ≤ CT τ .
+1227   This
+       R
+                proves (67). Let ωf (R) = inf r≥R f (r)/r, which tends to infinity by (E2). By (66),
+1228
+         {ρ̄τ (t)>R} ρ̄τ (t) ≤ C/ωf (R) for all t, which gives the uniform integrability. Fix R > cT and
+
+
+
+                                                                      42
+1229   let mR = min[cT ,R] f ′′ > 0. For a, b ≥ cT , |a − b| ≤ m−1  ′       ′
+                                                                R |f (a) − f (b)| if a, b ≤ R, and
+1230   |a − b| ≤ a1{a>R} + b1{b>R} otherwise. Integrating,
+
+                                                                                          2T C
+1231                         ∥ρ̄τ (· + y) − ρ̄τ ∥L1 ((0,T )×Td ) ≤ m−1
+                                                                    R CT (|y| + τ ) +           ,
+                                                                                         ωf (R)
+
+1232   for every y, τ and R > cT , and (68) follows by letting τ → 0, then ε → 0, then R → ∞.
+
+1233   Proposition A.7 (Compactness). Every sequence τn ↓ 0 has a subsequence such that, for
+1234   every T > 0, ρ̄τn → ρ in L1 ((0, T ) × Td ) and ρ̄τn (t) → ρ(t) weakly, uniformly in t ∈ [0, T ],
+1235   for a weakly continuous curve ρ : [0, ∞) → P(Td ).
+
+1236   Proof. Let ηε be a smooth mollifier supported in the ball of radius ε and ρ̄ετ = ηε ∗ ρ̄τ . By
+1237   (68), limε→0 lim supτ →0 ∥ρ̄ετ − ρ̄τ ∥L1 ((0,T )×Td ) = 0. For t, t + δ ∈ [0, T ], ρ̄ετ (t + δ, x) − ρ̄ετ (t, x)
+1238   is the pairing of ρ̄τ (t + δ) − ρ̄τ (t) with a translate
+                                                          √       of ηε , whose Hessian is bounded by Cε ; by
+1239
+                        ε             ε
+       Lemma A.5, ∥ρ̄τ (t + δ) − ρ̄τ (t)∥L1 (Td ) ≤ Cε δ + τ . Hence
+                  Z T −δ                                                                            √
+1240                       ∥ρ̄τ (t + δ) − ρ̄τ (t)∥L1 (Td ) dt ≤ 2∥ρ̄ετ − ρ̄τ ∥L1 ((0,T )×Td ) + T Cε δ + τ ,
+                    0
+
+1241   Given ϵ0 > 0, choose ε so that the first term is at most ϵ0 for all small τ , then δ and τ so that
+1242   the second is at most ϵ0 . With (68) and the uniform integrability, the Fréchet–Kolmogorov
+1243   criterion gives relative compactness in L1 ((0, T ) × Td ); a diagonal extraction treats all T . For
+1244   the second statement, let ρ̂τ be the affine interpolation of the nodes ρτk at the times kτ . It
+                                                                                         √
+1245   takes values in P(Td ), satisfies ∥ρ̂τ (t) − ρ̄τ (t)∥−2,∞ ≤ ∥ρτk+1 − ρτk ∥−2,∞ ≤ C τ on the kth cell,
+                                                                                                  p
+1246   and, by the proof of Lemma A.5 applied to fractions of cells, ∥ρ̂τ (t) − ρ̂τ (s)∥−2,∞ ≤ C |t − s|.
+1247   The Arzelà–Ascoli theorem in the compact space P(Td ) gives uniform convergence of a
+1248   subsequence of ρ̂τ , hence of ρ̄τ , to a continuous curve, which coincides almost everywhere
+1249   with the L1 limit.
+
+
+1250   A.5      Passage to the limit
+
+1251   Proof of Theorem 3.9. Fix the subsequence of Proposition A.7, and T > 0. The floor passes
+1252   to the limit: ρ ≥ cT almost everywhere on (0, T ) × Td . After a further extraction ρ̄τn → ρ
+1253   almost everywhere. By (E3) and (66), f ′ (ρ̄τn ) is bounded in Lq ((0, T ) × Td ), q = qcT > 1;
+1254   since f ′ is continuous on [cT , ∞), Vitali’s theorem gives f ′ (ρ̄τn ) → f ′ (ρ) in L1 . Since W ∈ C 2 ,
+1255   W ∗ ρ̄τn → W ∗ ρ in L1 (0, T ; C 2 (Td )). By (66), after extraction, φτn ⇀ φ in L2 (0, T ; H 2 (Td )).
+1256   Testing the second equation of (64)       with a smooth η(t, x) of zero spatial mean for every t
+                                               RTR
+1257   eliminates λτn , and the limit gives 0 (φ + V + W ∗ ρ + f ′ (ρ))η = 0. Hence φ + ξ depends
+1258   only on t, and ∇2 φ = −∇2 ξ in the sense of distributions.
+                     √
+1259   Let Bn√ = ρ̄τn ∇2 φτn , bounded in L2 by (65); after extraction Bn ⇀ B in L2 . Since
+        √                      √         √
+1260   | aR− b|2 ≤ |aR− b|, ρ̄τn → ρ in L2R, and ∇2 φτn ⇀ ∇2 φ in L2 . For a smooth matrix field
+                                     √                      √                   √               √
+1261   Ψ, Bn : Ψ = ∇2 φτn : ( ρ̄τn Ψ) → ∇2 φ : ( ρΨ), so B = ρ ∇2 φ = − ρ ∇2 ξ, which
+               √                                                                 √              √
+1262   proves ρ ∇2 ξ ∈ L2 . By the same weak–strong argument, Qτn = ρ̄τn Bn → ρB = −ρ∇2 ξ
+1263   in the sense of distributions.
+1264   Let ζ ∈ Cc∞ ([0, ∞) × Td ), and extend ρ̄τ by ρ0 to negative times, so that ρτ (t) = ρ̄τ (t − τ )
+1265   for t > 0. Then
+                   Z ∞Z
+                           ρ̄τ − ρτ    Z ∞Z
+                                                    ζ(t) − ζ(t + τ )         1 τ
+                                                                              Z Z
+1266                                ζ=      ρ̄τ (t)                  dx dt −      ρ0 ζ(t) dx dt,
+                    0          τ        0                  τ                 τ 0
+
+
+                                                              43
+                               RR          R
+1267   which converges to −       ρ ∂t ζR −  ρ0 ζ(0, ·) along the subsequence. By the first equation of
+                                            Qτ : ∇2 ζ, which converges to −    ρ∇2 ξ : ∇2 ζ. This is (33).
+                                          R                                 RR
+1268   (64) the left-hand side equals
+                                                  √
+1269   By Lemma A.5, ∥ρ̄τn (t) − ρ0 ∥−2,∞ ≤ C t + τn , so the continuous representative of ρ has the
+1270   initial value ρ0 .
+       For the energy inequality, the discrete estimate gives, for every t > 0, F(ρ̄τn (t))+ 12 0t |Bn |2 ≤
+                                                                                                    R R
+1271
+
+1272   F(ρ0 ), a partial last cell costing at most the full cell. For every t, ρ̄τn (t) ⇀ ρ(t); the internal
+1273   energy is weakly lower semicontinuous (as in the proof of Proposition A.2), the other terms
+1274   of F are continuous, and 1(0,t) Bn ⇀ 1(0,t) B in L2 . This gives the inequality stated in
+1275   Theorem 3.9.
+
+1276   Proof of Corollary 3.10. For f (r) = r log r − r + 1, f ′ (r) = log r; (E2) holds, and (E3) holds
+1277   with any qc > 1, since | log r|q ≤ Cc (1 + f (r)) for r ≥ c. With V = W = 0 and d = 1, (19) is
+1278   ∂t ρ + ∂xx (ρ ∂xx log ρ) = 0, which is (3).
+
+
+1279   B       Code and reproducibility
+
+1280   The solver and the drivers are in the directory code of the repository https://github.com/
+1281   jdb666/signed-diffusive-optimal-transport; the scripts written for this version are in
+1282   the directory scripts of the source files of this paper, and all results are stored in the
+1283   directory results of the repository. The code imposes Lmj = ν j+1 − ν j with L = −∂xx for
+1284   the diffusive problems and L = ∂x for the Wasserstein problems. Values, gaps and densities
+1285   do not depend on this choice; the stored momenta and fields are the negatives of those of
+1286   this paper, and the figures of the fields are drawn with the sign of this paper.
+
+        file                                       role
+        geodesic_newton_cg.py                      positive model, preconditioner (53), conjugate gradient, Al-
+                                                   gorithms 1 and 2
+        run_newton_benchmark_suite.py              endpoint pairs, solve, certificate of Proposition 6.5, Douglas–
+                                                   Rachford baseline
+        proximal_dr_baseline.py                    the iteration (47) with Lemma 5.1
+        run_time_convergence.py                    Table 8
+        experiment_jko_newton.py                   one step of the scheme by Newton–Krylov, certificate of
+                                                   Proposition 6.6
+        run_jko_sweep.py                           the flows with a quasi-Newton solve per step
+        OT-GEODESIC.ipynb, OT-JKO.ipynb            notebooks calling the same modules
+        scripts/space_refine_v2.py                 Tables 6 and 9
+        scripts/dr_variants.py                     Table 4
+        scripts/known_answer.py                    Table 7
+        scripts/flow_refine.py                     Table 14
+        scripts/hessian_spectrum.py                spectra of Section 7.1
+        scripts/hessian_localization.py            location of the eigenvectors in Section 7.1
+        scripts/jko_absolute_gaps.py               absolute gaps and L1 bounds of Table 10
+        scripts/no_fourier_bound.py                the value 2.5 · 103 of Section 5.4
+        scripts/make_v2_figures.py                 Figs. 2, 3 and 6
+
+                                      Table 15: Files used in this paper.
+
+
+
+
+                                                          44
+        output                                     stored result
+        Tables 1 to 3                              newton_suite/summary.json (M = 63, N = 64, gtol =
+                                                   10−8 , 2.5 · 104 splitting iterations) and the iteration log of
+                                                   OT-GEODESIC.ipynb
+        Table 5, Figs. 1 to 3                      geodesic_notebook/*.npz
+        Table 4                                    dr_variants/dr_variants.json
+        Table 7                                    known_answer/known_answer_v2.json
+        Table 8                                    time_convergence_v3/time_convergence.json
+        Tables 6 and 9                             refinement_v2/*, refinement_v2_box/*
+        Tables 10 to 13, Figs. 4 to 8              jko_notebook/jko_m*.npz and OT-JKO.ipynb
+        Table 14                                   flow_refine/flow_refine.json
+        comparison of the two step solvers (Sec-   jko_solver/solver_M128.json
+        tion 7.4)
+
+                  Table 16: Source of each reported quantity; paths relative to results.
+
+1287   References
+1288   [BB00]       Jean-David Benamou and Yann Brenier. “A computational fluid mechanics
+1289                solution to the Monge–Kantorovich mass transfer problem”. In: Numerische
+1290                Mathematik 84.3 (2000), pp. 375–393. doi: 10.1007/s002110050002 (cit. on
+1291                pp. 2, 3, 6, 20).
+1292   [BBV26]      Aymeric Baradat, Jean-David Benamou, and François-Xavier Vialard. “Global-
+1293                ized Newton–Krylov methods for generalized dynamic optimal transport”. In
+1294                preparation. 2026 (cit. on p. 26).
+1295   [BC11]      Heinz H. Bauschke and Patrick L. Combettes. Convex Analysis and Monotone
+1296               Operator Theory in Hilbert Spaces. CMS Books in Mathematics. New York:
+1297               Springer, 2011 (cit. on p. 21).
+1298   [BEJ14]     Mario Bukal, Etienne Emmrich, and Ansgar Jüngel. “Entropy-stable and entropy-
+1299               dissipative approximations of a fourth-order quantum diffusion equation”. In:
+1300               Numer. Math. 127.2 (2014), pp. 365–396. doi: 10.1007/s00211-013-0588-7
+1301               (cit. on p. 4).
+1302   [BLS94]      Pavel M. Bleher, Joel L. Lebowitz, and Eugene R. Speer. “Existence and positivity
+1303                of solutions of a fourth-order nonlinear PDE describing interface fluctuations”.
+1304                In: Comm. Pure Appl. Math. 47.7 (1994), pp. 923–942. doi: 10 . 1002 / cpa .
+1305                3160470702 (cit. on p. 14).
+1306   [Bra02]      Andrea Braides. Γ-Convergence for Beginners. Vol. 22. Oxford Lecture Series in
+1307                Mathematics and its Applications. Oxford: Oxford University Press, 2002 (cit. on
+1308                p. 13).
+1309   [BV+20]      Julio Backhoff-Veraguas, Mathias Beiglböck, Martin Huesmann, and Sigrid Käll-
+1310                blad. “Martingale Benamou–Brenier: a probabilistic perspective”. In: Ann. Probab.
+1311                48.5 (2020), pp. 2258–2289. doi: 10.1214/20-AOP1422. arXiv: 1708.04869 (cit.
+1312                on p. 3).
+1313   [Car+22]     José A. Carrillo, Katy Craig, Li Wang, and Chaozhen Wei. “Primal Dual Methods
+1314                for Wasserstein Gradient Flows”. In: Found. Comput. Math. 22.2 (2022), pp. 389–
+1315                443. doi: 10.1007/s10208-021-09503-1. arXiv: 1901.08081 (cit. on p. 13).
+1316   [CGT20]     Clément Cancès, Thomas O. Gallouët, and Gabriele Todeschi. “A variational
+1317               finite volume scheme for Wasserstein gradient flows”. In: Numer. Math. 146.3
+1318               (2020), pp. 437–480. doi: 10.1007/s00211-020-01153-9. arXiv: 1907.08305
+1319               (cit. on pp. 4, 13).
+
+                                                        45
+1320   [CM18]     Patrick L. Combettes and Christian L. Müller. “Perspective functions: prox-
+1321              imal calculus and applications in high-dimensional statistics”. In: Journal of
+1322              Mathematical Analysis and Applications 457.2 (2018), pp. 1283–1306 (cit. on
+1323              p. 21).
+1324   [CP11]     Antonin Chambolle and Thomas Pock. “A first-order primal–dual algorithm for
+1325              convex problems with applications to imaging”. In: Journal of Mathematical
+1326              Imaging and Vision 40.1 (2011), pp. 120–145 (cit. on p. 20).
+1327   [Der+91]   B. Derrida, J. L. Lebowitz, E. R. Speer, and H. Spohn. “Fluctuations of a
+1328              stationary nonequilibrium interface”. In: Physical Review Letters 67.2 (1991),
+1329              pp. 165–168. doi: 10.1103/PhysRevLett.67.165 (cit. on p. 3).
+1330   [DES82]    Ron S. Dembo, Stanley C. Eisenstat, and Trond Steihaug. “Inexact Newton
+1331              methods”. In: SIAM Journal on Numerical Analysis 19.2 (1982), pp. 400–408.
+1332              doi: 10.1137/0719025 (cit. on pp. 26, 27).
+1333   [DM93]     Gianni Dal Maso. An Introduction to Γ-Convergence. Vol. 8. Progress in Nonlinear
+1334              Differential Equations and their Applications. Boston: Birkhäuser, 1993 (cit. on
+1335              p. 13).
+1336   [DMM10] Bertram Düring, Daniel Matthes, and Josipa Pina Milišić. “A gradient flow
+1337           scheme for nonlinear fourth order equations”. In: Discrete Contin. Dyn. Syst. Ser.
+1338           B 14.3 (2010), pp. 935–959. doi: 10.3934/dcdsb.2010.14.935 (cit. on p. 4).
+1339   [Fac+24]   Enrico Facca, Gabriele Todeschi, Andrea Natale, and Michele Benzi. “Efficient
+1340              preconditioners for solving dynamical optimal transport via interior point meth-
+1341              ods”. In: SIAM Journal on Scientific Computing 46 (2024), A1397–A1422 (cit. on
+1342              pp. 4, 24).
+1343   [FG83]     Michel Fortin and Roland Glowinski. Augmented Lagrangian Methods: Applica-
+1344              tions to the Numerical Solution of Boundary-Value Problems. Vol. 15. Studies
+1345              in Mathematics and its Applications. Amsterdam: North-Holland, 1983 (cit. on
+1346              p. 20).
+1347   [GB17]     Pontus Giselsson and Stephen Boyd. “Linear convergence and metric selection for
+1348              Douglas–Rachford splitting and ADMM”. In: IEEE Transactions on Automatic
+1349              Control 62.2 (2017), pp. 532–544 (cit. on p. 22).
+1350   [GNT24]    Thomas O. Gallouët, Andrea Natale, and Gabriele Todeschi. “From geodesic
+1351              extrapolation to a variational BDF2 scheme for Wasserstein gradient flows”. In:
+1352              Math. Comp. 93.350 (2024), pp. 2769–2810. doi: 10.1090/mcom/3951. arXiv:
+1353              2209.14622 (cit. on p. 36).
+1354   [GST09]    Ugo Gianazza, Giuseppe Savaré, and Giuseppe Toscani. “The Wasserstein gradient
+1355              flow of the Fisher information and the quantum drift-diffusion equation”. In:
+1356              Archive for Rational Mechanics and Analysis 194.1 (2009), pp. 133–220. doi:
+1357              10.1007/s00205-008-0186-5 (cit. on pp. 4, 14).
+1358   [HS26]     Anastasiia Hraivoronska and Filippo Santambrogio. “Convergence of the fully
+1359              discrete JKO scheme”. In: IMA J. Numer. Anal. (2026). Advance article, published
+1360              online 25 August 2026, drag053. doi: 10.1093/imanum/drag053. arXiv: 2504.
+1361              13513 (cit. on p. 20).
+1362   [HT19]     Martin Huesmann and Dario Trevisan. “A Benamou–Brenier formulation of
+1363              martingale optimal transport”. In: Bernoulli 25.4A (2019), pp. 2729–2757. doi:
+1364              10.3150/18-BEJ1069. arXiv: 1707.01493 (cit. on p. 3).
+
+
+
+                                                  46
+1365   [IL26]     Sadashige Ishida and Hugo Lavenant. “Quantitative convergence of a discretization
+1366              of dynamic optimal transport using the dual formulation”. In: Foundations of
+1367              Computational Mathematics 26.1 (2026), pp. 349–384. doi: 10.1007/s10208-
+1368              024-09686-3 (cit. on p. 4).
+1369   [JKO98]    Richard Jordan, David Kinderlehrer, and Felix Otto. “The variational formulation
+1370              of the Fokker–Planck equation”. In: SIAM Journal on Mathematical Analysis
+1371              29.1 (1998), pp. 1–17 (cit. on p. 3).
+1372   [JM08]     Ansgar Jüngel and Daniel Matthes. “The Derrida–Lebowitz–Speer–Spohn equa-
+1373              tion: existence, nonuniqueness, and decay rates of the solutions”. In: SIAM Journal
+1374              on Mathematical Analysis 39.6 (2008), pp. 1996–2015. doi: 10.1137/060676878
+1375              (cit. on pp. 4, 14).
+1376   [JP01]     Ansgar Jüngel and René Pinnau. “A Positivity-Preserving Numerical Scheme for
+1377              a Nonlinear Fourth Order Parabolic System”. In: SIAM J. Numer. Anal. 39.2
+1378              (2001), pp. 385–406. doi: 10.1137/S0036142900369362 (cit. on p. 4).
+1379   [Lav21]    Hugo Lavenant. “Unconditional convergence for discretizations of dynamical
+1380              optimal transport”. In: Math. Comp. 90.328 (2021), pp. 739–786. doi: 10.1090/
+1381              mcom/3567. arXiv: 1909.08790 (cit. on pp. 4, 8).
+1382   [LLW20]    Wuchen Li, Jianfeng Lu, and Li Wang. “Fisher information regularization schemes
+1383              for Wasserstein gradient flows”. In: J. Comput. Phys. 416 (2020), p. 109449. doi:
+1384              10.1016/j.jcp.2020.109449. arXiv: 1907.02152 (cit. on p. 13).
+1385   [LM79]     Pierre-Louis Lions and Bertrand Mercier. “Splitting algorithms for the sum of
+1386              two nonlinear operators”. In: SIAM Journal on Numerical Analysis 16.6 (1979),
+1387              pp. 964–979. doi: 10.1137/0716071 (cit. on pp. 20, 21).
+1388   [Mat+25]   Daniel Matthes, Eva-Maria Rott, Giuseppe Savaré, and André Schlichting. “A
+1389              structure preserving discretization for the Derrida–Lebowitz–Speer–Spohn equa-
+1390              tion based on diffusive transport”. In: Numerische Mathematik 157.4 (2025),
+1391              pp. 1347–1395. doi: 10.1007/s00211-025-01475-6 (cit. on pp. 3, 4, 6, 7, 13,
+1392              14, 35).
+1393   [MM16]     Jan Maas and Daniel Matthes. “Long-time behavior of a finite volume discretiza-
+1394              tion for a fourth order diffusion equation”. In: Nonlinearity 29.7 (2016), pp. 1992–
+1395              2023. doi: 10.1088/0951-7715/29/7/1992 (cit. on p. 4).
+1396   [MO17]     Daniel Matthes and Horst Osberger. “A Convergent Lagrangian Discretization
+1397              for a Nonlinear Fourth-Order Equation”. In: Found. Comput. Math. 17.1 (2017),
+1398              pp. 73–126. doi: 10.1007/s10208-015-9284-6 (cit. on p. 4).
+1399   [MRS25]    Daniel Matthes, Eva-Maria Rott, and André Schlichting. “Diffusive transport
+1400              on the real line: semi-contractive gradient flows and their discretization”. In:
+1401              Nonlinearity 38.11 (2025), p. 115005. doi: 10.1088/1361-6544/ae1a2c (cit. on
+1402              pp. 3, 6).
+1403   [MS26]     Jean-Marie Mirebeau and Erwan Stampfli. “Discretization and convergence of
+1404              the ballistic Benamou–Brenier formulation of the porous medium and Burgers’
+1405              equations”. In: ESAIM: Mathematical Modelling and Numerical Analysis 60.2
+1406              (2026), pp. 727–759. doi: 10.1051/m2an/2025100 (cit. on p. 4).
+1407   [NT21]     Andrea Natale and Gabriele Todeschi. “Computation of optimal transport with
+1408              finite volumes”. In: ESAIM: Mathematical Modelling and Numerical Analysis 55
+1409              (2021), pp. 1847–1871 (cit. on p. 4).
+
+
+
+                                                    47
+1410   [NT22]    Andrea Natale and Gabriele Todeschi. “A mixed finite element discretization of
+1411             dynamical optimal transport”. In: Journal of Scientific Computing 91 (2022),
+1412             p. 38 (cit. on p. 4).
+1413   [PC11]    Thomas Pock and Antonin Chambolle. “Diagonal preconditioning for first order
+1414             primal-dual algorithms in convex optimization”. In: 2011 International Conference
+1415             on Computer Vision (ICCV). Barcelona, Spain: IEEE, 2011, pp. 1762–1769. doi:
+1416             10.1109/ICCV.2011.6126441 (cit. on p. 22).
+1417   [PPO14]   Nicolas Papadakis, Gabriel Peyré, and Edouard Oudet. “Optimal transport with
+1418             proximal splitting”. In: SIAM Journal on Imaging Sciences 7.1 (2014), pp. 212–
+1419             238. doi: 10.1137/130920058 (cit. on pp. 3, 20, 21).
+1420   [Roc70]   R. Tyrrell Rockafellar. Convex Analysis. Vol. 28. Princeton Mathematical Series.
+1421             Princeton, NJ: Princeton University Press, 1970 (cit. on pp. 27, 28).
+1422   [San15]   Filippo Santambrogio. Optimal Transport for Applied Mathematicians: Calculus
+1423             of Variations, PDEs, and Modeling. Vol. 87. Progress in Nonlinear Differential
+1424             Equations and Their Applications. Birkhäuser/Springer, Cham, 2015. isbn: 978-
+1425             3-319-20827-5. doi: 10.1007/978-3-319-20828-2 (cit. on p. 5).
+
+
+
+
+                                                  48
+

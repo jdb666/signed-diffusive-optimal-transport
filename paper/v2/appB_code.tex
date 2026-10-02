@@ -1,0 +1,66 @@
+\section{Code and reproducibility}\label{app:code}
+
+The solver and the drivers are in the directory \texttt{code} of the repository
+\url{https://github.com/jdb666/signed-diffusive-optimal-transport}; the scripts written for this version
+are in the directory \texttt{scripts} of the source files of this paper, and all results are stored in
+the directory \texttt{results} of the repository.  The code imposes
+\(Lm^j=\nu^{j+1}-\nu^j\) with \(L=-\partial_{xx}\) for the diffusive problems and \(L=\partial_x\) for the
+Wasserstein problems.  Values, gaps and densities do not depend on this choice; the stored momenta and
+fields are the negatives of those of this paper, and the figures of the fields are drawn with the sign of
+this paper.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabular}{@{}p{0.40\textwidth}p{0.54\textwidth}@{}}
+\toprule
+file & role\\
+\midrule
+\texttt{geodesic\_newton\_cg.py} & positive model, preconditioner \eqref{eq:precond}, conjugate gradient,
+  \cref{alg:newton,alg:proc}\\
+\texttt{run\_newton\_benchmark\_suite.py} & endpoint pairs, solve, certificate of \cref{prop:certificate},
+  Douglas--Rachford baseline\\
+\texttt{proximal\_dr\_baseline.py} & the iteration \eqref{eq:dr} with \cref{lem:prox}\\
+\texttt{run\_time\_convergence.py} & \cref{tab:time-refine}\\
+\texttt{experiment\_jko\_newton.py} & one step of the scheme by Newton--Krylov, certificate of
+  \cref{prop:certificate-jko}\\
+\texttt{run\_jko\_sweep.py} & the flows with a quasi-Newton solve per step\\
+\texttt{OT-GEODESIC.ipynb}, \texttt{OT-JKO.ipynb} & notebooks calling the same modules\\
+\texttt{scripts/space\_refine\_v2.py} & \cref{tab:space-refine,tab:kapparefine}\\
+\texttt{scripts/dr\_variants.py} & \cref{tab:dr-gamma}\\
+\texttt{scripts/known\_answer.py} & \cref{tab:known}\\
+\texttt{scripts/flow\_refine.py} & \cref{tab:minrefine}\\
+\texttt{scripts/hessian\_spectrum.py} & spectra of \cref{sec:geodesic-runs}\\
+\texttt{scripts/hessian\_localization.py} & location of the eigenvectors in \cref{sec:geodesic-runs}\\
+\texttt{scripts/jko\_absolute\_gaps.py} & absolute gaps and \(L^1\) bounds of \cref{tab:jko}\\
+\texttt{scripts/no\_fourier\_bound.py} & the value \(2.5\cdot10^3\) of \cref{sec:preconditioning}\\
+\texttt{scripts/make\_v2\_figures.py} & \cref{fig:field,fig:profiles,fig:jkoflow}\\
+\bottomrule
+\end{tabular}
+\caption{Files used in this paper.}
+\label{tab:files}
+\end{table}
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabular}{@{}p{0.40\textwidth}p{0.54\textwidth}@{}}
+\toprule
+output & stored result\\
+\midrule
+\cref{tab:newton,tab:dr,tab:dr-rate} & \texttt{newton\_suite/summary.json} (\(M=63\), \(N=64\),
+  \texttt{gtol}\,\(=10^{-8}\), \(2.5\cdot10^4\) splitting iterations) and the iteration log of
+  \texttt{OT-GEODESIC.ipynb}\\
+\cref{tab:signchange}, \cref{fig:density,fig:field,fig:profiles} & \texttt{geodesic\_notebook/*.npz}\\
+\cref{tab:dr-gamma} & \texttt{dr\_variants/dr\_variants.json}\\
+\cref{tab:known} & \texttt{known\_answer/known\_answer\_v2.json}\\
+\cref{tab:time-refine} & \texttt{time\_convergence\_v3/time\_convergence.json}\\
+\cref{tab:space-refine,tab:kapparefine} & \texttt{refinement\_v2/*}, \texttt{refinement\_v2\_box/*}\\
+\cref{tab:jko,tab:jkosweep,tab:timegrid,tab:minprinciple}, \cref{fig:jkosweep,fig:jkotime,fig:jkoflow,fig:jkoprofiles,fig:jkomin}
+  & \texttt{jko\_notebook/jko\_m*.npz} and \texttt{OT-JKO.ipynb}\\
+\cref{tab:minrefine} & \texttt{flow\_refine/flow\_refine.json}\\
+comparison of the two step solvers (\cref{sec:flow-runs}) & \texttt{jko\_solver/solver\_M128.json}\\
+\bottomrule
+\end{tabular}
+\caption{Source of each reported quantity; paths relative to \texttt{results}.}
+\label{tab:repro}
+\end{table}
+\FloatBarrier

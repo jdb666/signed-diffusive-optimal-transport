@@ -1,0 +1,310 @@
+\section{The continuous problems}\label{sec:continuous}
+
+\subsection{Notation and the action}\label{sec:notation}
+
+We write \(\Pp(\T)\) for the probability measures on \(\T\), \(\M(\T)\) for the finite signed
+measures and \(\M_+(\T)\) for the finite nonnegative ones.  Weak convergence of measures is
+convergence against \(C(\T)\).  For an integer \(q\ge0\), \(\|\varphi\|_{C^q}=\max_{0\le
+j\le q}\|\varphi^{(j)}\|_\infty\).  The Fourier coefficients of \(\mu\in\M(\T)\) are
+\(\widehat\mu(k)=\int_\T e^{-2\pi ikx}\,\dd\mu(x)\), \(k\in\Z\).  A \emph{real Fourier multiplier}
+is given by a symbol \(p:\Z\to\mathbb C\) with \(p(-k)=\overline{p(k)}\) and
+\(|p(k)|\le C(1+|k|)^r\) for some \(C\) and \(r\); it acts on distributions by
+\(\widehat{L\mu}(k)=p(k)\widehat\mu(k)\), maps real distributions to real distributions, and its
+adjoint \(L^*\) for the pairing \(\ip\mu\varphi=\int_\T\varphi\,\dd\mu\) is the multiplier with
+symbol \(\overline{p(k)}\).  The two examples are \(L=-\partial_x\), with \(p(k)=-2\pi ik\) and
+\(L^*=\partial_x\), and \(L=\partial_{xx}\), with \(p(k)=-4\pi^2k^2\) and \(L^*=L\).
+
+\begin{definition}[Action]\label{def:action}
+For \(\mu\in\M_+(\T)\) and \(m\in\M(\T)\), \(\A(\mu,m)=\frac12\int_\T|\dd m/\dd\mu|^2\,\dd\mu\) if
+\(m\ll\mu\), and \(\A(\mu,m)=+\infty\) otherwise.
+\end{definition}
+
+For finite measures on \([0,1]\times\T\) the same formula defines \(\sA(\sR,\sm)\).
+
+\begin{lemma}[Dual form of the action]\label{lem:perspective}
+Let \(Q\) be a compact metric space, \(\sR\in\M_+(Q)\) and \(\sm\in\M(Q)\).  Then
+\begin{equation}\label{eq:perspective-dual}
+  \sA(\sR,\sm)=\sup_{b\in C(Q)}\Bigl\{\int_Qb\,\dd\sm-\frac12\int_Qb^2\,\dd\sR\Bigr\}.
+\end{equation}
+Consequently \(\sA\) is jointly convex, positively homogeneous of degree one, and lower
+semicontinuous for the weak convergence of \((\sR,\sm)\).  Let \(Q=[0,1]\times\T\) and
+\(\sR=\dd t\otimes\mu_t\) with \(t\mapsto\mu_t\in\Pp(\T)\) weakly measurable.  Then
+\(\sA(\sR,\sm)<\infty\) if and only if \(\sm=\dd t\otimes m_t\) for a weakly measurable family with
+\(m_t\ll\mu_t\) for almost every \(t\) and \(\int_0^1\A(\mu_t,m_t)\,\dd t<\infty\); in that case
+\(\sA(\sR,\sm)=\int_0^1\A(\mu_t,m_t)\,\dd t\).
+\end{lemma}
+
+\begin{proof}
+Denote by \(S\) the right-hand side of \eqref{eq:perspective-dual}.  Suppose first
+\(\sm=v\sR\) with \(v\in L^1(\sR)\).  For every \(b\in C(Q)\),
+\(\int b\,\dd\sm-\frac12\int b^2\,\dd\sR=\int(bv-\frac12b^2)\,\dd\sR\le\frac12\int v^2\,\dd\sR\), so
+\(S\le\sA(\sR,\sm)\).  Let \(v_n\) be the truncation of \(v\) at level \(n\).  By Lusin's theorem
+there are \(b\in C(Q)\) with \(|b|\le n\) and \(b=v_n\) outside a set of arbitrarily small
+\(\sR\)-measure; by dominated convergence the corresponding values tend to
+\(\int(v_nv-\frac12v_n^2)\,\dd\sR\ge\frac12\int v_n^2\,\dd\sR\).  Letting \(n\to\infty\) gives
+\(S\ge\sA(\sR,\sm)\).  Suppose now that \(\sm\) is not absolutely continuous with respect to
+\(\sR\).  Its singular part charges a compact set \(K\) with \(\sR(K)=0\) and \(\sm(K)\ne0\), say
+\(\sm(K)>0\).  For \(\varepsilon>0\) choose an open set \(U\supset K\) with \(\sR(U)\le\varepsilon\)
+and \(|\sm|(U\setminus K)\le\sm(K)/2\), and a continuous \(\chi\) with
+\(\one_K\le\chi\le\one_U\).  With \(b=t\chi\) the value is at least
+\(t\sm(K)/2-t^2\varepsilon/2\), which is unbounded when \(t\) and then \(\varepsilon\) are chosen
+suitably.  Hence \(S=+\infty=\sA(\sR,\sm)\).  For fixed \(b\) the functional in braces is affine and
+weakly continuous in \((\sR,\sm)\), which gives convexity and lower semicontinuity; homogeneity
+follows from the linearity of the bracket in \((\sR,\sm)\).
+
+For the last assertion, if \(\sA(\sR,\sm)<\infty\) then \(\sm=v\sR\) with \(v\in L^2(\sR)\), and
+\(m_t=v(t,\cdot)\mu_t\) is a weakly measurable family; Fubini's theorem gives the identity.
+Conversely, let \(\sm=\dd t\otimes m_t\) with \(m_t\ll\mu_t\).  If \(B\subset Q\) is a Borel set with
+\(\sR(B)=\int_0^1\mu_t(B_t)\,\dd t=0\), then \(\mu_t(B_t)=0\), hence \(m_t(B_t)=0\), for almost every
+\(t\), and \(\sm(B)=0\).  So \(\sm=v\sR\) for a Borel function \(v\), and \(m_t=v(t,\cdot)\mu_t\) for
+almost every \(t\) by uniqueness of the disintegration; Fubini's theorem again gives the identity.
+The function \(t\mapsto\A(\mu_t,m_t)\) is measurable, as the supremum in \eqref{eq:perspective-dual}
+over a countable dense subset of \(C(\T)\).
+\end{proof}
+
+The lemma is classical; see \cite[Proposition~5.18]{Santambrogio15} for the Benamou--Brenier functional.  With
+\(Q=\T\), \eqref{eq:perspective-dual} applies to \(\A\).  For \(c>0\), \(\mu_1\le\mu_2\) in
+\(\M_+(\T)\), and a measurable family \((\mu_\omega,m_\omega)\) indexed by a probability space
+\((\Omega,\vartheta)\),
+\begin{align}
+  \A(c\mu,m)&=c^{-1}\A(\mu,m),\qquad \A(\mu,cm)=c^2\A(\mu,m),\label{eq:homogeneity}\\
+  \A(\mu_2,m)&\le\A(\mu_1,m),\label{eq:monotonicity}\\
+  \A\Bigl(\int\mu_\omega\,\dd\vartheta,\int m_\omega\,\dd\vartheta\Bigr)
+  &\le\int\A(\mu_\omega,m_\omega)\,\dd\vartheta .\label{eq:mixture}
+\end{align}
+The first follows from the definition, the second from \eqref{eq:perspective-dual}, and the third
+from \eqref{eq:perspective-dual}, since a supremum of integrals is at most the integral of the
+suprema; \(\omega\mapsto\A(\mu_\omega,m_\omega)\) is measurable by the argument at the end of the
+proof.  If \(\pi\) is a probability density on \(\T\), averaging \eqref{eq:mixture} over the
+translations of \((\mu,m)\) gives
+\begin{equation}\label{eq:contraction}
+  \A(\pi*\mu,\pi*m)\le\A(\mu,m).
+\end{equation}
+Finally, for \(\mu\in\Pp(\T)\), the Cauchy--Schwarz inequality gives
+\begin{equation}\label{eq:mass-bound}
+  |m|(\T)\le\sqrt{2\A(\mu,m)} .
+\end{equation}
+
+\subsection{Geodesics}\label{sec:geodesic}
+
+Let \(L\) be a real Fourier multiplier with symbol \(p\).
+
+\begin{definition}[Admissible pair]\label{def:admissible}
+An \emph{admissible pair} is a weakly continuous curve \(\mu:[0,1]\to\Pp(\T)\) together with a
+weakly measurable family \((m_t)_{t\in(0,1)}\subset\M(\T)\) such that
+\(\int_0^1|m_t|(\T)\,\dd t<\infty\) and \(\partial_t\mu_t=Lm_t\) in the sense of distributions: for
+every \(\varphi\in C^\infty_c((0,1)\times\T)\),
+\begin{equation}\label{eq:weak-constraint}
+  \int_0^1\!\!\int_\T\partial_t\varphi\,\dd\mu_t\,\dd t+\int_0^1\!\!\int_\T L^*\varphi\,\dd m_t\,\dd t=0 .
+\end{equation}
+\end{definition}
+
+\begin{definition}[Geodesic problem]\label{def:geodesic}
+For \(\mu^0,\mu^1\in\Pp(\T)\),
+\begin{equation}\label{eq:geodesic}
+  \E_L(\mu^0,\mu^1)=\inf\Bigl\{\int_0^1\A(\mu_t,m_t)\,\dd t:\ (\mu,m)\text{ admissible},\
+  \mu_0=\mu^0,\ \mu_1=\mu^1\Bigr\}.
+\end{equation}
+\end{definition}
+
+For \(L=-\partial_x\), \(2\E_L(\mu^0,\mu^1)=W_2^2(\mu^0,\mu^1)\) \cite{BB2000}.  For
+\(L=\partial_{xx}\), \((2\E_L)^{1/2}\) is the diffusive transport distance on the circle studied in
+\cite[Section~2]{MRSSdlss}; the distance on the real line is introduced in \cite{MRSS}.  On \(\R\),
+the constraint \(\partial_t\rho=\partial_{xx}m\) conserves the first moment \(\int x\,\dd\rho\) when \(m\)
+decays at infinity, and the distance of \cite{MRSS} is defined between centred measures; on \(\T\) there is
+no such invariant, and every pair is at finite distance (\cref{prop:heat}).  We use the following
+hypotheses on \(L\).
+
+\begin{enumerate}[label=\textup{(H\arabic*)},ref=\textup{(H\arabic*)}]
+\item\label{hyp:real} \(p(0)=0\).
+\item\label{hyp:order} \(|p(k)|\le C_p(1+|k|)^r\) for all \(k\in\Z\), with \(C_p>0\) and an integer
+  \(r\ge1\).
+\item\label{hyp:semigroup} For every \(s>0\) the function with Fourier coefficients \(e^{sp(k)}\) is a
+  smooth probability density \(\pi_s\), positive everywhere, and there are \(C_*\ge1\) and
+  \(\beta\in[0,1)\) such that
+  \begin{equation}\label{eq:kernel-comparison}
+    \pi_s(x)\le C_*\Bigl(\frac ts\Bigr)^\beta\pi_t(x)\qquad(0<s\le t\le1,\ x\in\T).
+  \end{equation}
+\end{enumerate}
+We set \(\Theta_*=C_*/(1-\beta)\), \(P_s\lambda=\pi_s*\lambda\) for \(\lambda\in\M(\T)\), and
+\(P_0\lambda=\lambda\).  Under \ref{hyp:semigroup}, \((P_s)_{s\ge0}\) is a semigroup of Markov
+operators, \(P_s\lambda\to\lambda\) weakly as \(s\to0\), and \(\partial_sP_s\lambda=LP_s\lambda\) in the
+sense of distributions, all three properties being read on the Fourier coefficients.  Hypothesis
+\ref{hyp:real} says that \(L\) preserves the total mass, \ref{hyp:order} bounds its order, and
+\ref{hyp:semigroup} says that \(L\) generates a regularizing convolution semigroup whose kernels at
+two times are comparable.  Since \(\pi_1\) is continuous and positive,
+\(|e^{p(k)}|=|\widehat\pi_1(k)|<1\) for \(k\ne0\), and \(\widehat\pi_1(k)\to0\) as \(|k|\to\infty\);
+hence \(\sup_{k\ne0}\operatorname{Re}p(k)<0\) and \(p_0:=\inf_{k\ne0}|p(k)|>0\).  The operator \(L\)
+is therefore invertible on distributions of zero mean, with the bounded symbol \(1/p\).
+
+The time-continuous curves are compared in the space \(\X=C([0,1];\Pp(\T))\), \(\Pp(\T)\) carrying
+the weak topology, with the distance of uniform convergence
+\begin{equation}\label{eq:dX}
+  d_\X(\mu,\eta)=\sup_{t\in[0,1]}d_{-q}(\mu_t,\eta_t),\qquad
+  d_{-q}(\alpha,\beta)=\sup\Bigl\{\int_\T\varphi\,\dd(\alpha-\beta):\ \|\varphi\|_{C^q}\le1\Bigr\},
+  \qquad q=r+2 .
+\end{equation}
+
+\begin{lemma}[Three estimates]\label{lem:estimates}
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \(d_{-q}\) metrizes the weak convergence on \(\Pp(\T)\), and \((\Pp(\T),d_{-q})\) is compact.
+\item Under \ref{hyp:real}--\ref{hyp:order} there is \(C_L\) such that
+  \(\|L^*\varphi\|_\infty\le C_L\|\varphi\|_{C^q}\) for every \(\varphi\in C^q(\T)\).
+\item Under \ref{hyp:real}--\ref{hyp:order}, every admissible pair satisfies, for \(0\le s\le t\le1\),
+  \begin{equation}\label{eq:holder}
+    d_{-q}(\mu_t,\mu_s)\le C_L\sqrt{2(t-s)\int_s^t\A(\mu_\sigma,m_\sigma)\,\dd\sigma}.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) The unit ball of \(C^q(\T)\) is relatively compact in \(C(\T)\), and weak convergence of
+probability measures is uniform on relatively compact subsets of \(C(\T)\); hence weak convergence
+implies convergence for \(d_{-q}\).  Conversely, convergence for \(d_{-q}\) implies convergence
+against every \(\varphi\in C^q\), hence against every \(\varphi\in C(\T)\) by density, the masses
+being equal to one.  Compactness follows from Prokhorov's theorem.  (ii) Integrating by parts \(q\)
+times, \(|\widehat\varphi(k)|\le\|\varphi\|_{C^q}(2\pi|k|)^{-q}\) for \(k\ne0\).  With \(p(0)=0\),
+\(\|L^*\varphi\|_\infty\le\sum_{k\ne0}|p(k)||\widehat\varphi(k)|\le
+C_p\|\varphi\|_{C^q}\sum_{k\ne0}(1+|k|)^r(2\pi|k|)^{-r-2}\), and the series converges.  (iii) For
+\(\varphi\in C^\infty(\T)\) and \(0<s<t<1\), test \eqref{eq:weak-constraint} with
+\(\varphi(x)\zeta_n(t')\), where \(\zeta_n\in C^\infty_c((0,1))\) tends to \(\one_{[s,t]}\); the weak
+continuity of \(\mu\) gives \(\int\varphi\,\dd(\mu_t-\mu_s)=\int_s^t\!\int L^*\varphi\,\dd
+m_\sigma\,\dd\sigma\).  By (ii) this identity extends to \(\varphi\in C^q\), approximated in \(C^q\) by
+smooth functions, and by continuity of \(\mu\) to \(s,t\in\{0,1\}\).  With (ii), \eqref{eq:mass-bound}
+and the Cauchy--Schwarz inequality in time, the right-hand side is at most
+\(C_L\|\varphi\|_{C^q}\int_s^t(2\A(\mu_\sigma,m_\sigma))^{1/2}\,\dd\sigma\), which gives
+\eqref{eq:holder}.
+\end{proof}
+
+\begin{proposition}[Finiteness, metric, examples]\label{prop:heat}
+Assume \ref{hyp:real}--\ref{hyp:semigroup}.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \(\E_L(\mu^0,\mu^1)<\infty\) for all \(\mu^0,\mu^1\in\Pp(\T)\).
+\item \((2\E_L)^{1/2}\) is a distance on \(\Pp(\T)\).
+\item \(L=\partial_{xx}\) satisfies \ref{hyp:real}--\ref{hyp:semigroup} with \(r=2\), \(C_*=1\),
+  \(\beta=\frac12\), \(\Theta_*=2\).  For \(1<\alpha<2\), the operator
+  \(L=-(-\partial_{xx})^{\alpha/2}\), with symbol \(-(2\pi|k|)^\alpha\), satisfies them with \(r=2\),
+  \(C_*=1\), \(\beta=1/\alpha\), \(\Theta_*=\alpha/(\alpha-1)\).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Fix \(a\in(0,\frac12)\).  The pair \(\mu_t=P_t\mu^0\), \(m_t=P_t\mu^0\), \(0\le t\le a\), satisfies
+\(\partial_t\mu_t=Lm_t\) and \(\A(\mu_t,m_t)=\frac12\); it joins \(\mu^0\) to \(P_a\mu^0\) with action
+\(a/2\).  Reversing time and the sign of the momentum, \(\mu_t=P_{1-t}\mu^1\),
+\(m_t=-P_{1-t}\mu^1\), \(1-a\le t\le1\), joins \(P_a\mu^1\) to \(\mu^1\) with the same action.  The
+densities \(\rho_i\) of \(P_a\mu^i\) are smooth and bounded below by \(\min_\T\pi_a>0\), and so is
+\(\rho_s=(1-s)\rho_0+s\rho_1\), \(s\in[0,1]\).  The function \(w\) with Fourier coefficients
+\((\widehat\rho_1-\widehat\rho_0)(k)/p(k)\), \(k\ne0\), and \(\widehat w(0)=0\) is smooth and satisfies
+\(Lw=\rho_1-\rho_0\).  On \([a,1-a]\) the pair \(\mu_t=\rho_s\,\dd x\), \(m_t=w\,\dd x/(1-2a)\), with
+\(s=(t-a)/(1-2a)\), satisfies the constraint and has finite action.  The three pieces match at
+\(t=a\) and \(t=1-a\), and their concatenation is admissible.
+
+(ii) Reversing time and the sign of the momentum shows that \(\E_L\) is symmetric.  If
+\(\E_L(\mu^0,\mu^1)=0\), a minimizing sequence has actions tending to zero, and \eqref{eq:holder}
+gives \(\mu^1=\mu^0\).  For the triangle inequality let \((\mu^a,m^a)\) and \((\mu^b,m^b)\) be
+admissible from \(\mu^0\) to \(\mu^1\) and from \(\mu^1\) to \(\mu^2\), with actions \(A_a\) and
+\(A_b\).  For \(\theta\in(0,1)\), the curve equal to \(\mu^a_{t/\theta}\) on \([0,\theta]\) and to
+\(\mu^b_{(t-\theta)/(1-\theta)}\) on \([\theta,1]\), with the momenta \(\theta^{-1}m^a_{t/\theta}\) and
+\((1-\theta)^{-1}m^b_{(t-\theta)/(1-\theta)}\), is admissible, the boundary terms at \(t=\theta\)
+cancelling by continuity, and its action is \(A_a/\theta+A_b/(1-\theta)\).  The choice
+\(\theta=A_a^{1/2}/(A_a^{1/2}+A_b^{1/2})\) gives \((A_a^{1/2}+A_b^{1/2})^2\).  Hence
+\(\E_L(\mu^0,\mu^2)^{1/2}\le\E_L(\mu^0,\mu^1)^{1/2}+\E_L(\mu^1,\mu^2)^{1/2}\).
+
+(iii) The symbols satisfy \ref{hyp:real} and \ref{hyp:order}.  For \(\partial_{xx}\), \(\pi_s\) is the
+periodic heat kernel \(\sum_{n\in\Z}(4\pi s)^{-1/2}\exp(-|x+n|^2/4s)\), and for \(s\le t\) each term
+satisfies
+\[
+  (4\pi s)^{-1/2}e^{-|x+n|^2/4s}\le(t/s)^{1/2}(4\pi t)^{-1/2}e^{-|x+n|^2/4t}.
+\]
+For
+\(1<\alpha<2\), \(\pi_s\) is the periodization \(\sum_ng_s(x+n)\) of the symmetric stable density
+\(g_s\) on \(\R\) with Fourier transform \(e^{-s|2\pi\xi|^\alpha}\), so that
+\(g_s(x)=s^{-1/\alpha}g_1(s^{-1/\alpha}x)\).  The function \(\lambda\mapsto e^{-\lambda^{\alpha/2}}\) is
+completely monotone on \((0,\infty)\), since \(\alpha/2<1\); by Bernstein's theorem
+\(e^{-|2\pi\xi|^\alpha}\) is a mixture of centered Gaussian characteristic functions, so \(g_1\) is a
+mixture of centered Gaussian densities: positive, even and nonincreasing on \([0,\infty)\).  For
+\(s\le t\), \(|s^{-1/\alpha}x|\ge|t^{-1/\alpha}x|\), hence \(g_s(x)\le(t/s)^{1/\alpha}g_t(x)\), and
+summation over \(n\) gives \eqref{eq:kernel-comparison}.  In both cases \(\pi_s\) is smooth, its
+Fourier coefficients decaying faster than any power.
+\end{proof}
+
+For \(\partial_{xx}\), the finiteness in (i), with a quantitative bound, and the metric property are
+proved in \cite[Lemma~1 and Proposition~2]{MRSSdlss}, by the same connectors; we give the proof because
+they are used again in \cref{sec:geodesic-time}.
+
+\begin{remark}[The Wasserstein case]\label{rem:w2}
+For \(L=-\partial_x\) the semigroup of \ref{hyp:semigroup} is the group of translations, which does
+not regularize; \ref{hyp:semigroup} fails, and \cref{thm:gamma} does not cover \(W_2\).  For \(W_2\),
+convergence of space--time discretizations with arbitrary endpoints, in the joint limit of the two steps and
+without condition on their ratio, is proved in \cite{Lavenant21}; a time discretization with exact spatial
+treatment, as in \cref{thm:gamma}, is not covered by its statements.
+\end{remark}
+
+\begin{proposition}[Existence of geodesics]\label{prop:existence}
+Assume \ref{hyp:real}--\ref{hyp:order} and \(\E_L(\mu^0,\mu^1)<\infty\).  Then the infimum in
+\eqref{eq:geodesic} is attained.
+\end{proposition}
+
+\begin{proof}
+Let \((\mu^n,m^n)\) be a minimizing sequence, with actions bounded by \(A_0\).  By \eqref{eq:holder}
+the curves \(\mu^n\) are equicontinuous with values in the compact space \((\Pp(\T),d_{-q})\), and by
+the Arzel\`a--Ascoli theorem a subsequence converges in \(\X\) to some \(\mu\).  By
+\eqref{eq:mass-bound} the space--time measures \(\sm^n=\dd t\otimes m^n_t\) have total variation at
+most \(\sqrt{2A_0}\), and a further subsequence converges weakly to some \(\sm\).  Uniform convergence
+gives \(\dd t\otimes\mu^n_t\weakto\dd t\otimes\mu_t\), and \eqref{eq:weak-constraint} passes to the
+limit because \(L^*\varphi\) is continuous.  By \cref{lem:perspective}, \(\sm=\dd t\otimes m_t\),
+\((\mu,m)\) is admissible with the prescribed endpoints, and its action is at most
+\(\liminf_n\int_0^1\A(\mu^n_t,m^n_t)\,\dd t\).
+\end{proof}
+
+\subsection{Gradient flows}\label{sec:gradient-flows}
+
+The minimizing-movement scheme is stated on the flat torus \(\Torus\) of unit volume, since neither
+its definition nor the proof of \cref{thm:jko} depends on the dimension; the computations of
+\cref{sec:numerics} are one-dimensional.  For a matrix-valued distribution \(M=(M_{ab})\) we set
+\(\DivDiv M=\sum_{a,b}\partial_{ab}M_{ab}\); \(|M|\) and \(M:N\) denote the Frobenius norm and product.
+For \(\nu\in\M_+(\Torus)\) and a finite matrix-valued measure \(M\), let
+\begin{equation}\label{eq:matrix-action}
+  \Acal(\nu,M)=\int_{\Torus}\Bigl|\frac{\dd M}{\dd\nu}\Bigr|^2\dd\nu
+  \quad\text{if }M\ll\nu,\qquad +\infty\text{ otherwise},
+\end{equation}
+so that \(\Acal=2\A\) when \(d=1\).  The \emph{arrival-frozen cost} of \(\mu,\nu\in\Pp(\Torus)\) is
+\begin{equation}\label{eq:frozen-cost}
+  \mathsf D_\fr^2(\mu,\nu)=\inf\bigl\{\Acal(\nu,M):\ \DivDiv M=\nu-\mu\bigr\}.
+\end{equation}
+In dimension one it is twice the action of a single time cell of length one, with the density taken
+at the arrival point.  It is not symmetric in \((\mu,\nu)\), and no triangle inequality is claimed or
+used for it.  Since \(\Acal\) is jointly convex and the constraint is affine,
+\(\nu\mapsto\mathsf D_\fr^2(\mu,\nu)\) is convex, and \(\mathsf D_\fr(\mu,\mu)=0\).
+
+The energies are
+\begin{equation}\label{eq:energy}
+  \F(\rho)=\int_{\Torus}V\rho\,\dd x+\frac12\int_{\Torus}(W*\rho)\rho\,\dd x+\int_{\Torus}f(\rho)\,\dd x,
+\end{equation}
+with \(\F(\rho)=+\infty\) if the probability measure \(\rho\) is not absolutely continuous or if the
+last integral is infinite, under the following hypotheses.
+\begin{enumerate}[label=\textup{(E\arabic*)},ref=\textup{(E\arabic*)}]
+\item\label{hyp:E1} \(V,W\in C^2(\Torus)\) and \(W\) is even.
+\item\label{hyp:E2} \(f:[0,\infty)\to[0,\infty]\) is lower semicontinuous, strictly convex,
+  superlinear at infinity, of class \(C^2\) on \((0,\infty)\) with \(f''>0\) there.
+\item\label{hyp:E3} For every \(c>0\) there are \(q_c>1\) and \(C_c<\infty\) with
+  \(|f'(r)|^{q_c}\le C_c(1+f(r))\) for all \(r\ge c\).
+\end{enumerate}
+The sign condition \(f\ge0\) in \ref{hyp:E2} is a normalization: adding an affine function \(a+br\)
+to \(f\) changes \(\F\) by the constant \(a+b\) on probability densities.  The Boltzmann entropy
+\(f(r)=r\log r-r+1\) satisfies \ref{hyp:E2}--\ref{hyp:E3}, and so do the power functions
+\(f(r)=r^\gamma\), \(\gamma>1\).  Given \(\tau>0\) and \(\rho_0\in\Pp(\Torus)\) with
+\(\F(\rho_0)<\infty\), the scheme is
+\begin{equation}\label{eq:scheme}
+  \rho^\tau_{k+1}\in\operatorname*{argmin}_{\rho\in\Pp(\Torus)}
+  \Bigl\{\frac1{2\tau}\mathsf D_\fr^2(\rho^\tau_k,\rho)+\F(\rho)\Bigr\},\qquad\rho^\tau_0=\rho_0 .
+\end{equation}
+Each step has a minimizer (\cref{prop:jko-existence}), unique when \(\F\) is strictly convex, for
+instance when \(W=0\), since the transport term is convex.  No geodesic is computed inside a step.
+The piecewise-constant interpolation is \(\bar\rho_\tau(t)=\rho^\tau_{k+1}\) for
+\(t\in(k\tau,(k+1)\tau]\), and \(\bar\rho_\tau(0)=\rho_0\).  The target equation is
+\begin{equation}\label{eq:target}
+  \partial_t\rho+\DivDiv\bigl(\rho\,\nabla^2\xi\bigr)=0,\qquad \xi=V+W*\rho+f'(\rho),
+\end{equation}
+which reduces to \eqref{eq:intro-dlss} when \(d=1\), \(V=W=0\) and \(f\) is the Boltzmann entropy.

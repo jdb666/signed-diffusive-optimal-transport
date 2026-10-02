@@ -1,0 +1,1077 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+\theoremstyle{plain}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\T}{\mathbb T}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\dx}{\Delta x}
+\newcommand{\Kset}{\mathcal K}
+\newcommand{\prox}{\operatorname{prox}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\kind}[1]{\textsf{\small[#1]}}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlist{itemsep=0.25em,topsep=0.3em}
+
+\title{Why the Douglas--Rachford iteration is slow\\ on diffusive geodesics\\[4pt]
+  \large A standalone note: the operator \(\partial_{xx}\), geodesics only}
+\author{Aymeric Baradat \and Jean-David Benamou \and Fran\c{c}ois-Xavier Vialard}
+\date{Draft, \today}
+
+\begin{document}
+\maketitle
+
+\section*{In short}
+
+We study the grid version of a geodesic for diffusive transport on the circle. We solve it with the
+Douglas--Rachford splitting, the method used for the Benamou--Brenier problem of optimal transport
+\cite{BB00,PPO14}. This note explains why the splitting converges slowly on this problem, and what can
+be done about it.
+
+We treat only the operator \(\partial_{xx}\) and only geodesics. The main paper \cite{BBV26} also treats
+the operator \(-\partial_x\), which gives classical optimal transport, and one step of a gradient-flow
+scheme. These cases are left for later.
+
+\section{The three difficulties in brief}\label{sec:brief}
+
+The splitting works on the grid with three kinds of unknowns: the densities, the momenta, and copies of
+the densities at the middle of each time cell. Each iteration has two steps. The first step, the
+\emph{proximal map}, lowers the action. It is pointwise in space and in time: it treats each point of
+the space--time grid on its own. The second step, the \emph{projection}, restores the constraints. The iteration has two parameters: its step \(\gamma\), and
+a number \(\beta>0\) that sets how much the momentum counts when the iteration measures distances. We
+call \(\beta\) the \emph{scale of the momentum}. We measure the rate of convergence by \(n_{10}\), the number of
+iterations needed to divide the error by ten.
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=1.6em]
+\item \textbf{The momentum counts too little.} \kind{proved at the constant path;
+  computed}\footnote{A label in brackets says how a statement is supported: \kind{proved}, the proof is
+  in \cref{app:proofs}; \kind{computed}, a number from the code, see \cref{app:computations};
+  \kind{heuristic}, an argument that treats each grid point on its own and is not a proof; \kind{open},
+  a question that the note does not settle.} The constraint \(\partial_t\nu=\partial_{xx}m\) ties a
+  change of the density at the spatial frequency \(k\) to a momentum \(4\pi^2k^2\) times smaller. With
+  \(\beta=1\), an error that satisfies the constraints is therefore almost all density at high
+  frequencies. Between uniform densities the momentum is zero, and the first step then acts on the
+  momentum only, so it barely sees such errors. On the grid with \(M=63\) points and \(N=64\) time
+  cells, dividing the error by ten takes at least \(2.5\cdot10^6\) iterations, whatever the step
+  (\cref{prop:constant,cor:rates}). A large enough \(\beta\) removes the effect.
+\item \textbf{The diffusivity limits the scale of the momentum.} \kind{heuristic; computed} On a
+  real geodesic the momentum does not vanish. At each grid point we call \emph{scaled diffusivity} the
+  number \(s=\sqrt\beta\,m/q\), where \(m\) is the momentum of the cell and \(q\) the density at the
+  middle of the cell; \(m/q\) is the time step times the diffusivity of the path (\cref{def:scaled}). A
+  larger \(\beta\) makes \(|s|\) larger everywhere. When \(|s|\) is much larger than one on a large part
+  of the grid, the error decreases very slowly (\cref{lem:pointwise,sec:diffusivity-bound}). On our examples this limits \(\beta\) to about \(10^6\). The
+  constant path would need \(6\cdot10^{11}\).
+\item \textbf{One step for all densities.} \kind{heuristic; computed} The first step uses one
+  number for the whole grid, the \emph{proximal step} \(b=\gamma\dx/(h\beta)\), where \(\dx\) and \(h\)
+  are the grid spacings in space and time (\cref{lem:iteration}). The best value of \(b\) at a point is
+  \(q/(1+s^2)\): it is small where the density is small. So no single value of \(b\) suits the whole
+  grid, and both a small and a large \(b\) are slow. On the three examples the best single value is
+  near \(b=3\) (\cref{sec:contrast}).
+\end{enumerate}
+
+\Cref{tab:summary} in \cref{sec:summary} collects the three difficulties. \Cref{tab:notation} lists the
+notation.
+
+\begin{table}[ht]
+\centering\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{9.3cm}l@{}}
+\toprule
+symbol & meaning & see\\
+\midrule
+\(M\) & number of points in space (odd) & \S\ref{sec:grid}\\
+\(\dx=1/M\) & grid spacing & \S\ref{sec:grid}\\
+\(K=(M-1)/2\) & highest frequency & \S\ref{sec:grid}\\
+\(p(k)=-4\pi^2k^2\) & symbol of \(\partial_{xx}\) at the frequency \(k\) & \S\ref{sec:grid}\\
+\(N,\ h=1/N\) & number of time cells, time step & \S\ref{sec:problem}\\
+\(\nu^j,\ m^j,\ \bar\nu^j\) & density at the time \(jh\) (a grid function), momentum of the cell \(j\), midpoint density & \S\ref{sec:problem}\\
+grid point & a point \(x_i\) at a time \(jh\), or in a time cell \(j\) & \S\ref{sec:problem}\\
+\(a(q,m)=\frac{m^2}{2q}\) & action density & \S\ref{sec:problem}\\
+\(\kappa^j=m^j/(h\bar\nu^j)\) & signed diffusivity of the cell \(j\) & \S\ref{sec:problem}\\
+\(q^j\) & weight: a copy of \(\bar\nu^j\) used by the splitting & \S\ref{sec:splitting}\\
+\(\beta\) & scale of the momentum in the metric of the splitting & \S\ref{sec:splitting}\\
+\(\gamma,\ b=\gamma\dx/(h\beta)\) & step of the iteration; proximal step, one number for the whole grid & \S\ref{sec:splitting}\\
+\(d_n=4\sin^2\frac{\pi n}{2N}\) & eigenvalue of the second difference in time for the \(n\)-th sine mode & \S\ref{sec:splitting}\\
+\(\rho,\ n_{10}=\frac{\ln10}{-\ln\rho}\) & rate; number of iterations that divide the error by ten & \S\ref{sec:rate}\\
+\(T,\ R,\ P\) & linearized iteration; derivative of the proximal map; projection on the constraint directions & \S\ref{sec:rate}\\
+\(\lambda\) & step times curvature; the step is matched when \(\lambda=1\) & \S\ref{sec:rate}\\
+\(s=\sqrt\beta\,h\kappa\) & scaled diffusivity at a grid point & \S\ref{sec:pointwise}\\
+\(r=\frac1{1+b},\ \bar r=\frac b{1+b}\) & factors of the proximal map at the constant path & \S\ref{sec:constant}\\
+\(\sigma^2_{k,n}\) & share of the momentum in a perturbation that satisfies the constraints & \S\ref{sec:constant}\\
+\bottomrule
+\end{tabular}
+\caption{Notation.}
+\label{tab:notation}
+\end{table}
+
+\section{The problem}\label{sec:problem-all}
+
+\subsection{Diffusive geodesics}
+
+Let \(\T=\R/\mathbb Z\) be the circle. A path is a family of probability densities \(\rho_t\) on \(\T\),
+for \(0\le t\le1\), together with a momentum \(m_t\). The two are linked by
+\[
+  \partial_t\rho_t=\partial_{xx}m_t .
+\]
+The action of the path is
+\[
+  \int_0^1\!\!\int_\T\frac{m_t^2}{2\rho_t}\,\mathrm dx\,\mathrm dt .
+\]
+A geodesic between two densities is a path with these endpoints and the smallest action
+\cite{MRS25}. Write \(m=\rho\kappa\). The constraint becomes \(\partial_t\rho=\partial_{xx}(\rho\kappa)\).
+This is a diffusion equation whose coefficient \(\kappa\) may have either sign. Where \(\kappa>0\) the
+density spreads. Where \(\kappa<0\) it concentrates. We call \(\kappa\) the signed diffusivity. The
+action is \(\frac12\iint\rho\kappa^2\).
+
+\subsection{The grid}\label{sec:grid}
+
+We take \(M\) points on the circle, with \(M\) odd. We set \(\dx=1/M\) and \(x_i=i\dx\). A grid function
+is a vector \(f\in\R^M\), indexed modulo \(M\). We use the inner product
+\(\ip fg=\dx\sum_if_ig_i\). We write \(\one\) for the constant function equal to one, and we call
+\(\ip f\one\) the mass of \(f\).
+
+Let \(K=(M-1)/2\). The Fourier coefficients of \(f\) are
+\(\hat f(k)=\dx\sum_if_ie^{-2\pi ikx_i}\) for the frequencies \(k=-K,\dots,K\). The coefficient
+\(\hat f(0)\) is the mass. Since \(M\) is odd, these \(M\) coefficients determine \(f\).
+
+We write \(L\) for the grid version of \(\partial_{xx}\). It multiplies the Fourier coefficient of
+frequency \(k\) by
+\[
+  p(k)=-4\pi^2k^2 .
+\]
+We call \(p\) the symbol of \(L\). It vanishes only at \(k=0\). Its size \(|p(k)|=4\pi^2k^2\) grows like
+\(k^2\) and is largest at the highest frequency \(K\).
+
+\subsection{The grid problem}\label{sec:problem}
+
+We divide the time interval \([0,1]\) into \(N\) cells of length \(h=1/N\). A grid path has
+\begin{itemize}
+\item densities \(\nu^0,\dots,\nu^N\in\R^M\): \(\nu^j\) is the density at the time \(jh\), a grid function;
+\item momenta \(m^0,\dots,m^{N-1}\in\R^M\): one for each cell.
+\end{itemize}
+A \emph{grid point} is a point of the space--time grid: the point \(x_i\) at the time \(jh\) for a
+density value \(\nu^j_i\), and the point \(x_i\) in the cell \(j\) for a momentum \(m^j_i\).
+
+The endpoints \(\nu^0\) and \(\nu^N\) are given. They are positive and have mass one. The midpoint
+density of the cell \(j\) is \(\bar\nu^j=\frac12(\nu^j+\nu^{j+1})\).
+
+For \(q,m\in\R\) the action density is
+\[
+  a(q,m)=\frac{m^2}{2q}\ \text{ if }q>0,\qquad a(0,0)=0,\qquad a(q,m)=+\infty\ \text{ otherwise.}
+\]
+It is convex. It is positively homogeneous of degree one: \(a(tq,tm)=t\,a(q,m)\) for \(t>0\).
+
+\begin{definition}[Grid problem]\label{def:grid}
+Minimize
+\[
+  G(\nu,m)=\sum_{j=0}^{N-1}\frac1h\,\ip{a(\bar\nu^j,m^j)}\one
+\]
+over the densities \(\nu^1,\dots,\nu^{N-1}\ge0\) at the interior times and the momenta, under the constraints
+\[
+  Lm^j=\nu^{j+1}-\nu^j\qquad(0\le j<N).
+\]
+\end{definition}
+
+The grid problem has a minimizer \cite[Lemma~4.2]{BBV26}. In Fourier variables the constraint reads
+\(p(k)\widehat{m^j}(k)=\widehat{\nu^{j+1}}(k)-\widehat{\nu^j}(k)\). For \(k\ne0\) it fixes the Fourier
+coefficient of the momentum. For \(k=0\) it says two things. First, all densities \(\nu^j\) keep mass one. Second,
+the mean of each \(m^j\) is free.
+
+Where the midpoint density is positive we write
+\[
+  \kappa^j=\frac{m^j}{h\,\bar\nu^j}.
+\]
+This is the grid version of the signed diffusivity: \(m^j/h\) is the momentum of the cell \(j\). On
+the computed geodesic of the peaked pair (\cref{app:computations}), \(|\kappa|\) lies between \(0.05\)
+and \(0.15\) on most of the grid.
+
+\section{The splitting}\label{sec:splitting}
+
+The grid problem is convex but not smooth: the action density is not differentiable where the density
+vanishes.
+The Douglas--Rachford splitting \cite{LM79} handles such problems. It splits the objective into two
+parts that are each simple on their own.
+
+\paragraph{Variables.} We add one variable per cell, the weight \(q^j\in\R^M\), and we ask that
+\(q^j=\bar\nu^j\). The unknown is \(U=(\nu,m,q)\). It collects the densities at the interior times
+\(\nu=(\nu^1,\dots,\nu^{N-1})\), the momenta \(m=(m^0,\dots,m^{N-1})\) and the weights
+\(q=(q^0,\dots,q^{N-1})\). It has \((3N-1)M\) entries.
+
+\paragraph{The two parts.} The first part is
+\[
+  F(U)=\sum_{j=0}^{N-1}\frac1h\ip{a(q^j,m^j)}\one\;+\;\sum_{j=1}^{N-1}\sum_i\iota(\nu^j_i\ge0),
+\]
+where \(\iota(\nu\ge0)\) is \(0\) if \(\nu\ge0\) and \(+\infty\) otherwise. The second part is the
+constraint set
+\[
+  \Kset=\bigl\{U:\ Lm^j=\nu^{j+1}-\nu^j,\ q^j=\bar\nu^j\ (0\le j<N)\bigr\},
+\]
+with the given endpoints. On \(\Kset\), \(F\) equals \(G\). So minimizing \(F\) on \(\Kset\) is the grid
+problem. \(F\) is a sum of functions of one grid point each. \(\Kset\) carries all the coupling between
+grid points, in space and in time.
+
+\paragraph{The metric.} Let \(\beta>0\). We use the inner product
+\[
+  \ip U{U'}_\beta=\sum_{j,i}\bigl(\nu^j_i\nu'^j_i+\beta\,m^j_im'^j_i+q^j_iq'^j_i\bigr),
+  \qquad \|U\|_\beta^2=\ip UU_\beta,
+\]
+where the sum runs over all entries. We call \(\beta\) the \emph{scale of the momentum}. It is a
+parameter of the method, not of the problem. For \(\beta=1\) this is the Euclidean inner product of the
+arrays.
+
+\paragraph{The iteration.} Let \(\gamma>0\) be the step. The proximal map of \(\gamma F\) is
+\[
+  \prox_{\gamma F}(z)=\operatorname*{argmin}_U\ \gamma F(U)+\tfrac12\|U-z\|_\beta^2 .
+\]
+It moves \(z\) toward smaller values of \(F\). The step \(\gamma\) controls how far. The projection
+\(P_\Kset\) is the orthogonal projection onto \(\Kset\) for \(\ip\cdot\cdot_\beta\). One iteration
+replaces \(z\) by \(z+y-x\), where
+\[
+  x=\prox_{\gamma F}(z),\qquad y=P_\Kset(2x-z).
+\]
+The point \(x\) is the current approximation of the solution.
+
+\begin{lemma}[The weighted iteration]\label{lem:iteration}
+Let \(\beta,\gamma>0\). Set \(b=\gamma\dx/(h\beta)\), the \emph{proximal step}, and
+\(d_n=4\sin^2\frac{\pi n}{2N}\) for \(1\le n\le N-1\).
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \emph{Convergence.} The iterates \(z\) converge, and \(x\) converges to a minimizer of the grid
+  problem.
+\item \emph{The proximal map} is pointwise in space and in time. It replaces each density value \(\nu^j_i\) by
+  \(\max(\nu^j_i,0)\): this is the \emph{clipping}. It replaces the weight and the momentum at the same
+  grid point, the pair \((q^j_i,m^j_i)\), by \((q^*,m'^*/\sqrt\beta)\), where \((q^*,m'^*)\) minimizes
+  \[
+    b\,a(q,m')+\tfrac12(q-\tilde q)^2+\tfrac12(m'-\tilde m')^2,
+    \qquad(\tilde q,\tilde m')=(z_q,\sqrt\beta\,z_m).
+  \]
+  Explicitly, \((q^*,m'^*)=(0,0)\) if \(2b\tilde q+\tilde m'^2\le0\). Otherwise \(q^*\) is the unique
+  positive root of \((q-\tilde q)(q+b)^2=\frac b2\tilde m'^2\), and \(m'^*=\tilde m'q^*/(q^*+b)\).
+\item \emph{The projection} works separately on each spatial frequency. For \(k\ne0\), the Fourier
+  coefficients \(u_j\) of the projected densities \(\nu^j\), \(1\le j\le N-1\), solve a tridiagonal
+  system in \(j\). Its matrix has the eigenvectors \((\sin(\pi nj/N))_{j=1}^{N-1}\), \(1\le n\le N-1\), and
+  the eigenvalues
+  \[
+    1\;+\;\frac{\beta}{|p(k)|^2}\,d_n\;+\;\Bigl(1-\frac{d_n}4\Bigr).
+  \]
+\item \emph{Cost.} One iteration costs \(O(NM(\log M+\log N))\) operations, whatever \(\beta\).
+\end{enumerate}
+\end{lemma}
+
+\emph{In words.} The scale \(\beta\) enters the iteration in two places only: the proximal step \(b\),
+one number used at every grid point, and the coefficient \(\beta/|p(k)|^2\) of the projection. The three
+terms of the eigenvalue come from the densities, the momenta and the weights. The limit of the
+iteration does not depend on \(\beta\); its rate of convergence does.
+
+\emph{The numbers \(d_n\).} The matrix \(\operatorname{tridiag}(-1,2,-1)\) of size \(N-1\) is the second
+difference in time, with zero values at both ends. It multiplies the \(n\)-th sine mode
+\((\sin(\pi nj/N))_{j=1}^{N-1}\), which has \(n\) half-oscillations in time, by \(d_n\): the sine modes are
+its eigenvectors, and the numbers \(d_n\) are its eigenvalues. The smallest eigenvalue,
+\(d_1\approx\pi^2/N^2\) (\(2.41\cdot10^{-3}\) for \(N=64\)), belongs to the slowest mode, a single arch.
+
+\emph{Rescaled variables.} Set \(m'=\sqrt\beta\,m\). The map \(m\mapsto\sqrt\beta\,m\) turns
+\(\ip\cdot\cdot_\beta\) into the Euclidean inner product. The iteration commutes with this change of
+variables. So the weighted iteration is the Euclidean iteration in the variables \((\nu,m',q)\), for the
+action divided by \(\beta\) and the constraint \(Lm'^j=\sqrt\beta\,(\nu^{j+1}-\nu^j)\). From now on we
+work in these variables, with the Euclidean norm.
+
+\section{The rate of convergence}\label{sec:rate}
+
+\begin{definition}[Rate]\label{def:rate}
+If the error after \(k\) iterations behaves like \(C\rho^k\) with \(0<\rho<1\), the iteration converges
+linearly with the \emph{rate} \(\rho\), and it divides the error by ten every
+\(n_{10}=\ln10/(-\ln\rho)\) iterations, about \(2.3/(1-\rho)\) when \(\rho\) is close to one.
+\end{definition}
+
+Since the error is unknown, the computations measure the relative fixed-point residual
+\(\|z^{k+1}-z^k\|/\|z^1-z^0\|\), which decreases at the same rate.
+
+\paragraph{The linearized iteration.} Let \(z^*\) be a fixed point of the iteration and
+\(x^*=\prox_{\gamma F}(z^*)\). Suppose that the proximal map is differentiable at \(z^*\). This holds where
+\(F\) is twice differentiable near \(x^*\) and no clipping is active, that is, away from zero densities.
+Let \(R\) be the derivative of the proximal map at \(z^*\), the matrix \(R=(I+\gamma\nabla^2F(x^*))^{-1}\).
+Let \(P\) be the orthogonal projection onto the linear space
+\[
+  \Kset_0=\bigl\{(u,\mu,\theta):\ L\mu^j=\sqrt\beta\,(u^{j+1}-u^j),\ \theta^j=\tfrac12(u^j+u^{j+1}),\
+  u^0=u^N=0\bigr\}.
+\]
+It is the space parallel to \(\Kset\): a perturbation of a point of \(\Kset\) stays in \(\Kset\) exactly
+when it lies in \(\Kset_0\). We call \(\Kset_0\) the space of \emph{constraint directions}. Then
+\begin{equation}\label{eq:T}
+  z^{k+1}-z^*=T(z^k-z^*)+o(|z^k-z^*|),\qquad T=I-R+P(2R-I).
+\end{equation}
+We call \(T\) the \emph{linearized iteration}. Its spectral radius \(\rho(T)\), the largest modulus of
+its eigenvalues, is the local rate. In the computations, \(T\) is obtained as the \emph{Jacobian} of one
+iteration, the matrix of its first derivatives, computed by finite differences.
+
+The matrix \(R\) is symmetric. Let \(v\) be an eigenvector of \(\nabla^2F(x^*)\) with eigenvalue \(c\ge0\),
+the curvature of \(F\) in the direction \(v\), and let \(\lambda=\gamma c\) be the step times the
+curvature. Then \(Rv=v/(1+\lambda)\). In a \emph{flat direction}, where \(c=0\), \(R\) leaves \(v\)
+unchanged: the proximal map does not reduce an error in that direction.
+
+\begin{lemma}[Equal curvature in all directions]\label{lem:scalar}
+Let \(P\) be an orthogonal projection and \(R=rI\) with \(r=1/(1+\lambda)\), \(\lambda>0\): the step
+times the curvature is \(\lambda\) in every direction. Then \(T=(1-r)I+(2r-1)P\). Its eigenvalues are
+\(r\) on the range of \(P\) and \(1-r\) on its kernel. Hence
+\[
+  \rho(T)=\max\Bigl(\frac1{1+\lambda},\ \frac\lambda{1+\lambda}\Bigr)\ \ge\ \frac12,
+\]
+with equality if and only if \(\lambda=1\).
+\end{lemma}
+
+The step is \emph{matched} to the curvature when \(\lambda=1\). The rate is then \(\frac12\), and
+\(3.3\) iterations divide the error by ten. On both sides of \(\lambda=1\) the iteration is slower.
+\begin{itemize}
+\item If \(\lambda\ll1\), the curvature is small for the step: we say that \(F\) is \emph{flat} for the
+  step. The error in the range of \(P\) shrinks by the factor \(1/(1+\lambda)\approx1-\lambda\) at each
+  iteration, so it takes about \(\ln10/\lambda\) iterations to divide it by ten.
+\item If \(\lambda\gg1\), the curvature is large for the step: we say that \(F\) is \emph{stiff} for the
+  step. The error in the kernel of \(P\) shrinks by the factor \(\lambda/(1+\lambda)\approx1-1/\lambda\),
+  so it takes about \(\lambda\ln10\) iterations to divide it by ten.
+\end{itemize}
+
+\section{The curvature at one grid point}\label{sec:pointwise}
+
+The function \(F\) is a sum of functions of one grid point each, so its Hessian is block diagonal. Each
+grid point of a cell gives one \(2\times2\) block, for the pair \((q,m')\). The densities enter \(F\) only
+through the indicator of \(\nu\ge0\). Near a point where all densities are positive this indicator is
+zero, so it adds nothing to the Hessian, and \(R\) is the identity on the densities. The next lemma
+describes one block.
+
+\begin{lemma}[Curvature at a grid point]\label{lem:pointwise}
+Let \(q>0\), \(m'\in\R\), \(g(q,m')=b\,a(q,m')=b\,m'^2/(2q)\), and \(s=m'/q\). Then
+\[
+  \nabla^2g(q,m')=\frac bq\,ww^{\mathsf T},\qquad w=(s,-1).
+\]
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \emph{Flat direction.} The Hessian vanishes along \((1,s)\), the direction of the point
+  \((q,m')\) itself.
+\item \emph{Size and direction.} Its other eigenvalue, the \emph{size} of the curvature, is
+  \[
+    \lambda=\frac bq\,(1+s^2).
+  \]
+  Its unit eigenvector \(\hat w=w/\sqrt{1+s^2}\), the \emph{direction} of the curvature, makes the
+  angle \(\arctan|s|\) with the momentum axis.
+\item \emph{Proximal map.} At a point where the output of the proximal map of \(g\) is \((q,m')\), the
+  derivative of this map is \(I-\frac\lambda{1+\lambda}\hat w\hat w^{\mathsf T}\). It is the identity
+  along \((1,s)\) and multiplies by \(1/(1+\lambda)\) along \(\hat w\).
+\end{enumerate}
+\end{lemma}
+
+\begin{definition}[Scaled diffusivity]\label{def:scaled}
+The \emph{scaled diffusivity} at a grid point is \(s=m'/q\). In the variables of the problem,
+\(m'/q=\sqrt\beta\,m/q\), and at a point of the cell \(j\), \(m^j_i/\bar\nu^j_i=h\kappa^j_i\). So
+\[
+  s=\sqrt\beta\,h\,\kappa^j_i,\qquad
+  \lambda=\frac{b\,(1+\beta h^2(\kappa^j_i)^2)}{q}.
+\]
+It is the signed diffusivity, multiplied by the time step and by \(\sqrt\beta\), and it is a pure
+number. The size \(\lambda\) and the angle \(\arctan|s|\) depend on \(\kappa\) only through
+\(|s|=\sqrt\beta\,h|\kappa|\).
+\end{definition}
+
+\emph{Consequences.}
+\begin{itemize}
+\item The size \(\lambda\) depends on the density through \(1/q\), and on the scaled diffusivity through
+  \(1+s^2\). Points of small density are stiff.
+\item The direction depends only on \(s\). At \(s=0\) the curvature is along the momentum, and the weight
+  direction is flat. As \(|s|\) grows, the flat direction turns toward the momentum axis.
+\item The proximal map never contracts the flat direction. Only the projection can remove an error in
+  that direction.
+\item The step matched to the curvature at the point (\(\lambda=1\)) is \(b=q/(1+s^2)\). It changes
+  from point to point. The splitting has one \(b\) for the whole grid.
+\end{itemize}
+
+\section{Difficulty 1: the scale of the momentum against the symbol}\label{sec:constant}
+
+\paragraph{The constant path.} Take uniform endpoints, \(\nu^0=\nu^N=\one\). The minimizer is then the
+\emph{constant path} \(U^*\): \(\nu^j=\one\), \(m^j=0\), \(q^j=\one\). At \(m=0\) the gradient of \(a\)
+vanishes, so \(U^*\) is a fixed point of the iteration. No clipping is active near \(U^*\). By
+\cref{lem:pointwise} with \(s=0\) and \(q=1\), the curvature at every grid point is along the momentum,
+with size \(b\). So, on the blocks \((\nu,m',q)\),
+\[
+  R=\operatorname{diag}\bigl(I,\ rI,\ I\bigr),\qquad r=\frac1{1+b},\qquad \bar r=1-r=\frac b{1+b}.
+\]
+
+\begin{proposition}[Spectrum at the constant path]\label{prop:constant}
+For \(1\le|k|\le K\) and \(1\le n\le N-1\) set
+\[
+  t_{k,n}=\frac{\beta\,d_n}{|p(k)|^2}=\frac{\beta\,d_n}{16\pi^4k^4},\qquad
+  \sigma^2_{k,n}=\frac{t_{k,n}}{2-d_n/4+t_{k,n}} .
+\]
+The \(M(3N-1)\) eigenvalues of the linearized iteration \(T\) at \(U^*\) are:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item for each \(k\ne0\) and each \(n\), the two roots of
+  \(\mu^2-(1+\bar r-2\bar r\sigma^2_{k,n})\mu+\bar r(1-\sigma^2_{k,n})\);
+\item for each \(k\ne0\): \(\bar r\) once, and \(0\) with multiplicity \(N\);
+\item for \(k=0\): \(r\) with multiplicity \(N\), and \(0\) with multiplicity \(2N-1\).
+\end{enumerate}
+\end{proposition}
+
+\emph{What \(\sigma^2_{k,n}\) means.} Perturb the densities \(\nu^1,\dots,\nu^{N-1}\) of the constant path by the
+mode \(e^{2\pi ikx}\sin(\pi nj/N)\). The constraints then force a change of the momenta and of the
+weights. \(\sigma^2_{k,n}\) is the share of the momentum in the squared norm of the whole
+perturbation. Equivalently, \(\sigma_{k,n}\) is the cosine of the angle between this perturbation and
+the momentum axis. At the constant path the proximal map acts only on the momentum. So
+\(\sigma^2_{k,n}\) measures how much of an error that satisfies the constraints the proximal map can
+see.
+
+\begin{corollary}[Rates at the constant path]\label{cor:rates}
+\(\sigma^2_{k,n}\) is smallest at \(|k|=K\) and \(n=1\). Let \(\sigma_{\min}=\sigma_{K,1}\).
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For every \(b>0\), \(1-\rho(T)\le\sqrt{\bar r}\,\sigma_{\min}\le\sigma_{\min}\).
+\item For \(b=1\), \(\rho(T)=\max\bigl(\frac12,\ 1-\sigma^2_{\min}\bigr)\).
+\item If \(\beta\ge|p(K)|^2/d_1=16\pi^4K^4/d_1\) and \(b=1\), then \(\rho(T)\le\frac23\), whatever
+  \(M\) and \(N\).
+\end{enumerate}
+\end{corollary}
+
+\emph{In words.} The slowest error has the highest frequency in space and the slowest variation in
+time. When \(\sigma_{\min}\) is small, (i) says that, whatever the step, dividing the error by ten
+takes at least about \(\ln10/\sigma_{\min}\) iterations, and (ii) says that the proximal step \(b=1\) takes
+about \(\ln10/\sigma^2_{\min}\). In the Euclidean metric, \(\beta=1\), the share is tiny:
+\(\sigma^2_{\min}\approx d_1/(2|p(K)|^2)\approx1/(32\pi^2N^2K^4)\). A large scale of the momentum
+fixes this, by (iii).
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lcc}
+\toprule
+ & \(\beta=1\) & \(\beta=10^6\)\\
+\midrule
+share of the momentum \(\sigma^2_{\min}\) & \(8.4\cdot10^{-13}\) & \(8.4\cdot10^{-7}\)\\
+\(n_{10}\) for any \(b\): at least \(\ln10/\sigma_{\min}\) (i) & \(2.5\cdot10^{6}\) & \(2.5\cdot10^{3}\)\\
+\(n_{10}\) for \(b=1\): \(\ln10/\sigma^2_{\min}\) (ii) & \(2.8\cdot10^{12}\) & \(2.8\cdot10^{6}\)\\
+\(\beta\) needed for (iii), \(|p(K)|^2/d_1\) & \multicolumn{2}{c}{\(6.0\cdot10^{11}\)}\\
+\bottomrule
+\end{tabular}
+\caption{\Cref{cor:rates} on the grid \(M=63\), \(N=64\): \(K=31\), \(|p(K)|^{-1}=2.64\cdot10^{-5}\),
+\(d_1=2.41\cdot10^{-3}\). Once (iii) holds, about \(\ln10/\ln\frac32\approx5.7\) iterations divide
+the error by ten.}
+\label{tab:constant}
+\end{table}
+
+\paragraph{Why the momentum must be scaled.} Here is the mechanism in two lines. Fix a frequency \(k\)
+and one cell. Ignore the weights and the coupling in time. In the plane of the density change
+\(\delta\) and the momentum \(\mu\) of that frequency, the constraint is the line \(\mu=\delta/p(k)\).
+Its slope \(1/|p(k)|=1/(4\pi^2k^2)\) is \(2.5\cdot10^{-2}\) at \(k=1\) and \(2.6\cdot10^{-5}\) at
+\(k=31\). Suppose that the proximal map lowers \(\mu\) by \(\eta\). To stay on the constraint line,
+the density would have to change by \(-p(k)\eta\). The projection for the metric
+\(|\delta|^2+\beta|\mu|^2\) achieves only the fraction
+\[
+  \frac{\beta/|p(k)|^2}{1+\beta/|p(k)|^2}
+\]
+of that change, and it undoes the rest. With \(\beta=1\) the fraction is about \(1/|p(k)|^2\), below
+\(10^{-9}\) at \(k=31\): the correction of the momentum hardly reaches the densities. With
+\(\beta\ge|p(k)|^2\), at least half of it does. A larger \(\beta\) costs nothing here, because the fraction
+saturates at one. \(\sigma^2_{k,n}\) is the same fraction, with the coupling in time (\(d_n\)) and the
+norms of the densities and the weights (\(2-d_n/4\)) taken into account.
+
+\begin{remark}[The bound (i) is nearly attained]\label{rem:bestb}
+\Cref{prop:constant} gives the whole spectrum for any \(b\). At \(M=63\), \(N=64\), \(\beta=10^6\), a
+scan over \(b\) puts the best step near \(b\approx560\). It gives \(n_{10}\approx2.6\cdot10^3\), close to
+the bound \(2.5\cdot10^3\) of (i). The step \(b=1\) gives \(n_{10}=2.8\cdot10^6\).
+\kind{computed from \cref{prop:constant}}
+\end{remark}
+
+\begin{remark}[Why a scale and not a preconditioner]\label{rem:admissible}
+A metric keeps the proximal map pointwise only if it is block diagonal over the grid points. It keeps
+the projection a Fourier computation only if it commutes with the translations in space. A metric with
+both properties has the same block at all points of the space grid, for each time index
+\cite[Section~5.4]{BBV26}. It
+cannot act on the spatial frequencies, as a preconditioner of the symbol would. The block
+\(\operatorname{diag}(1,\beta,1)\) is allowed. It does not precondition the symbol. It only changes the
+relative scale of the momentum. At the constant path this is enough.
+\end{remark}
+
+\kind{computed} For \(M=9\) and \(N=8\), the \(207\) eigenvalues of the Jacobian of one iteration of the
+code at \(U^*\), computed by centred finite differences, agree with \cref{prop:constant} to
+\(4\cdot10^{-9}\), for several \((\beta,b)\).
+
+\section{Difficulty 2: the diffusivity bounds the scale of the momentum}\label{sec:diffusivity-bound}
+
+Away from the constant path the momentum does not vanish. \Cref{lem:pointwise} applies with
+\(s\ne0\). The derivative \(R\) now changes from point to point, the Fourier modes couple, and
+\cref{prop:constant} does not apply. What stays exact is the structure at each point. On \((q,m')\),
+\(R\) is the identity along the flat direction \((1,s)\), and multiplies by \(1/(1+\lambda)\) along
+\(\hat w\), with \(\lambda=b(1+s^2)/q\). A large \(\beta\) makes \(|s|=\sqrt\beta\,h|\kappa|\)
+large. This hurts in two ways. \kind{heuristic}
+\begin{itemize}
+\item \emph{Through the direction.} With \(\beta\) large, a vector of \(\Kset_0\) has a momentum part
+  much larger than its density and weight parts. At \(s=0\) the flat directions are the density and weight
+  directions. They are almost orthogonal to \(\Kset_0\), and the projection removes them. This is what
+  \cref{prop:constant} uses. When \(|s|\gg1\), the flat direction \((1,s)\) is close to the momentum axis.
+  The flat directions are then almost inside \(\Kset_0\). Neither the proximal map nor the projection
+  contracts them.
+\item \emph{Through the size.} \(\lambda\) grows like \(s^2\). When \(|s|\gg1\) the points are stiff
+  (\(\lambda\gg1\) in \cref{lem:scalar}).
+\end{itemize}
+
+\paragraph{The bound.} \kind{heuristic} The iteration should slow down when \(|s|\gg1\) on a large part of
+the grid, that is, when \(\beta\gg1/(h^2\kappa^2)\). On the peaked pair at \(M=63\), \(N=64\),
+\(|\kappa|\) lies between \(0.05\) and \(0.15\) on most of the grid. The bound then reads
+\[
+  \beta\ \lesssim\ \frac1{h^2\kappa^2}\ \approx\ 1.8\cdot10^5\ \text{ to }\ 1.6\cdot10^6 .
+\]
+\Cref{cor:rates}(iii) asks for \(\beta\ge6.0\cdot10^{11}\). The two demands differ by a factor of more
+than \(10^5\). No single \(\beta\) meets both.
+
+\paragraph{What the computations show.} \kind{computed} Peaked pair, \(M=63\), \(N=64\), \(b=1\).
+\begin{itemize}
+\item At the limit of the iteration, for \(\beta=10^6\), \(|s|\) has the median \(0.84\) and the
+  maximum \(2.3\). It exceeds one on \(27\,\%\) of the cells. For \(\beta=10^8\) the median is \(8.4\).
+\item Restarted from that limit, \(6000\) iterations bring the residual to \(4.3\cdot10^{-12}\) for
+  \(\beta=10^6\). They bring it only to \(6.1\cdot10^{-5}\), \(1.1\cdot10^{-2}\) and \(3.6\cdot10^{-2}\)
+  for \(\beta=10^8\), \(10^{10}\) and \(10^{12}\).
+\item A sweep over \(\beta\) puts the best value at \(\beta=10^6\). There \(|s|\approx1\).
+\item On a small grid (\(M=15\), \(N=16\)), the spectral radius of the Jacobian at the limit equals the
+  observed rate: \(0.99627\) against \(0.99626\) for \(\beta=10^6\), and \(0.99414\) against
+  \(0.99408\) for \(\beta=10^4\). \Cref{cor:rates}(ii) predicts \(0.99487\) and \(0.99995\). So the
+  local linearization describes the iteration, and the constant-path formula does not.
+\end{itemize}
+
+\paragraph{What is not explained.} \kind{open} The real paths converge faster than the constant path.
+With \(\beta=10^6\) and \(b=1\), while the residual goes from \(10^{-9}\) to \(10^{-12}\), dividing it by
+ten takes \(1490\) to \(1710\) iterations on the three pairs. At the constant path with the same
+\(\beta\), no step gives \(n_{10}\) below \(2.5\cdot10^3\), and \(b=1\) gives \(n_{10}=2.8\cdot10^6\)
+(\cref{tab:constant}). So the slow errors of the real paths are not the
+under-weighted modes \((K,1)\) of \cref{prop:constant}. What sets their rate is open.
+\Cref{sec:contrast} gives a partial answer.
+
+\section{Difficulty 3: one step for all densities}\label{sec:contrast}
+
+The proximal map uses one step \(b\), the proximal step, for all grid points. This is forced: the metric must be
+the same at every grid point (\cref{rem:admissible}). But by \cref{lem:pointwise}, the step matched to a
+point is \(b=q/(1+s^2)\). It changes with the weight \(q\), that is, with the local density, and with
+the scaled diffusivity \(s\).
+
+\paragraph{The pointwise argument.} \kind{heuristic} Treat each grid point on its own, as in
+\cref{lem:scalar}. A point with the size \(\lambda_i=b(1+s_i^2)/q_i\) contracts at best by the \emph{local factor}
+\[
+  f(\lambda_i)=\max\Bigl(\frac1{1+\lambda_i},\ \frac{\lambda_i}{1+\lambda_i}\Bigr).
+\]
+Where \(\lambda_i\ll1\) the step is too short. Where \(\lambda_i\gg1\) it is too long. Points of small
+density have large \(\lambda_i\): they are stiff. Write \(Q_i=q_i/(1+s_i^2)\) for the matched step of the
+point \(i\). The \emph{contrast} is the ratio \(Q_{\max}/Q_{\min}\) over the regions of the grid. The
+worst local factor is smallest when the two ends balance. This happens at the geometric mean,
+\(b=\sqrt{Q_{\min}Q_{\max}}\). The worst factor is then
+\[
+  \frac1{1+\sqrt{Q_{\min}/Q_{\max}}},
+\]
+and about \(\ln10\,\sqrt{Q_{\max}/Q_{\min}}\) iterations divide the error by ten. With \(b\) far from the
+geometric mean, the cost grows like the contrast itself.
+
+A slowly decreasing error must also satisfy the constraints. It must live where the local factor is
+close to one. A region of small density can carry such an error. An isolated small value hardly can.
+\kind{heuristic}
+
+\paragraph{The prediction.} \kind{heuristic} At \(b=1\) and \(\beta=10^6\), a region with
+\(q\approx10^{-3}\) has \(\lambda\) of the order of \(10^3\). Its local factor gives
+\(n_{10}\approx2.3\cdot10^3\). This is the order of the observed rates.
+
+\paragraph{Two tests.} \kind{computed} Two computations test the pointwise argument
+(\cref{app:computations}). The first sweeps \(b\) at fixed \(\beta\) on the three pairs. The second
+computes the Jacobian of one iteration at the limit on small grids, and looks at its slowest
+eigenvector.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lrrrrrr}
+\toprule
+proximal step \(b\) & \(0.03\) & \(0.1\) & \(0.3\) & \(1\) & \(3\) & \(10\)\\
+\midrule
+peaked  & \(27\,079^*\) & \(8962\) & \(3272\) & \(1080\) & \(\mathbf{560}\) & \(1890\)\\
+box     & \(38\,692^*\) & \(13\,434\) & \(4637\) & \(1431\) & \(\mathbf{1304}\) & \(4336\)\\
+diffuse & \(47\,857^*\) & \(17\,031^*\) & \(5674\) & \(1703\) & \(\mathbf{630}\) & \(2096\)\\
+\bottomrule
+\end{tabular}
+\caption{\(n_{10}\), the number of iterations that divide the residual by ten, measured while the
+residual goes from \(10^{-5}\) to \(10^{-9}\), for \(\beta=10^6\), \(M=63\), \(N=64\). The best step is in bold. \(^*\)The residual did not reach
+\(10^{-9}\) within \(60\,000\) iterations; the number is the slope over the second half of the run.}
+\label{tab:bsweep}
+\end{table}
+
+\emph{The sweep} (\cref{tab:bsweep}).
+\begin{itemize}
+\item The best step is \(b=3\) on all three pairs. It saves a factor \(1.9\) (peaked), \(1.1\) (box)
+  and \(2.7\) (diffuse) over \(b=1\).
+\item For \(b\le1\), the cost is roughly proportional to \(1/b\): each factor \(3.3\) on \(b\) divides it by
+  about \(3\).
+\item From \(b=3\) to \(b=10\), the cost grows by a factor \(3.3\) on all three pairs: for large \(b\) it
+  is roughly proportional to \(b\).
+\item The rate changes during a run. On the peaked pair at \(b=1\), dividing the residual by ten takes
+  \(87\) iterations between \(10^{-2}\) and \(10^{-4}\), \(1080\) between \(10^{-5}\) and \(10^{-9}\), and \(1629\)
+  between \(10^{-9}\) and \(10^{-12}\).
+\end{itemize}
+
+\emph{The Jacobian at the limit.} Peaked pair, \(M=15\) and \(31\), \(N=16\),
+\(\beta\in\{10^4,10^6\}\), \(b\in\{0.1,1,10\}\): twelve runs. We set aside the eigenvalues within
+\(10^{-6}\) of the unit circle, which come from vacuum (\cref{sec:vacuum}), and we call slowest
+eigenvector the eigenvector of the next eigenvalue in modulus.
+\begin{itemize}
+\item The spectral radius of the Jacobian equals the observed rate, to within \(10^{-4}\) in ten of
+  the twelve runs and \(7\cdot10^{-4}\) in all.
+\item In five runs, those with \(\beta=10^4\) and \(b\le1\) and the run with \(\beta=10^6\),
+  \(b=0.1\), \(M=31\), \(87\) to \(97\,\%\) of the squared norm of the slowest eigenvector lies on the
+  densities. The slow error is a density error, as at the constant path.
+\item When \(b(1+s^2)\) is large (\(b=10\), and \(\beta=10^6\) with \(b=1\)), at least two thirds of it
+  lies on the weights and momenta of a few cells of small density. Between \(6\) and \(26\) cells carry
+  \(90\,\%\) of it. Their median weight is between \(0.07\) and \(0.19\). Their median size \(\lambda\)
+  is between \(79\) and \(2254\): they are stiff.
+\item In the last run (\(M=15\), \(\beta=10^6\), \(b=0.1\)) the slowest eigenvector lies on the
+  momenta of cells of large density, where \(\lambda\) is small (median weight \(2.7\), median
+  \(\lambda\) \(0.4\)): these points are flat.
+\item The worst local factor over the grid is not a good predictor. It misses the observed cost in both
+  directions: it gives \(n_{10}=148\) against \(22\,922\) observed
+  (\(M=31\), \(\beta=10^4\), \(b=0.1\)), and \(1237\) against \(489\) (\(M=31\), \(\beta=10^6\),
+  \(b=1\)).
+\end{itemize}
+
+\paragraph{What the tests say.} The pointwise argument is right about large steps. There the slow
+error lives on stiff cells of small density, and the cost grows like \(b\). It overestimates that cost,
+as the remark on isolated small values suggests. The argument is wrong about small steps. There the
+slow error is a density error, the mechanism of difficulty 1, and not a pointwise effect. So the geometric-mean rule does not predict the best step. Applied to the spread of \(\lambda\)
+between its \(1\,\%\) and \(99\,\%\) quantiles at the limit, it gives \(b\approx0.1\) to \(0.2\). The
+sweep gives \(b\approx3\). \kind{computed; the reading of the eigenvectors is heuristic}
+
+\section{Vacuum}\label{sec:vacuum}
+
+The limits of the iteration vanish exactly at some grid points. With \(\beta=10^6\) on the grid
+\(M=63\), \(N=64\), this happens at \(63\), \(60\) and \(26\) values \(\nu^j_i\) of the densities for the peaked, box and
+diffuse pairs, and at \(44\), \(40\) and \(20\) values \(q^j_i\) of the weights. \kind{computed} Three facts matter.
+
+\paragraph{The maps handle exact zeros.} \kind{proved} The clipping returns \(0\) when \(z_\nu\le0\).
+The proximal map of \cref{lem:iteration}(ii) returns \((0,0)\) when \(2b\tilde q+\tilde m'^2\le0\).
+Where these inequalities are strict, the maps are locally constant, and \(R=0\) there. This is the limit
+\(\lambda\to\infty\) of \cref{lem:pointwise}. A zero is a point of infinite stiffness, but the maps reach
+it exactly, in one application.
+
+\paragraph{The fixed points need not be isolated.} \kind{proved} A point \(z\) is a fixed point if and
+only if \(z=x^*+\gamma g\), where \(x^*\) is a minimizer and \(g\) is a subgradient of \(F\) at \(x^*\)
+whose opposite is orthogonal to the constraint directions \(\Kset_0\). (A subgradient of \(F\) at \(x\)
+is a slope \(g\) with \(F(y)\ge F(x)+\ip g{y-x}\) for all \(y\); the subdifferential is the set of
+them.) Where \(F\) is differentiable, \(g\) is unique. At a
+point of vacuum it is not. The subdifferential of \(a\) at \((0,0)\) is the whole set
+\[
+  \{(\alpha,\eta):\ \alpha+\eta^2/2\le0\}.
+\]
+The fixed points then form a convex set that may have positive dimension. The Jacobian has the
+eigenvalue one along that set. This does not slow the iteration: moving along the set leads to another
+fixed point, whose \(x\)-part is again a minimizer. \kind{computed} In the Jacobian runs of
+\cref{sec:contrast}, the limits at \(M=15\) have no vacuum cell and no eigenvalue on the unit circle.
+The limits at \(M=31\) have \(10\) vacuum cells and \(6\) to \(10\) eigenvalues within \(10^{-6}\) of the
+unit circle. The iteration still converges linearly there.
+
+\paragraph{The limits are first-order points with vacuum.} \kind{computed} Suppose that a cell \(j\)
+has \(\ell\ge2\) midpoints of zero density, \(i_1<\dots<i_\ell\). A finite action forces the momentum to
+vanish there. The momentum is \(m^j=\mathcal C(\nu^{j+1}-\nu^j)+c_j\one\), where \(\mathcal C\) inverts
+\(L\) on mean-zero functions and \(c_j\) is one constant. So vacuum imposes \(\ell-1\) linear constraints on
+the densities: \(\mathcal C(\nu^{j+1}-\nu^j)\) takes the same value at the \(\ell\) points. With one multiplier
+per constraint, the first-order conditions of the grid problem hold at the computed limits to
+\(5.9\cdot10^{-15}\) (box) and \(2.9\cdot10^{-15}\) (diffuse). Without these multipliers the defects stall
+at \(5\cdot10^{-7}\) and \(10^{-8}\). Such a limit lies on the boundary of the set where the objective is
+finite. There the objective is not differentiable, and a gradient test does not measure optimality.
+
+\emph{In words.} The zeros themselves cost nothing. The small positive densities next to them cost
+iterations, because they are stiff (\cref{sec:contrast}).
+
+\section{What changes for a Newton method}\label{sec:newton}
+
+The main paper solves the grid problem with a Newton--Krylov method in exponential variables,
+\(\nu=e^\psi/\ip{e^\psi}\one\) \cite[Section~6]{BBV26}. The three difficulties, and vacuum, change as follows.
+\begin{itemize}
+\item \emph{Difficulty 1} does not exist for the Newton step. A Newton step does not change under a
+  linear change of variables. So the relative scale of density and momentum does not matter. The ratio
+  \(|p(K)|^2/|p(1)|^2=K^4\) of the symbol comes back in the inner conjugate-gradient solves. A Fourier
+  preconditioner, a matrix diagonal in the Fourier basis that approximates the inverse of the Hessian,
+  treats it there.
+\item \emph{Difficulty 2} does not exist: there is no scale \(\beta\).
+\item \emph{Difficulty 3} appears in the inner solves. In exponential variables a small density
+  \(\omega\) gives a flat direction, of curvature about \(\omega\), instead of a stiff one, of curvature
+  about \(1/\omega\). The ratio of the extreme curvatures is the same. No Fourier preconditioner removes
+  it \cite[Proposition~5.4]{BBV26}.
+\item For \emph{vacuum} the roles are reversed. Exponential variables cannot represent exact zeros. On the three
+  pairs the Newton--Krylov paths stay above \(3.0\cdot10^{-5}\), \(1.1\cdot10^{-5}\) and
+  \(8.2\cdot10^{-3}\).
+\end{itemize}
+\kind{computed} With \(\beta=10^6\) and \(b=1\), the splitting reaches the final Newton--Krylov value
+first. On the peaked pair at \(M=63\), \(127\) and \(255\), it takes \(0.3\), \(0.7\) and \(1.2\) seconds;
+the Newton--Krylov solves take \(98\), \(282\) and \(87\) seconds. In the Euclidean metric, \(\beta=1\),
+the splitting is still \(9.5\cdot10^{-2}\) above the lower bound, in relative terms, after
+\(25\,000\) iterations.
+
+\section{Summary}\label{sec:summary}
+
+\begin{table}[ht]
+\centering\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{3.4cm}@{}}
+\toprule
+difficulty & quantity & effect on the splitting & status\\
+\midrule
+1. scale of the momentum against the symbol
+ & share \(\sigma^2_{\min}\approx\beta d_1/(2|p(K)|^2)\)
+ & rate \(1-\sigma^2_{\min}\) at \(b=1\); removed by \(\beta\ge|p(K)|^2/d_1\)
+ & proved at the constant path (\cref{prop:constant,cor:rates}); computed\\
+2. diffusivity of the path
+ & scaled diffusivity \(|s|=\sqrt\beta\,h|\kappa|\)
+ & stall when \(|s|\gg1\): \(\beta\lesssim1/(h^2\kappa^2)\)
+ & heuristic; computed\\
+3. one step for all densities
+ & matched steps \(q/(1+s^2)\) across the grid
+ & slow for small \(b\) (density errors) and for large \(b\) (stiff cells); best \(b\approx3\) on the examples
+ & heuristic; computed; no predictive rule\\
+vacuum
+ & exact zeros
+ & none by itself; non-isolated fixed points
+ & proved; computed\\
+\bottomrule
+\end{tabular}
+\caption{The three difficulties of the Douglas--Rachford iteration for diffusive geodesics, and vacuum.}
+\label{tab:summary}
+\end{table}
+
+\paragraph{Open questions.} \kind{open}
+\begin{enumerate}
+\item What sets the rate on real geodesics? It is faster than at the constant path (\cref{sec:diffusivity-bound}).
+\item Is there a rule that predicts the best proximal step? The geometric-mean rule does not
+  (\cref{sec:contrast}).
+\item Do diffusive geodesics vanish at isolated points? The computed paths are consistent with it
+  \cite[Section~7.2]{BBV26}. If they do, vacuum is a property of the problem, not of the method.
+\item The operator \(-\partial_x\), and one step of the gradient-flow scheme. For one step, the
+  contrast mechanism can be made exact at the uniform state \cite[Appendix~C.6]{BBV26}.
+\end{enumerate}
+
+\appendix
+
+\section{Proofs}\label{app:proofs}
+
+\subsection{\texorpdfstring{\Cref{lem:iteration}}{Lemma 1}: the weighted iteration}
+
+\emph{(i) Convergence.} \((\R^{(3N-1)M},\ip\cdot\cdot_\beta)\) is a Euclidean space. \(F\) is convex and
+lower semicontinuous. The linear interpolation of the endpoints, with the momenta
+\(\mathcal C(\nu^{j+1}-\nu^j)\), lies in \(\Kset\) and in the relative interior of the domain of \(F\),
+since its densities and weights are positive. So \(\partial(F+\iota_\Kset)=\partial F+\partial\iota_\Kset\).
+The grid problem has a minimizer, and on \(\Kset\) the value of \(F\) is that of \(G\). The
+Douglas--Rachford iteration for the sum of two maximal monotone operators with a zero then converges
+\cite{LM79}, \cite[Theorem~25.6]{BC11}: \(z\) converges, and \(x=\prox_{\gamma F}(z)\) converges to a
+minimizer.
+
+\emph{(ii) The proximal map.} \(F\) and \(\|U-z\|_\beta^2\) are sums over grid points, so the proximal
+map is pointwise in space and in time. On a density value it minimizes \(\iota(\nu\ge0)+\frac12(\nu-z_\nu)^2\), whose
+minimizer is \(\max(z_\nu,0)\). On a pair \((q,m)\) it minimizes
+\(\gamma\frac\dx ha(q,m)+\frac12(q-z_q)^2+\frac\beta2(m-z_m)^2\). The action density is homogeneous of
+degree two in \(m\) at fixed \(q\), so \(a(q,m'/\sqrt\beta)=a(q,m')/\beta\). With \(m'=\sqrt\beta\,m\) and
+\(\tilde m'=\sqrt\beta\,z_m\), \(\frac\beta2(m-z_m)^2=\frac12(m'-\tilde m')^2\). The problem becomes
+\(\min b\,a(q,m')+\frac12(q-\tilde q)^2+\frac12(m'-\tilde m')^2\) with \(b=\gamma\dx/(h\beta)\).
+
+We solve it. The objective is strongly convex and lower semicontinuous, so it has a unique minimizer.
+For fixed \(q>0\), the minimum over \(m'\) is attained at \(m'=\tilde m'q/(q+b)\) and equals
+\[
+  \psi(q)=\frac{b\,\tilde m'^2}{2(q+b)}+\frac12(q-\tilde q)^2 .
+\]
+The function \(\psi\) is strictly convex on \((-b,\infty)\), and
+\((q+b)^2\psi'(q)=(q-\tilde q)(q+b)^2-\frac b2\tilde m'^2\). Moreover
+\(\psi'(0)=-(2b\tilde q+\tilde m'^2)/(2b)\). If \(2b\tilde q+\tilde m'^2>0\), then \(\psi'(0)<0\). The
+minimum over \(q>0\) is attained at the unique zero \(q^*>0\) of \(\psi'\), and its value is smaller than
+\(\psi(0)=\frac12(\tilde q^2+\tilde m'^2)\), the value at \((0,0)\). Otherwise \(\psi\) is nondecreasing
+on \([0,\infty)\). No \(q>0\) does better than \((0,0)\), and the points with \(q=0\ne m'\) have infinite
+value. This is the formula of the lemma \cite[Proposition~1]{PPO14}; see \cite{CM18} for perspective
+functions in general.
+
+\emph{(iii) The projection.} On \(\Kset\) everything is determined by the densities \(\nu^1,\dots,\nu^{N-1}\): the weights
+are \(q^j=\bar\nu^j\), the Fourier coefficients \(k\ne0\) of the momenta are
+\(\widehat{\nu^{j+1}-\nu^j}(k)/p(k)\), and the means of the momenta are free. The projection of
+\(w=(\tilde\nu,\tilde m,\tilde q)\) therefore minimizes, over these densities and the means of the momenta,
+\[
+  \sum_{j=1}^{N-1}|\nu^j-\tilde\nu^j|^2+\beta\sum_{j=0}^{N-1}|m^j-\tilde m^j|^2
+  +\sum_{j=0}^{N-1}|\bar\nu^j-\tilde q^j|^2 ,
+\]
+where \(|\cdot|\) is the Euclidean norm of arrays. The three weights \(1,\beta,1\) do not depend on the
+grid point. By Parseval's identity the problem splits into one problem per frequency. For \(k=0\) the
+means of the densities are fixed by the mass, those of the weights follow, and the mean of \(m^j\) is that of
+\(\tilde m^j\). For \(k\ne0\), write \(u=(u_1,\dots,u_{N-1})\) for the Fourier coefficients of the
+densities \(\nu^1,\dots,\nu^{N-1}\) at the frequency \(k\), and \(\tilde u,\tilde\mu,\tilde\theta\) for those of
+\(\tilde\nu,\tilde m,\tilde q\). Define the time difference \(D\) and the time average \(A\) of the
+interior coefficients by
+\[
+  (Du)_j=u_{j+1}-u_j,\qquad (Au)_j=\tfrac12(u_j+u_{j+1}),\qquad 0\le j<N,
+\]
+computed with \(u_0=u_N=0\). The true difference and average of the densities also contain the
+coefficients of the two given endpoints, in the first and the last cell. These terms are known. We
+subtract them from \(\tilde\mu\) and \(\tilde\theta\). One then minimizes
+\[
+  |u-\tilde u|^2+\beta\,\bigl|p(k)^{-1}Du-\tilde\mu\bigr|^2+|Au-\tilde\theta|^2 .
+\]
+Its normal equation has the matrix
+\(I+\beta|p(k)|^{-2}D^*D+A^*A\), where \(D^*\) and \(A^*\) are the adjoints of \(D\) and \(A\):
+\((D^*\mu)_j=\mu_{j-1}-\mu_j\) and \((A^*\theta)_j=\frac12(\theta_{j-1}+\theta_j)\), \(1\le j\le N-1\).
+Here \(D^*D=\operatorname{tridiag}(-1,2,-1)\) and
+\(A^*A=\operatorname{tridiag}(\frac14,\frac12,\frac14)=I-\frac14D^*D\), both of size \(N-1\). A symmetric
+tridiagonal Toeplitz matrix \(\operatorname{tridiag}(c,a,c)\) has the eigenvectors
+\((\sin(\pi nj/N))_j\) and the eigenvalues \(a+2c\cos(\pi n/N)\). Hence \(D^*D\) has the eigenvalues
+\(d_n\) and \(A^*A\) the eigenvalues \(1-d_n/4\), which gives the formula.
+
+\emph{(iv) Cost.} The projection uses a Fourier transform in space, a sine transform in time, one
+division for each pair \((k,n)\), and the inverse transforms. The proximal map is pointwise. Neither
+cost depends on \(\beta\).
+
+\subsection{\texorpdfstring{\Cref{lem:scalar}}{Lemma 2}, and a lemma on planes}
+
+First, \eqref{eq:T}. The projection onto the affine set \(\Kset\) satisfies
+\(P_\Kset(z^*+w)=P_\Kset(z^*)+Pw\). Differentiating \(z\mapsto z+P_\Kset(2\prox(z)-z)-\prox(z)\) at
+\(z^*\) gives \(T=I-R+P(2R-I)\). Expanding shows that
+\[
+  T=\tfrac12\bigl(I+(2P-I)(2R-I)\bigr).
+\]
+The matrix \(2P-I\) is a reflection, and \(2R-I\) is symmetric with eigenvalues in \((-1,1]\). Both have
+norm at most one, so \(\|T\|\le1\), and every eigenvalue of \(T\) has modulus at most one.
+
+\emph{\Cref{lem:scalar}.} Substitute \(R=rI\) in \(T=I-R+P(2R-I)\): \(T=(1-r)I+(2r-1)P\). On the range
+of \(P\), \(T=r\). On its kernel, \(T=1-r\). With \(r=1/(1+\lambda)\), \(1-r=\lambda/(1+\lambda)\). The
+larger of \(r\) and \(1-r\) is at least \(\frac12\), with equality if and only if \(r=\frac12\), that
+is, \(\lambda=1\).
+
+The proof of \cref{prop:constant} uses the matrix of \(T\) on a plane where \(R\) has two different
+factors.
+
+\begin{lemma}[The plane model]\label{lem:plane}
+Let \(E\) be a plane that \(P\) and \(R\) both map into itself. Let \((e_1,e_2)\) be an orthonormal basis of
+\(E\) in which \(R=\operatorname{diag}(r_1,r_2)\) with \(0\le r_1,r_2\le1\), and let \(P\) project \(E\) onto the line of
+\(\cos\vartheta\,e_1+\sin\vartheta\,e_2\). Set \(\alpha_i=2r_i-1\), \(c=\cos2\vartheta\) and
+\(\varsigma=\sin2\vartheta\). Then
+\begin{gather*}
+  T|_E=\frac12\begin{pmatrix}1+\alpha_1c&\alpha_2\varsigma\\ \alpha_1\varsigma&1-\alpha_2c\end{pmatrix},\\
+  \operatorname{tr}T|_E=1+\tfrac c2(\alpha_1-\alpha_2),\qquad
+  \det T|_E=\tfrac14\bigl(1+c(\alpha_1-\alpha_2)-\alpha_1\alpha_2\bigr).
+\end{gather*}
+The eigenvalues of \(T\) on \(E\) are the roots of \(\mu^2-(\operatorname{tr}T|_E)\,\mu+\det T|_E\).
+They have modulus at most one.
+\end{lemma}
+
+\emph{Proof.} In the basis \((e_1,e_2)\), \(2P-I\) is the reflection across the line,
+\(\bigl(\begin{smallmatrix}c&\varsigma\\ \varsigma&-c\end{smallmatrix}\bigr)\), and
+\(2R-I=\operatorname{diag}(\alpha_1,\alpha_2)\). Multiplying and using
+\(T=\frac12(I+(2P-I)(2R-I))\) gives the matrix. The trace follows. The determinant is
+\(\frac14[(1+\alpha_1c)(1-\alpha_2c)-\alpha_1\alpha_2\varsigma^2]
+=\frac14[1+c(\alpha_1-\alpha_2)-\alpha_1\alpha_2(c^2+\varsigma^2)]\), and \(c^2+\varsigma^2=1\).
+
+\subsection{\texorpdfstring{\Cref{lem:pointwise}}{Lemma 3}: curvature at a grid point}
+
+We have \(\partial_{qq}g=b\,m'^2/q^3\), \(\partial_{qm'}g=-b\,m'/q^2\) and \(\partial_{m'm'}g=b/q\).
+Factoring \(b/q\) gives the matrix \(\bigl(\begin{smallmatrix}s^2&-s\\-s&1\end{smallmatrix}\bigr)=ww^{\mathsf T}\).
+Since \(w\cdot(1,s)=0\), the Hessian vanishes along \((1,s)\). Its other eigenvalue is
+\(\frac bq|w|^2=\frac bq(1+s^2)\), with the eigenvector \(\hat w\). The tangent of the angle between
+\(\hat w\) and \((0,1)\) is \(|s|\). For a unit vector \(\hat w\),
+\((I+\lambda\hat w\hat w^{\mathsf T})^{-1}=I-\frac\lambda{1+\lambda}\hat w\hat w^{\mathsf T}\). Finally, by the
+first-order condition of the pointwise problem, the input \(\tilde U\) and the output \(U\) of the
+proximal map satisfy \(\tilde U=U+\nabla g(U)\) when \(q>0\). So the derivative of the proximal map is
+the inverse of \(I+\nabla^2g(U)\).
+
+\subsection{\texorpdfstring{\Cref{prop:constant}}{Proposition 4}: spectrum at the constant path}
+
+\emph{One frequency at a time.} \(R\) has the same coefficients at every grid point, and \(P\) commutes
+with the translations in space. So \(T\) maps a perturbation of a given spatial frequency \(k\) to a
+perturbation of the same frequency. We study one frequency at a time.
+
+\emph{The space of one frequency \(k\ne0\).} A perturbation of \(U^*\) is a triple
+\((\delta\nu,\delta m',\delta q)\): perturbations of the densities \(\nu^1,\dots,\nu^{N-1}\), of the rescaled momenta and of
+the weights. At the frequency \(k\) it is described by three vectors of Fourier coefficients:
+\begin{itemize}
+\item \(u=(u_1,\dots,u_{N-1})\), the coefficients of \(\delta\nu^1,\dots,\delta\nu^{N-1}\). We set
+  \(u_0=u_N=0\): the endpoints are not perturbed.
+\item \(\mu=(\mu_0,\dots,\mu_{N-1})\), the coefficients of \(\delta m'^0,\dots,\delta m'^{N-1}\).
+\item \(\theta=(\theta_0,\dots,\theta_{N-1})\), the coefficients of \(\delta q^0,\dots,\delta q^{N-1}\).
+\end{itemize}
+These triples \((u,\mu,\theta)\) form the space \(\mathbb C^{N-1}\times\mathbb C^N\times\mathbb C^N\),
+of dimension \(3N-1\). We call \(u\), \(\mu\) and \(\theta\) the density part, the momentum part and the
+weight part of the triple. By Parseval's identity, the squared Euclidean norm of a perturbation of
+frequency \(k\) is \(M(|u|^2+|\mu|^2+|\theta|^2)\). The factor \(M\) plays no role, and we drop it.
+
+We use the time difference \(D\), the time average \(A\) and their adjoints \(D^*\), \(A^*\), defined in the
+proof of \cref{lem:iteration}(iii). Write \(c_k=\sqrt\beta/p(k)\). It is a real number, and
+\(c_k^2d_n=t_{k,n}\). At the frequency \(k\) the constraint \(Lm'^j=\sqrt\beta(\nu^{j+1}-\nu^j)\) reads
+\(\mu=c_kDu\), and the constraint \(q^j=\bar\nu^j\) reads \(\theta=Au\). So the constraint directions are
+\[
+  \Kset_0=\bigl\{(u,\,c_kDu,\,Au):\ u\in\mathbb C^{N-1}\bigr\}.
+\]
+The densities determine the momentum part and the weight part. Finally, \(R\) multiplies the momentum
+part by \(r\) and leaves the other two parts unchanged: \(R(u,\mu,\theta)=(u,r\mu,\theta)\).
+
+\emph{The planes.} Let \(\hat\varphi_n\) be the sine vector \((\sin(\pi nj/N))_{j=1}^{N-1}\) divided by
+its Euclidean norm. Set
+\[
+  v_n=(\hat\varphi_n,\ c_kD\hat\varphi_n,\ A\hat\varphi_n)\in\Kset_0,\qquad
+  w_n=(0,\ c_kD\hat\varphi_n,\ 0).
+\]
+The vector \(v_n\) is the perturbation of the densities by the \(n\)-th sine mode, completed by the momentum
+and the weights that the constraints impose. The vector \(w_n\) is its momentum part alone. Since
+\(\ip{D\hat\varphi_n}{D\hat\varphi_{n'}}=\ip{D^*D\hat\varphi_n}{\hat\varphi_{n'}}=d_n\delta_{nn'}\) and
+\(\ip{A\hat\varphi_n}{A\hat\varphi_{n'}}=(1-d_n/4)\delta_{nn'}\),
+\[
+  \ip{v_n}{v_{n'}}=\Bigl(2-\frac{d_n}4+t_{k,n}\Bigr)\delta_{nn'},\qquad
+  \ip{w_n}{w_{n'}}=\ip{v_n}{w_{n'}}=t_{k,n}\,\delta_{nn'} .
+\]
+So the planes \(E_n=\operatorname{span}(v_n,w_n)\), \(1\le n\le N-1\), are mutually orthogonal. The angle
+\(\vartheta_n\) between \(v_n\) and \(w_n\) satisfies \(\cos\vartheta_n=|w_n|/|v_n|=\sigma_{k,n}\).
+
+\emph{\(R\) and \(P\) map each plane \(E_n\) into itself.}
+\begin{itemize}
+\item \(R\) multiplies momentum parts by \(r\). The momentum part of \(v_n\) is \(w_n\), so
+  \(Rv_n=v_n-(1-r)w_n\). The vector \(w_n\) has only a momentum part, so \(Rw_n=rw_n\). Both lie in
+  \(E_n\).
+\item The vectors \(v_1,\dots,v_{N-1}\) lie in \(\Kset_0\) and are mutually orthogonal. There are
+  \(N-1=\dim\Kset_0\) of them, so they form an orthogonal basis of \(\Kset_0\). Hence \(Pv_n=v_n\).
+  Since \(w_n\) is orthogonal to \(v_{n'}\) for \(n'\ne n\), \(Pw_n=\frac{\ip{w_n}{v_n}}{|v_n|^2}v_n\),
+  which lies in \(E_n\).
+\end{itemize}
+
+\emph{The matrix on \(E_n\).} Take the orthonormal basis \(e_1=w_n/|w_n|\) and
+\(e_2=(v_n-w_n)/|v_n-w_n|\) of \(E_n\). The vector \(v_n-w_n=(\hat\varphi_n,0,A\hat\varphi_n)\) has no
+momentum part, and it is orthogonal to \(w_n\). So \(Re_1=re_1\) and \(Re_2=e_2\): in this basis
+\(R=\operatorname{diag}(r,1)\). On \(E_n\), \(P\) projects onto the line of \(v_n\), which makes the angle
+\(\vartheta_n\) with \(e_1\). \Cref{lem:plane} with \(\alpha_1=2r-1=1-2\bar r\), \(\alpha_2=1\) and
+\(c=\cos2\vartheta_n=2\sigma^2_{k,n}-1\) gives
+\[
+  \operatorname{tr}T|_{E_n}=1-\bar rc=1+\bar r-2\bar r\sigma^2_{k,n},\qquad
+  \det T|_{E_n}=\tfrac14(1-2\bar rc-1+2\bar r)=\bar r(1-\sigma^2_{k,n}).
+\]
+This proves (i).
+
+\emph{The rest of the space.} The planes \(E_1,\dots,E_{N-1}\) span a space of dimension \(2(N-1)\).
+Its orthogonal complement has dimension \((3N-1)-2(N-1)=N+1\). It is made of two pieces.
+\begin{itemize}
+\item The perturbation of the momentum by the same amount in every cell, \(e=(0,\one_N,0)\), where
+  \(\one_N=(1,\dots,1)\in\mathbb C^N\). The adjoint \(D^*\) vanishes on \(\one_N\), so
+  \(\ip e{v_n}=c_k\ip{\one_N}{D\hat\varphi_n}=c_k\ip{D^*\one_N}{\hat\varphi_n}=0\), and likewise
+  \(\ip e{w_n}=0\). So \(e\) is orthogonal to \(\Kset_0\), and \(Pe=0\). It has only a momentum part, so
+  \(Re=re\). Hence \(Te=e-re+P\bigl((2r-1)e\bigr)=(1-r)e=\bar r\,e\).
+\item The perturbations \((u,0,\theta)\) with no momentum part and \(u+A^*\theta=0\). They form a space of
+  dimension \(N\): \(\theta\in\mathbb C^N\) is free, and then \(u=-A^*\theta\). They are orthogonal to
+  every \(v_n\), because \(\ip u{\hat\varphi_n}+\ip\theta{A\hat\varphi_n}=\ip{u+A^*\theta}{\hat\varphi_n}=0\).
+  They are orthogonal to \(w_n\) and to \(e\), which have only momentum parts. So \(P=0\) and \(R=I\) on
+  this space, and \(T=I-R+P(2R-I)=0\).
+\end{itemize}
+These two pieces have dimension \(1+N\): they fill the complement. This proves (ii).
+
+\emph{The frequency \(k=0\).} At \(k=0\) the Fourier coefficient is the mean. The constraints keep the
+mass of the densities, so a perturbation in \(\Kset_0\) has densities of mean zero, and then weights of mean
+zero. The means of the momenta are free. So at \(k=0\), \(\Kset_0\) is the set of the perturbations
+\((0,\mu,0)\), of dimension \(N\). There \(P=I\) and \(R=rI\), so \(T=r\). Its orthogonal complement is the
+set of the \((u,0,\theta)\), of dimension \((N-1)+N=2N-1\). There \(P=0\) and \(R=I\), so \(T=0\). This
+proves (iii).
+
+\emph{Count.} There are \(M-1\) frequencies \(k\ne0\), each with \(3N-1\) eigenvalues, and the frequency
+\(0\), with \(3N-1\) more. In all, \(M(3N-1)\): the number of entries of \(U\).
+
+\subsection{\texorpdfstring{\Cref{cor:rates}}{Corollary 5}: rates at the constant path}
+
+\(\sigma^2_{k,n}=t/(2-d_n/4+t)\) increases with \(t=t_{k,n}\), and, at fixed \(k\), with \(n\): both
+\(t_{k,n}\) and \(-d_n/4\) increase with \(n\). Also \(t_{k,n}\) decreases with \(|k|\). So the minimum
+is at \(|k|=K\), \(n=1\).
+
+\emph{(i).} Let \(\pi_{k,n}(\mu)=\mu^2-(1+\bar r-2\bar r\sigma^2)\mu+\bar r(1-\sigma^2)\). Then
+\(\pi_{k,n}(1)=1-(1+\bar r-2\bar r\sigma^2)+\bar r(1-\sigma^2)=\bar r\sigma^2\). Every eigenvalue has
+modulus at most one (proof of \cref{lem:plane}). The roots \(\mu_1,\mu_2\) are either real and at most
+one, or complex conjugate. In both cases \(\pi_{k,n}(1)=(1-\mu_1)(1-\mu_2)=|1-\mu_1|\,|1-\mu_2|\). Each
+factor is at least \(1-|\mu_i|\ge1-\rho(T)\). So \((1-\rho(T))^2\le\bar r\sigma^2_{k,n}\) for every
+\((k,n)\), and in particular for \((K,1)\).
+
+\emph{(ii).} For \(b=1\), \(\bar r=r=\frac12\). The roots \(\frac12\) and \(1-\sigma^2\) have the product
+\(\frac12(1-\sigma^2)\) and the sum \(\frac32-\sigma^2\), which are the coefficients of \(\pi_{k,n}\).
+The other eigenvalues are \(\frac12\) and \(0\).
+
+\emph{(iii).} If \(\beta d_1/|p(K)|^2\ge1\), then \(t_{k,n}\ge t_{K,1}\ge1\) for all \((k,n)\), and
+\(\sigma^2_{k,n}\ge t/(2+t)\ge\frac13\). By (ii), \(\rho(T)\le\max(\frac12,\frac23)=\frac23\).
+
+\section{The computations}\label{app:computations}
+
+\paragraph{The three pairs.} Each endpoint is a nonnegative function plus the constant \(10^{-2}\),
+normalized to mass one. \emph{Peaked}: \(\exp(-d(x,0.25)^2/(2\sigma^2))\) with \(\sigma=0.025\), sent to
+the same function centred at \(0.75\); \(d\) is the distance on the circle. \emph{Box}: the indicator of
+\([0.20,0.40]\), sent to that of \([0.60,0.80]\). \emph{Diffuse}: \(\exp(-(x-0.5)^2/(2\sigma^2))\) on
+\([0,1)\) with \(\sigma=0.20\), sent to the same function with \(\sigma=0.10\). Unless stated otherwise
+the grid is \(M=63\), \(N=64\).
+
+\paragraph{The iteration.} All runs clip the densities as in \cref{lem:iteration}(ii), in double precision.
+They start from the linear interpolation of the endpoints, with the weights equal to the midpoint
+densities and, for these densities, the momenta of least action \cite[Lemma~4.3]{BBV26}. The residual is the relative fixed-point
+residual \(\|z^{k+1}-z^k\|/\|z^1-z^0\|\). The number \(n_{10}\) over a window of the residual, for example from \(10^{-5}\) down to
+\(10^{-9}\), is the number of iterations spent in the window divided by the number of factors ten it
+spans (four in this example).
+
+\needspace{8\baselineskip}
+\paragraph{Where the numbers come from.}
+\begin{itemize}
+\item \Cref{tab:bsweep} and the rates along a run: \nolinkurl{scripts/dr_b_sweep.py}; stored in
+  \nolinkurl{results/dr_conditioning/b_sweep.json} and \nolinkurl{bsweep_*.npz} of the code repository.
+  The cap is \(60\,000\) iterations, or a residual of \(10^{-12}\).
+\item The Jacobian runs of \cref{sec:contrast,sec:vacuum}: \nolinkurl{scripts/dr_jacobian_local.py};
+  stored in \nolinkurl{results/dr_conditioning/jacobian_local.json} and \nolinkurl{jac_*.npz}. Each run
+  goes on until the residual is \(10^{-13}\). The Jacobian of one iteration at the limit is computed
+  by centred finite differences with the increment \(10^{-7}\).
+\item The statistics of \(|s|\), the restarted runs, the Jacobians at \(M=9\), \(N=8\) and
+  \(M=15\), \(N=16\), the vacuum counts, the first-order conditions and the times of
+  \cref{sec:newton}: Appendix~C of the main paper \cite{BBV26}.
+\item \Cref{tab:constant} and \cref{rem:bestb}: the formulas of \cref{prop:constant,cor:rates}.
+\end{itemize}
+
+\begin{thebibliography}{BBV26}
+\bibitem[BB00]{BB00}
+J.-D. Benamou and Y. Brenier.
+\newblock A computational fluid mechanics solution to the Monge--Kantorovich mass transfer problem.
+\newblock \emph{Numer. Math.} 84(3):375--393, 2000.
+
+\bibitem[BBV26]{BBV26}
+A. Baradat, J.-D. Benamou and F.-X. Vialard.
+\newblock Signed diffusive optimal transport: discrete geodesics and gradient flows.
+\newblock Draft v2, September 2026.
+
+\bibitem[BC11]{BC11}
+H.~H. Bauschke and P.~L. Combettes.
+\newblock \emph{Convex Analysis and Monotone Operator Theory in Hilbert Spaces}.
+\newblock CMS Books in Mathematics, Springer, New York, 2011.
+
+\bibitem[CM18]{CM18}
+P.~L. Combettes and C.~L. M\"uller.
+\newblock Perspective functions: proximal calculus and applications in high-dimensional statistics.
+\newblock \emph{J. Math. Anal. Appl.} 457(2):1283--1306, 2018.
+
+\bibitem[LM79]{LM79}
+P.-L. Lions and B. Mercier.
+\newblock Splitting algorithms for the sum of two nonlinear operators.
+\newblock \emph{SIAM J. Numer. Anal.} 16(6):964--979, 1979.
+
+\bibitem[MRS25]{MRS25}
+D. Matthes, E.-M. Rott and A. Schlichting.
+\newblock Diffusive transport on the real line: semi-contractive gradient flows and their discretization.
+\newblock \emph{Nonlinearity} 38(11):115005, 2025.
+
+\bibitem[PPO14]{PPO14}
+N. Papadakis, G. Peyr\'e and E. Oudet.
+\newblock Optimal transport with proximal splitting.
+\newblock \emph{SIAM J. Imaging Sci.} 7(1):212--238, 2014.
+\end{thebibliography}
+
+\end{document}

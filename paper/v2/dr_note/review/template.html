@@ -1,0 +1,82 @@
+<title>Douglas–Rachford Note Review</title>
+<meta name="description" content="Highlight unclear passages of the standalone note on the Douglas–Rachford iteration; Claude reads the marks and rewrites the LaTeX.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap">
+<style>/*KATEX_CSS*/</style>
+<style>/*PAGE_CSS*/</style>
+
+<div class="appbar">
+  <span class="name">Note review</span>
+  <span class="file" id="file"></span>
+  <span class="ver" id="ver"></span>
+  <span class="spacer"></span>
+  <button class="btn" id="copy-btn" type="button">Copy marks for Claude</button>
+  <button class="btn" id="panel-toggle" type="button" aria-controls="panel" aria-expanded="false">Marks <span class="count-pill" id="count-pill">0</span></button>
+</div>
+
+<div class="layout">
+  <section class="intro" aria-label="How to use this page">
+    <ol>
+      <li><b>Select</b> a passage that is unclear or makes no sense. Formulas can be selected too.</li>
+      <li><b>Choose</b> <i>Unclear</i>, <i>Makes no sense</i>, <i>Awkward</i>, <i>Remove</i> or <i>Other</i> in the bar that appears. Add a comment if it helps: what you expected to read, or what is missing.</li>
+      <li><b>Tell Claude</b> in the terminal when you are done, for example "I have marked the note". Claude reads the marks, rewrites the LaTeX, rebuilds this page and answers each mark in the panel.</li>
+    </ol>
+    <div class="keys">
+      <span><span class="swatch sw-unclear"></span>Unclear</span>
+      <span><span class="swatch sw-wrong"></span>Makes no sense</span>
+      <span><span class="swatch sw-awkward"></span>Awkward</span>
+      <span><span class="swatch sw-remove"></span>Remove</span>
+      <span><span class="swatch sw-other"></span>Other</span>
+      <span><span class="swatch sw-done"></span>Handled</span>
+      <span>Margin numbers are line numbers in the <code>.tex</code> file.</span>
+    </div>
+    <p class="store-note" id="store-note"></p>
+  </section>
+
+  <main class="doc-wrap">
+    <article class="doc" id="doc">
+<!--DOC-->
+    </article>
+  </main>
+
+  <aside class="panel" id="panel" aria-labelledby="panel-h">
+    <div class="panel-head"><h2 id="panel-h">Marks</h2><span class="tally" id="tally"></span><button class="btn small close" id="panel-close" type="button">Close</button></div>
+    <div class="filters" role="group" aria-label="Show marks">
+      <button type="button" data-f="all" aria-pressed="true">All</button>
+      <button type="button" data-f="open" aria-pressed="false">Open</button>
+      <button type="button" data-f="done" aria-pressed="false">Handled</button>
+    </div>
+    <div class="marks" id="marks"></div>
+    <p class="empty" id="empty">No marks yet. Select a passage in the text to add one.</p>
+    <div class="panel-foot">
+      <p>Anyone who can open this page sees the marks. Claude reads them from here and writes its answer under each one.</p>
+      <label class="vh" for="copy-fallback">Marks as text</label>
+      <textarea class="copybox" id="copy-fallback" hidden readonly></textarea>
+    </div>
+  </aside>
+</div>
+
+<div class="markbar" id="markbar" role="dialog" aria-label="Mark the selected passage" hidden>
+  <div class="mb-row">
+    <span class="mb-title">Mark as</span>
+    <button type="button" class="kbtn" data-kind="unclear" aria-pressed="false"><span class="dot"></span>Unclear</button>
+    <button type="button" class="kbtn" data-kind="wrong" aria-pressed="false"><span class="dot"></span>Makes no sense</button>
+    <button type="button" class="kbtn" data-kind="awkward" aria-pressed="false"><span class="dot"></span>Awkward</button>
+    <button type="button" class="kbtn" data-kind="remove" aria-pressed="false"><span class="dot"></span>Remove</button>
+    <button type="button" class="kbtn" data-kind="other" aria-pressed="false"><span class="dot"></span>Other</button>
+  </div>
+  <div class="mb-more" id="mb-more" hidden>
+    <div class="mb-quote" id="mb-quote"></div>
+    <label for="mb-note">Comment for Claude (optional)</label>
+    <textarea id="mb-note" placeholder="What is unclear? What did you expect to read here?"></textarea>
+    <div class="mb-actions"><span class="hint">Ctrl+Enter saves</span><button type="button" class="btn" id="mb-cancel">Cancel</button><button type="button" class="btn primary" id="mb-save">Save mark</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+/*BUILD*/
+/*APP_JS*/
+</script>
