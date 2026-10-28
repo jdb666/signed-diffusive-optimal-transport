@@ -1,0 +1,85 @@
+{
+ "metric": "diffusive",
+ "case": "diffuse",
+ "M": 511,
+ "N": 64,
+ "cushion": 0.01,
+ "form": "C",
+ "nonneg": true,
+ "tol": 1e-10,
+ "method": "faer",
+ "equilibrate": false,
+ "threads": 12,
+ "n_variables": 97665,
+ "n_rows": 163072,
+ "nnzA": 33257924,
+ "build_seconds": 0.8910983629757538,
+ "runs": [
+  {
+   "status": "Solved",
+   "iterations": 21,
+   "setup_seconds": 7.0244411200110335,
+   "solve_seconds": 89.07398616298451,
+   "wall_seconds": 96.09842728299554,
+   "clarabel_solve_time": 94.163090206
+  }
+ ],
+ "status": "Solved",
+ "iterations": 21,
+ "clarabel": {
+  "obj_primal": 2.0682488585422334,
+  "obj_dual": 2.0682488584192225,
+  "r_prim": 2.9784287084719953e-13,
+  "r_dual": 2.634906507658941e-13,
+  "gap_abs": 1.2301093477162794e-10,
+  "gap_rel": 5.947588670042642e-11,
+  "mu": 2.866552411673926e-12,
+  "res_primal": 2.9784287084719953e-13,
+  "res_dual": 2.634906507658941e-13,
+  "linsolver": "faer",
+  "threads": 12,
+  "nnzA": 33616773,
+  "nnzL": 73029334
+ },
+ "analysis": {
+  "G_clarabel": 6.324146460806731e-05,
+  "G_clarabel_dual": 6.324146460430597e-05,
+  "G_own": 6.324146483568794e-05,
+  "J_reference": 6.324146483568599e-05,
+  "D_hard": 6.324146434546445e-05,
+  "dual_eval_seconds": 0.000616000994341448,
+  "bracket_rel": 7.751584173841707e-09,
+  "eq_inf": 1.4474532683550478e-14,
+  "mass_dev": 1.7763568394002505e-15,
+  "min_nu": 1.2674760454577788e-08,
+  "smallest_densities": [
+   1.2674760454577788e-08,
+   1.2674760454959375e-08,
+   1.3159169037394221e-08,
+   1.3159169038149039e-08,
+   1.3191971266127095e-08,
+   1.3191971271819425e-08,
+   1.4237813703931877e-08,
+   1.4237813704524888e-08
+  ],
+  "count_below": {
+   "1e-04": 110,
+   "1e-06": 86,
+   "1e-08": 0,
+   "1e-10": 0
+  },
+  "count_midpoint_below": {
+   "1e-06": 38,
+   "1e-08": 0,
+   "1e-10": 0
+  },
+  "kappa_mean_defect": 2.426789677279244e-07
+ },
+ "memory_mb": {
+  "start": 57.296875,
+  "after_imports": 419.46484375,
+  "after_build": 2847.4453125,
+  "peak": 4447.78515625
+ },
+ "references": {}
+}

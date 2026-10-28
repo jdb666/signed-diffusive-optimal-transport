@@ -1,0 +1,178 @@
+\newcommand{\MergedRunCount}{25}
+\newcommand{\MergedStepCount}{2480}
+\newcommand{\MergedFallbackCount}{11}
+\newcommand{\MergedSecondLookCount}{37}
+
+\section{Time-refinement protocol}\label{sec:merged-refinement}
+The conditional theorem in \cref{sec:merged-jko} concerns continuous-space minimizers.
+The present study tests the time approximation implemented in Part~A while holding the spatial operator fixed.
+A smooth positive profile tests the consistency expansion in \cref{prop:step-consistency}.
+The peaked profile tests whether refinement changes the decrease of the minimum studied in \cref{sec:minimum}.
+
+For each grid, the comparison evolution is the ordinary differential equation
+\begin{equation}\label{eq:merged-ode}
+ \dot u_M=-L\bigl(u_M L\log u_M\bigr),\qquad u_M(0)=\nu^0.
+\end{equation}
+Products and logarithms are componentwise.
+We use the binary64 Fourier symbol $p(k)=-(2\pi k)^2$, including the real Nyquist mode for even $M$.
+Thus the reference and the entropic steps use the same specified grid operator.
+Two Radau integrations with different tolerances test the accuracy of the ODE reference.
+Their difference is a numerical diagnostic, not an interval bound for the ODE solution.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}p{.25\linewidth}p{.67\linewidth}@{}}
+\toprule
+Quantity & Prescribed value or procedure\\
+\midrule
+Smooth initial profile & $\nu_i^0=1+\tfrac12\cos(2\pi x_i)$; $M\in\{32,64,128\}$; $T=10^{-4}$.\\
+Peaked initial profile & $\nu_i^0=Z_M^{-1}\bigl(\sqrt{\varepsilon}+((1+\cos(2\pi x_i))/2)^{16}\bigr)^2$; $\varepsilon=10^{-3}$; $M\in\{64,128\}$; $T=8\cdot10^{-5}$. Here $Z_M$ is the grid mean of the numerator.\\
+Time meshes & $n\in\{16,32,64,128,256\}$ equal steps; $t_k=kT/n$ and $\tau=T/n$. Stored binary64 time differences are supplied to each solve.\\
+Entropic solver & Clarabel 0.11.1; one thread; tolerance $10^{-12}$; the seven-variant fallback in \cref{alg:jko-robust}.\\
+Acceptance & Each retained step must have a 133-bit interval upper gap at most $10^{-14}$. A failure stops the trajectory.\\
+ODE reference & SciPy 1.15.3 Radau, analytic Jacobian; relative/absolute tolerances $(10^{-10},10^{-12})$ and $(10^{-12},10^{-14})$; the tighter solve defines the reference.\\
+Recorded arrays & All density nodes and multipliers, the operator symbol, time nodes, interval bounds, and attempted solver variants.\\
+\bottomrule
+\end{tabular}
+\caption{Settings of the time-refinement study. Initial vectors and each entropic output are normalized to grid mean one. The existing solver clips raw densities below $10^{-300}$ before normalization; every retained raw density was positive, so clipping did not change any retained candidate. The interval check accounts for the exact mass of the stored input.}
+\label{tab:merged-protocol}
+\end{table}
+
+\begin{procedure}{Time refinement and ODE comparison}{alg:merged-refinement}
+\alginput{the profiles, spatial grids, horizons, time meshes and tolerances in \cref{tab:merged-protocol}.}
+\algoutput{saved trajectories, step validation records, reference trajectories, and the differences in \eqref{eq:merged-errors}.}
+\algstep{\textbf{For each} profile and spatial grid, sample and normalize $\nu^0$; construct the Fourier symbol and the corresponding matrix $L$.}
+\algstep[1]{Integrate \eqref{eq:merged-ode} twice with Radau. Supply the analytic Jacobian
+$-L\,\diag(L\log u)-L\,\diag(u)L\,\diag(u^{-1})$.
+\textbf{Stop} if the integration fails or a stage has a nonpositive density; do not clip ODE stages. Save both references at $257$ common times.}
+\algstep[1]{\textbf{For each} $n\in\{16,32,64,128,256\}$, set $t_k=kT/n$ and initialize the density to $\nu^0$.}
+\algstep[2]{\textbf{For} $k=0,\ldots,n-1$, call \cref{alg:jko-robust} with the current density and $t_{k+1}-t_k$. Retain every attempted variant.}
+\algstep[3]{Call \cref{alg:jko-interval} even if the floating-point acceptance test passed. \textbf{Stop} on a nonfinite interval upper gap or a gap exceeding $10^{-14}$.}
+\algstep[3]{Save the normalized density, multiplier, interval check and attempt log; use this density as the next input.}
+\algstep[2]{\textbf{End for.} Compare the density nodes with the tighter ODE reference at the same times; save the minimum and entropy at all computed nodes.}
+\algstep[1]{\textbf{End for.} Compare consecutive time meshes at their common nodes.}
+\algstep{\textbf{End for.} Compare nested spatial grids at the same time nodes by restricting the fine-grid vectors to the coarse-grid nodes. Generate all reported tables and figures from the saved arrays.}
+\end{procedure}
+
+\section{Convergence at fixed spatial resolution}
+At the common time nodes, define
+\begin{equation}\label{eq:merged-errors}
+\begin{aligned}
+ E_T(M,\tau)&=\|\nu^n-u_M(T)\|_{1,M},\\
+ E_{\rm path}(M,\tau)&=\max_{0\le k\le n}\|\nu^k-u_M(t_k)\|_{1,M},\\
+ D_\tau(M)&=\max_{0\le k\le n}\|\nu_{\tau}^{k}-\nu_{\tau/2}^{2k}\|_{1,M}.
+\end{aligned}
+\end{equation}
+Here $u_M$ denotes the numerical ODE reference, and $\|z\|_{1,M}=M^{-1}\sum_i|z_i|$ as in Part~A.
+The last comparison uses only entropic trajectories and therefore does not depend on the ODE integrator.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Profile & $n$ & $\tau$ & $E_T$ & $r_T$ & $E_{\rm path}$ & $D_{\tau}$\\
+\midrule
+Smooth & 16 & $6.25\cdot10^{-6}$ & $2.03\cdot10^{-4}$ & --- & $4.59\cdot10^{-4}$ & $2.21\cdot10^{-4}$\\
+Smooth & 32 & $3.13\cdot10^{-6}$ & $1.01\cdot10^{-4}$ & 1.01 & $2.38\cdot10^{-4}$ & $1.17\cdot10^{-4}$\\
+Smooth & 64 & $1.56\cdot10^{-6}$ & $5.03\cdot10^{-5}$ & 1.00 & $1.21\cdot10^{-4}$ & $6.00\cdot10^{-5}$\\
+Smooth & 128 & $7.81\cdot10^{-7}$ & $2.51\cdot10^{-5}$ & 1.00 & $6.12\cdot10^{-5}$ & $3.05\cdot10^{-5}$\\
+Smooth & 256 & $3.91\cdot10^{-7}$ & $1.25\cdot10^{-5}$ & 1.00 & $3.08\cdot10^{-5}$ & ---\\
+\midrule
+Peaked & 16 & $5.00\cdot10^{-6}$ & $1.76\cdot10^{-2}$ & --- & $1.08\cdot10^{-1}$ & $4.86\cdot10^{-2}$\\
+Peaked & 32 & $2.50\cdot10^{-6}$ & $9.32\cdot10^{-3}$ & 0.92 & $7.59\cdot10^{-2}$ & $3.39\cdot10^{-2}$\\
+Peaked & 64 & $1.25\cdot10^{-6}$ & $4.85\cdot10^{-3}$ & 0.94 & $4.70\cdot10^{-2}$ & $2.09\cdot10^{-2}$\\
+Peaked & 128 & $6.25\cdot10^{-7}$ & $2.49\cdot10^{-3}$ & 0.96 & $2.61\cdot10^{-2}$ & $1.24\cdot10^{-2}$\\
+Peaked & 256 & $3.13\cdot10^{-7}$ & $1.26\cdot10^{-3}$ & 0.98 & $1.43\cdot10^{-2}$ & ---\\
+\bottomrule
+\end{tabular}
+\caption{Time refinement at $M=128$. The final-time difference $E_T$, the maximum difference at computed times $E_{\rm path}$, and the comparison $D_\tau$ between consecutive time meshes are defined in \eqref{eq:merged-errors}. The observed final-time order is $r_T=\log_2(E_T(2\tau)/E_T(\tau))$. The reference is the fixed-grid ODE solution computed with the tighter tolerances in \cref{tab:merged-protocol}. No reference at a finer entropic mesh is available in the last row of each profile.}
+\label{tab:merged-convergence}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{merged-evidence/figures/time_convergence.pdf}
+\caption{Final-time differences $E_T$ under time refinement for the two profiles in \cref{tab:merged-protocol}. Each colored curve holds $M$ fixed; the spatial-grid curves overlap at this scale. The gray dashed lines have slope one and are scaled to $1.5$ times the finest-mesh difference at $M=128$; they are comparison slopes, not fitted error bounds. The entropic solves use interval gap acceptance, while the ODE reference is checked by tightening its integration tolerances.}
+\label{fig:merged-convergence}
+\end{figure}
+
+The smooth-profile differences decrease at approximately first order in $\tau$ over the tested range.
+For the peaked profile, the final-time orders approach one, but the maximum trajectory differences decrease more slowly.
+\Cref{fig:merged-minima} locates the largest peaked-profile discrepancies near the beginning of the evolution.
+A final-time comparison alone would therefore understate the time-discretization effect on the full trajectory.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Profile & $M$ & Maximum interval gap & Maximum step $L^1$ bound & ODE tolerance difference\\
+\midrule
+Smooth & 32 & $1.09\cdot10^{-16}$ & $1.48\cdot10^{-8}$ & $9.28\cdot10^{-12}$\\
+Smooth & 64 & $1.26\cdot10^{-16}$ & $1.59\cdot10^{-8}$ & $9.32\cdot10^{-12}$\\
+Smooth & 128 & $1.59\cdot10^{-16}$ & $1.78\cdot10^{-8}$ & $9.31\cdot10^{-12}$\\
+Peaked & 64 & $1.13\cdot10^{-17}$ & $4.76\cdot10^{-9}$ & $7.49\cdot10^{-12}$\\
+Peaked & 128 & $3.37\cdot10^{-17}$ & $8.22\cdot10^{-9}$ & $5.50\cdot10^{-12}$\\
+\bottomrule
+\end{tabular}
+\caption{Accuracy checks over all five time meshes for each profile and spatial grid. Interval gaps and step density bounds concern the minimizer with the recorded input density, as in \cref{app:mass}; they are not trajectory error bounds. The last column is the maximum grid $L^1$ difference between the two Radau reference integrations at the 257 common times. All \MergedStepCount\ entropic steps satisfy the prescribed interval acceptance test. The logs record \MergedFallbackCount\ fallback events and \MergedSecondLookCount\ additional variant checks.}
+\label{tab:merged-validation}
+\end{table}
+
+\Needspace{6\baselineskip}
+The step bounds in \cref{tab:merged-validation} are smaller than the observed changes under time refinement.
+They validate each optimization problem with its recorded input, whereas $E_T$, $E_{\rm path}$ and $D_\tau$ compare complete computed trajectories.
+A trajectory-wide error bound would also require stability with respect to errors in previous densities; the step bounds are not added as though such stability were known.
+
+\section{Density minima and spatial sensitivity}
+For a fixed time mesh, define the nested-grid comparison
+\begin{equation}\label{eq:merged-spatial}
+ S_M=\max_{0\le k\le n}\frac1M\sum_{i=0}^{M-1}
+ \left|\nu_{M,i}^{k}-\nu_{2M,2i}^{k}\right|.
+\end{equation}
+This samples both solutions at the same spatial locations and the same times.
+The two grids use the same analytic initial profile and separate grid normalizations.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Profile & $M$ & Computed minimum ratio & ODE minimum ratio & $S_M$\\
+\midrule
+Smooth & 32 & 1.000000 & 1.000000 & $7.81\cdot10^{-9}$\\
+Smooth & 64 & 1.000000 & 1.000000 & $5.95\cdot10^{-9}$\\
+Smooth & 128 & 1.000000 & 1.000000 & ---\\
+Peaked & 64 & 0.209587 & 0.206598 & $3.04\cdot10^{-7}$\\
+Peaked & 128 & 0.209587 & 0.206598 & ---\\
+\bottomrule
+\end{tabular}
+\caption{Spatial comparison and density minima at $n=256$. Each minimum ratio divides the smallest sampled density, including the initial time, by the initial minimum on that grid. The ODE reference is sampled at the same times. The nested-grid difference $S_M$ is defined in \eqref{eq:merged-spatial}; no grid with $M=256$ was computed. This comparison tests spatial sensitivity at a prescribed time step and does not bound continuum discretization error.}
+\label{tab:merged-minima}
+\end{table}
+
+For the peaked profile, the minimum decreases further as $\tau$ is reduced and approaches the fixed-grid ODE minimum in the recorded comparisons.
+The nested-grid differences in \cref{tab:merged-minima} are smaller than the temporal differences in \cref{tab:merged-convergence}.
+Thus time refinement is the larger observed effect on these grids, although this comparison does not provide a spatial error bound.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{merged-evidence/figures/time_minima.pdf}
+\caption{Peaked-profile evolution at $M=128$. Left: the minimum at every computed time, divided by the initial minimum; the dashed curve is the tighter ODE reference sampled at $257$ times. Right: the grid $L^1$ difference from that reference at each entropic time node. Colors identify the number $n$ of equal steps in both panels. Lines join recorded values and do not certify extrema between samples.}
+\label{fig:merged-minima}
+\end{figure}
+
+\begin{remark}[Relation to the positivity assumption]
+The observed trajectories remain positive on the tested time interval.
+This does not establish condition \eqref{jko:eq:floor}, which must hold for all sufficiently small time steps in continuous space.
+The sampled minimum ratios support a refinement study of that condition, but they neither prove a uniform lower bound nor exclude vacuum for other data or longer times.
+\end{remark}
+
+\section{Evidence and remaining limits}\label{sec:merged-records}
+The geodesic theorem identifies the time-semidiscrete limit without a density floor.
+For entropic evolution, the positivity assumption supplies the compactness needed to pass to the nonlinear flux.
+The experiments confirm temporal refinement toward the fixed-grid evolution and resolve changes in the observed minimum.
+A joint space--time theorem for the Fourier discretization and removal of the positivity assumption remain separate questions.
+
+The local directory \nolinkurl{merged-evidence} contains the two imported proof sources, the exact solver snapshot, the run driver, all trajectory arrays, interval checks, and environment records.
+The driver \nolinkurl{run_time_refinement.py} preserves every solver attempt, including fallback events and additional variant checks.
+The script \nolinkurl{make_time_figures.py} generates the tables and figures from those arrays.
+The broader numerical evidence and implementation procedures of Part~A retain their source records in \cref{app:records,app:notebooks}.

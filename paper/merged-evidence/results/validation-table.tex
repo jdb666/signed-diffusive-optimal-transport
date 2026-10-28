@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Profile & $M$ & Maximum interval gap & Maximum step $L^1$ bound & ODE tolerance difference\\
+\midrule
+Smooth & 32 & $1.09\cdot10^{-16}$ & $1.48\cdot10^{-8}$ & $9.28\cdot10^{-12}$\\
+Smooth & 64 & $1.26\cdot10^{-16}$ & $1.59\cdot10^{-8}$ & $9.32\cdot10^{-12}$\\
+Smooth & 128 & $1.59\cdot10^{-16}$ & $1.78\cdot10^{-8}$ & $9.31\cdot10^{-12}$\\
+Peaked & 64 & $1.13\cdot10^{-17}$ & $4.76\cdot10^{-9}$ & $7.49\cdot10^{-12}$\\
+Peaked & 128 & $3.37\cdot10^{-17}$ & $8.22\cdot10^{-9}$ & $5.50\cdot10^{-12}$\\
+\bottomrule
+\end{tabular}
+\caption{Accuracy checks over all five time meshes for each profile and spatial grid. Interval gaps and step density bounds concern the minimizer with the recorded input density, as in \cref{app:mass}; they are not trajectory error bounds. The last column is the maximum grid $L^1$ difference between the two Radau reference integrations at the 257 common times. All entropic steps satisfy the prescribed interval acceptance test.}
+\label{tab:merged-validation}
+\end{table}

@@ -1,0 +1,128 @@
+/home/benamou/.local/lib/python3.10/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+  warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+
+diffusive / peaked: M=31, N=64
+  k=  0 J=5.98845347e-03 |g|inf=2.68e-05 Gram CG=120
+  k=  1 J=3.90646906e-03 |g|inf=7.10e-05 Gram CG=82
+  k=  2 J=2.81635453e-03 |g|inf=2.01e-04 Gram CG=89
+  k= 20 J=1.53333792e-03 |g|inf=6.66e-06 Gram CG=6
+  k= 28 J=1.53325104e-03 |g|inf=7.11e-09 Gram CG=nan
+    gamma=1e+03: hard dual=-8.06140246e-03
+    gamma=1e+04: hard dual=-7.11074547e-04
+    gamma=1e+05: hard dual=1.20720230e-03
+    gamma=1e+06: hard dual=1.49753485e-03
+    gamma=1e+07: hard dual=1.52939526e-03
+    gamma=1e+08: hard dual=1.53154769e-03
+    gamma=1e+09: hard dual=1.53197958e-03
+  bracket [1.53197958e-03, 1.53325104e-03], gap=0.083%, primal=2.26s, dual=0.72s
+M= 31 peaked   J=1.5332510413e-03  |g|=7.1e-09  outer=28  4s
+
+diffusive / diffuse: M=31, N=64
+  k=  0 J=6.67975084e-05 |g|inf=4.86e-08 Gram CG=600
+  k=  1 J=6.62195586e-05 |g|inf=5.46e-07 Gram CG=220
+  k=  2 J=6.36631530e-05 |g|inf=4.65e-07 Gram CG=483
+  k=  6 J=6.31170160e-05 |g|inf=9.93e-09 Gram CG=nan
+    gamma=1e+03: hard dual=-7.42962474e-03
+    gamma=1e+04: hard dual=-2.08109569e-03
+    gamma=1e+05: hard dual=-2.67740969e-04
+    gamma=1e+06: hard dual=2.71628932e-05
+    gamma=1e+07: hard dual=5.95198633e-05
+    gamma=1e+08: hard dual=6.08107789e-05
+    gamma=1e+09: hard dual=6.10467568e-05
+  bracket [6.10467568e-05, 6.31170160e-05], gap=3.280%, primal=0.67s, dual=0.34s
+M= 31 diffuse  J=6.3117016044e-05  |g|=9.9e-09  outer=6  2s
+
+diffusive / peaked: M=63, N=64
+  k=  0 J=5.98864466e-03 |g|inf=1.37e-05 Gram CG=39
+  k=  1 J=3.86912899e-03 |g|inf=7.35e-05 Gram CG=38
+  k=  2 J=2.67150620e-03 |g|inf=6.18e-05 Gram CG=91
+  k= 20 J=1.53417213e-03 |g|inf=5.29e-06 Gram CG=19
+  k= 38 J=1.53385608e-03 |g|inf=3.75e-09 Gram CG=nan
+    gamma=1e+03: hard dual=-8.07839100e-03
+    gamma=1e+04: hard dual=-7.28876990e-04
+    gamma=1e+05: hard dual=1.20525215e-03
+    gamma=1e+06: hard dual=1.49695401e-03
+    gamma=1e+07: hard dual=1.52830516e-03
+    gamma=1e+08: hard dual=1.53148099e-03
+    gamma=1e+09: hard dual=1.53205985e-03
+  bracket [1.53205985e-03, 1.53385608e-03], gap=0.117%, primal=3.39s, dual=0.33s
+M= 63 peaked   J=1.5338560789e-03  |g|=3.8e-09  outer=38  4s
+
+diffusive / diffuse: M=63, N=64
+  k=  0 J=6.68622549e-05 |g|inf=2.38e-08 Gram CG=600
+  k=  1 J=6.58629154e-05 |g|inf=1.86e-07 Gram CG=600
+  k=  2 J=6.43612346e-05 |g|inf=3.83e-07 Gram CG=226
+  k=  8 J=6.32137495e-05 |g|inf=4.99e-09 Gram CG=nan
+    gamma=1e+03: hard dual=-7.47934740e-03
+    gamma=1e+04: hard dual=-2.09321552e-03
+    gamma=1e+05: hard dual=-2.71534985e-04
+    gamma=1e+06: hard dual=2.70517728e-05
+    gamma=1e+07: hard dual=5.95742904e-05
+    gamma=1e+08: hard dual=6.08688895e-05
+    gamma=1e+09: hard dual=6.11064823e-05
+  bracket [6.11064823e-05, 6.32137495e-05], gap=3.334%, primal=1.04s, dual=0.33s
+M= 63 diffuse  J=6.3213749470e-05  |g|=5.0e-09  outer=8  2s
+
+diffusive / peaked: M=127, N=64
+  k=  0 J=5.98864466e-03 |g|inf=6.86e-06 Gram CG=40
+  k=  1 J=3.86911720e-03 |g|inf=3.71e-05 Gram CG=41
+  k=  2 J=2.65943096e-03 |g|inf=1.88e-05 Gram CG=49
+  k= 20 J=1.53556477e-03 |g|inf=6.87e-06 Gram CG=23
+  k= 40 J=1.53405310e-03 |g|inf=4.23e-07 Gram CG=9
+  k= 43 J=1.53405177e-03 |g|inf=4.38e-09 Gram CG=nan
+    gamma=1e+03: hard dual=-8.08171219e-03
+    gamma=1e+04: hard dual=-7.21685491e-04
+    gamma=1e+05: hard dual=1.20467553e-03
+    gamma=1e+06: hard dual=1.49738253e-03
+    gamma=1e+07: hard dual=1.51622175e-03
+    gamma=1e+08: hard dual=1.52033225e-03
+    gamma=1e+09: hard dual=1.52140061e-03
+  bracket [1.52140061e-03, 1.53405177e-03], gap=0.825%, primal=5.67s, dual=0.48s
+M=127 peaked   J=1.5340517750e-03  |g|=4.4e-09  outer=43  7s
+
+diffusive / diffuse: M=127, N=64
+  k=  0 J=6.68777266e-05 |g|inf=1.19e-08 Gram CG=600
+  k=  1 J=6.58665321e-05 |g|inf=8.86e-08 Gram CG=600
+  k=  2 J=6.55426584e-05 |g|inf=9.22e-07 Gram CG=65
+  k=  9 J=6.32365886e-05 |g|inf=2.73e-09 Gram CG=nan
+    gamma=1e+03: hard dual=-7.48835804e-03
+    gamma=1e+04: hard dual=-2.09193242e-03
+    gamma=1e+05: hard dual=-2.73529930e-04
+    gamma=1e+06: hard dual=2.70609361e-05
+    gamma=1e+07: hard dual=5.94427293e-05
+    gamma=1e+08: hard dual=6.05876783e-05
+    gamma=1e+09: hard dual=6.08974766e-05
+  bracket [6.08974766e-05, 6.32365886e-05], gap=3.699%, primal=1.69s, dual=0.58s
+M=127 diffuse  J=6.3236588580e-05  |g|=2.7e-09  outer=9  3s
+
+diffusive / peaked: M=255, N=64
+  k=  0 J=5.98864466e-03 |g|inf=3.42e-06 Gram CG=43
+  k=  1 J=3.87090863e-03 |g|inf=1.22e-05 Gram CG=40
+  k=  2 J=2.70384384e-03 |g|inf=1.47e-05 Gram CG=47
+  k= 20 J=1.53438689e-03 |g|inf=2.26e-07 Gram CG=404
+  k= 40 J=1.53410066e-03 |g|inf=2.86e-09 exact CG=600
+  k= 41 J=1.53410061e-03 |g|inf=2.32e-09 Gram CG=nan
+    gamma=1e+03: hard dual=-8.08038834e-03
+    gamma=1e+04: hard dual=-7.18262928e-04
+    gamma=1e+05: hard dual=1.20532334e-03
+    gamma=1e+06: hard dual=1.49740472e-03
+    gamma=1e+07: hard dual=1.53020387e-03
+    gamma=1e+08: hard dual=1.53245155e-03
+    gamma=1e+09: hard dual=1.53289209e-03
+  bracket [1.53289209e-03, 1.53410061e-03], gap=0.079%, primal=10.17s, dual=0.69s
+M=255 peaked   J=1.5341006087e-03  |g|=2.3e-09  outer=41  12s
+
+diffusive / diffuse: M=255, N=64
+  k=  0 J=6.68815163e-05 |g|inf=5.92e-09 Gram CG=600
+  k=  1 J=6.58782734e-05 |g|inf=4.33e-08 Gram CG=600
+  k=  2 J=6.55473687e-05 |g|inf=2.81e-07 Gram CG=155
+  k=  9 J=6.32408851e-05 |g|inf=5.73e-10 Gram CG=nan
+    gamma=1e+03: hard dual=-7.48834549e-03
+    gamma=1e+04: hard dual=-2.09545207e-03
+    gamma=1e+05: hard dual=-2.71737776e-04
+    gamma=1e+06: hard dual=2.70202169e-05
+    gamma=1e+07: hard dual=5.96083739e-05
+    gamma=1e+08: hard dual=6.09147193e-05
+    gamma=1e+09: hard dual=6.11758082e-05
+  bracket [6.11758082e-05, 6.32408851e-05], gap=3.265%, primal=3.05s, dual=0.65s
+M=255 diffuse  J=6.3240885114e-05  |g|=5.7e-10  outer=9  5s

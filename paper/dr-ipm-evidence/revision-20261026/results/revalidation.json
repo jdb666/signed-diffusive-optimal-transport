@@ -1,0 +1,128 @@
+{
+  "entropic": [
+    {
+      "file": "entropic_dr_M32_p4_eps0.001_f0.3_i775.npz",
+      "gap_upper": 8.097603879375965e-10,
+      "accepted": true
+    },
+    {
+      "file": "entropic_dr_M32_p4_eps0.001_f1_i300.npz",
+      "gap_upper": 9.497019878525172e-10,
+      "accepted": true
+    },
+    {
+      "file": "entropic_dr_M32_p4_eps0.001_f3_i900.npz",
+      "gap_upper": 7.346973917370372e-10,
+      "accepted": true
+    },
+    {
+      "file": "entropic_ipm_M32_p4_eps0.001_tol1e-07.npz",
+      "gap_upper": 6.234797537496147e-10,
+      "accepted": true
+    },
+    {
+      "file": "entropic_dr_M64_p16_eps0.001_f0.3_i725.npz",
+      "gap_upper": 8.277565979145846e-10,
+      "accepted": true
+    },
+    {
+      "file": "entropic_dr_M64_p16_eps0.001_f1_i350.npz",
+      "gap_upper": 7.939092926755264e-10,
+      "accepted": true
+    },
+    {
+      "file": "entropic_dr_M64_p16_eps0.001_f3_i1025.npz",
+      "gap_upper": 9.676150078878703e-10,
+      "accepted": true
+    },
+    {
+      "file": "entropic_ipm_M64_p16_eps0.001_tol1e-07.npz",
+      "gap_upper": 1.4697992645387796e-09,
+      "accepted": false
+    },
+    {
+      "file": "entropic_ipm_M64_p16_eps0.001_tol1e-09.npz",
+      "gap_upper": 3.8617453444927056e-11,
+      "accepted": true
+    },
+    {
+      "file": "entropic_dr_M64_p16_eps1e-06_f0.3_i21750.npz",
+      "gap_upper": 9.98155945105722e-10,
+      "accepted": true
+    },
+    {
+      "file": "entropic_dr_M64_p16_eps1e-06_f1_i6750.npz",
+      "gap_upper": 9.501014333328356e-10,
+      "accepted": true
+    },
+    {
+      "file": "entropic_dr_M64_p16_eps1e-06_f3_i18900.npz",
+      "gap_upper": 9.976419929493557e-10,
+      "accepted": true
+    },
+    {
+      "file": "entropic_ipm_M64_p16_eps1e-06_tol1e-07.npz",
+      "gap_upper": 2.701387269086002e-09,
+      "accepted": false
+    },
+    {
+      "file": "entropic_ipm_M64_p16_eps1e-06_tol1e-09.npz",
+      "gap_upper": 7.484877653496776e-11,
+      "accepted": true
+    }
+  ],
+  "geodesic": [
+    {
+      "case": "peaked",
+      "action": 0.00153384660874267,
+      "zeros": 61
+    },
+    {
+      "case": "creneau",
+      "action": 0.0016804447683879946,
+      "zeros": 59
+    },
+    {
+      "case": "diffuse",
+      "action": 6.321132513445843e-05,
+      "zeros": 26
+    }
+  ],
+  "spectra": [
+    {
+      "beta": 10000.0,
+      "b": 1.0,
+      "rho": 0.9941444462606261,
+      "fixed_dimension": 0
+    },
+    {
+      "beta": 10000.0,
+      "b": 10.0,
+      "rho": 0.9919838296996952,
+      "fixed_dimension": 0
+    },
+    {
+      "beta": 1000000.0,
+      "b": 0.1,
+      "rho": 0.9818061746815429,
+      "fixed_dimension": 0
+    },
+    {
+      "beta": 1000000.0,
+      "b": 1.0,
+      "rho": 0.9962664419779343,
+      "fixed_dimension": 0
+    }
+  ],
+  "geodesic_interval": {
+    "decimal_precision": 40,
+    "V_upper": 0.001533846608742847,
+    "D_lower": 0.0015338466087119554,
+    "gap_upper": 3.0891336898349177e-14,
+    "relative_gap_upper": 2.0139782376472516e-11,
+    "V_interval": "[0.00153384660874284680831202871348189069007129996, 0.00153384660874284680831202871348189069010916865]",
+    "D_interval": "[0.00153384660871195547141367954195110539441099282, 0.00153384660871195547141367954195110539474764076]",
+    "input": "exact unit-mass normalization of saved binary64 arrays",
+    "operator": "exact Fourier symbol -4*pi^2*k^2"
+  }
+}

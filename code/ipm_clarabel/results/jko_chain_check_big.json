@@ -1,0 +1,19 @@
+{
+ "m16_M1024_eps0.001": {
+  "M": 1024,
+  "steps": 48,
+  "certified": 48,
+  "uncertified": 0,
+  "fallbacks": 0,
+  "fallback_steps": [],
+  "second_looks": 2,
+  "solves": 50,
+  "almost_solved": 1,
+  "iterations_total": 2646,
+  "gap64_max": 1.1102230246251565e-15,
+  "wall_sum_E_cores": 1776.6065078779357,
+  "final_sup_diff_vs_drs": 1.2098275825600524e-08,
+  "final_l1_diff_vs_drs": 9.714576387244434e-11,
+  "drs_total_seconds": 7.050983636989258
+ }
+}

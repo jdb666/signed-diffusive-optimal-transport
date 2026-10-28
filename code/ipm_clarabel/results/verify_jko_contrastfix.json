@@ -1,0 +1,52 @@
+{
+ "eps1e-07_orig": {
+  "wall": 7.645229420013493,
+  "n_gap_gt_1e-14": 2,
+  "gap_max": 3.019806626980426e-14,
+  "fallbacks": 2,
+  "iter_max": 400,
+  "smallest_min": 1.1737102974162372e-07
+ },
+ "eps1e-07_ext": {
+  "wall": 7.573252871981822,
+  "n_gap_gt_1e-14": 0,
+  "gap_max": 5.773159728050814e-15,
+  "fallbacks": 2,
+  "iter_max": 400,
+  "smallest_min": 1.1744538044754674e-07
+ },
+ "eps1e-08_orig": {
+  "wall": 8.985639985010494,
+  "n_gap_gt_1e-14": 11,
+  "gap_max": 1.1904186665301353e-06,
+  "fallbacks": 12,
+  "iter_max": 400,
+  "smallest_min": 1.3491938886773396e-11
+ },
+ "eps1e-08_ext": {
+  "wall": 8.990960658004042,
+  "n_gap_gt_1e-14": 0,
+  "gap_max": 5.329070518200751e-15,
+  "fallbacks": 10,
+  "iter_max": 400,
+  "smallest_min": 5.406030440203381e-09
+ },
+ "first_step_eps1e-8_L_kl_sigmaM": {
+  "status": "AlmostSolved",
+  "iterations": 1000,
+  "gap": 1.3112061811870745e-06
+ },
+ "first_step_eps1e-8_L_kl_sigma1": {
+  "status": "Solved",
+  "iterations": 65,
+  "gap": -1.1102230246251565e-15
+ },
+ "nk_eps1e-5": {
+  "wall": 29.933275443007005,
+  "rel_gap_max": 0.8368327387852963,
+  "rel_gap_min": 0.0005594655304328635,
+  "newton_iters_max": 60,
+  "steps_at_maxit_60": 48,
+  "smallest_min": 2.5355523957203716e-13
+ }
+}

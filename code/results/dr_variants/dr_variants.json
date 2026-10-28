@@ -1,0 +1,172 @@
+[
+ {
+  "metric": "DIFFUSIVE",
+  "variant": "relaxed",
+  "gamma": 102.4,
+  "iterations": 25000,
+  "best_action": 0.002075088869652618,
+  "gap": 0.2608928828557443,
+  "min_node": -0.013076035007864606,
+  "seconds": 55.08745837211609
+ },
+ {
+  "metric": "DIFFUSIVE",
+  "variant": "relaxed",
+  "gamma": 204.8,
+  "iterations": 25000,
+  "best_action": 0.0018542568601861154,
+  "gap": 0.17286920426270563,
+  "min_node": -0.013260319477996857,
+  "seconds": 62.1408269405365
+ },
+ {
+  "metric": "DIFFUSIVE",
+  "variant": "relaxed",
+  "gamma": 409.6,
+  "iterations": 25000,
+  "best_action": 0.0016940205968793067,
+  "gap": 0.09463146133379009,
+  "min_node": -0.012074156433253876,
+  "seconds": 70.85019207000732
+ },
+ {
+  "metric": "DIFFUSIVE",
+  "variant": "clipped",
+  "gamma": 409.6,
+  "iterations": 25000,
+  "best_action": 0.004626227649678278,
+  "gap": 0.6684743881175546,
+  "min_node": -0.00023464824165757357,
+  "seconds": 24.682355165481567
+ },
+ {
+  "metric": "DIFFUSIVE",
+  "variant": "relaxed",
+  "gamma": 819.2,
+  "iterations": 25000,
+  "best_action": 0.00159361464345076,
+  "gap": 0.0375885672423117,
+  "min_node": -0.021722723883662018,
+  "seconds": 24.580348253250122
+ },
+ {
+  "metric": "DIFFUSIVE",
+  "variant": "relaxed",
+  "gamma": 1638.4,
+  "iterations": 25000,
+  "best_action": 0.0015705197051624504,
+  "gap": 0.023436033801030612,
+  "min_node": -0.030016172575538496,
+  "seconds": 24.497345209121704
+ },
+ {
+  "metric": "W2",
+  "variant": "relaxed",
+  "gamma": 51.2,
+  "iterations": 25000,
+  "best_action": 0.08786707259410027,
+  "gap": 0.021734697840515346,
+  "min_node": -0.00824032175722848,
+  "seconds": 24.762932062149048
+ },
+ {
+  "metric": "W2",
+  "variant": "relaxed",
+  "gamma": 102.4,
+  "iterations": 25000,
+  "best_action": 0.08667417591091874,
+  "gap": 0.008270832485544881,
+  "min_node": -0.017858667760986435,
+  "seconds": 24.898478031158447
+ },
+ {
+  "metric": "W2",
+  "variant": "relaxed",
+  "gamma": 204.8,
+  "iterations": 25000,
+  "best_action": 0.0862339012647882,
+  "gap": 0.0032074733903318933,
+  "min_node": -0.046654616021134854,
+  "seconds": 24.426721334457397
+ },
+ {
+  "metric": "W2",
+  "variant": "clipped",
+  "gamma": 204.8,
+  "iterations": 25000,
+  "best_action": 0.08623389990858878,
+  "gap": 0.003207457713788857,
+  "min_node": -0.0021735850925587497,
+  "seconds": 25.28784966468811
+ },
+ {
+  "metric": "W2",
+  "variant": "relaxed",
+  "gamma": 409.6,
+  "iterations": 25000,
+  "best_action": 0.08605081412947956,
+  "gap": 0.0010866347900204778,
+  "min_node": -0.0863820124773466,
+  "seconds": 24.470876932144165
+ },
+ {
+  "metric": "W2",
+  "variant": "relaxed",
+  "gamma": 819.2,
+  "iterations": 25000,
+  "best_action": 0.08598230747241258,
+  "gap": 0.0002907476201859208,
+  "min_node": -0.0931257307672925,
+  "seconds": 25.462971448898315
+ },
+ {
+  "metric": "DIFFUSIVE",
+  "variant": "relaxed",
+  "gamma": 3276.8,
+  "iterations": 25000,
+  "best_action": 0.00176738405736526,
+  "gap": 0.1322129755128199,
+  "min_node": -0.06958075454154428,
+  "seconds": 24.71237826347351
+ },
+ {
+  "metric": "DIFFUSIVE",
+  "variant": "relaxed",
+  "gamma": 6553.6,
+  "iterations": 25000,
+  "best_action": 0.005085059247826418,
+  "gap": 0.6983883810355491,
+  "min_node": -0.046590603262219005,
+  "seconds": 25.85312819480896
+ },
+ {
+  "metric": "DIFFUSIVE",
+  "variant": "relaxed",
+  "gamma": 13107.2,
+  "iterations": 25000,
+  "best_action": 0.0056697432760845524,
+  "gap": 0.7294916405234065,
+  "min_node": -0.0317476085240253,
+  "seconds": 26.738858461380005
+ },
+ {
+  "metric": "W2",
+  "variant": "relaxed",
+  "gamma": 1638.4,
+  "iterations": 25000,
+  "best_action": 0.0859710704029982,
+  "gap": 0.00016007805645332324,
+  "min_node": -0.13569016617451524,
+  "seconds": 26.640276193618774
+ },
+ {
+  "metric": "W2",
+  "variant": "relaxed",
+  "gamma": 3276.8,
+  "iterations": 25000,
+  "best_action": 0.08601548528872419,
+  "gap": 0.0006763545818759149,
+  "min_node": -0.18439130063099082,
+  "seconds": 26.488765716552734
+ }
+]

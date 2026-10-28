@@ -1,0 +1,108 @@
+{
+ "note": "each setting alone, tol 1e-12, max_iter 400; fail = float64 gap > 1e-14; times from 3 concurrent single-thread workers on the E-cores (indicative)",
+ "rows": [
+  {
+   "name": "sigmaM_scale_sqrt_rows",
+   "variant": {
+    "form": "L",
+    "ent": "kl",
+    "solver": "qdldl",
+    "sigma": "M",
+    "scale": "sqrt",
+    "row_scale": true,
+    "max_iter": 400
+   },
+   "F": {
+    "fails": 0,
+    "failed": [],
+    "gap_max": 1.3322676295501878e-15,
+    "fails_by_flow": {
+     "m16_M512_eps0.001": 0
+    },
+    "iter_mean": 52.6875,
+    "iter_max": 90,
+    "wall_sum": 205.87323174008634
+   }
+  },
+  {
+   "name": "sigmaM",
+   "variant": {
+    "form": "L",
+    "ent": "kl",
+    "solver": "qdldl",
+    "sigma": "M",
+    "max_iter": 400
+   },
+   "F": {
+    "fails": 1,
+    "failed": [
+     [
+      "m16_M512_eps0.001",
+      9,
+      1.503241975342462e-13,
+      "AlmostSolved",
+      53
+     ]
+    ],
+    "gap_max": 1.503241975342462e-13,
+    "fails_by_flow": {
+     "m16_M512_eps0.001": 1
+    },
+    "iter_mean": 51.541666666666664,
+    "iter_max": 108,
+    "wall_sum": 168.82819450902753
+   }
+  },
+  {
+   "name": "sigma1",
+   "variant": {
+    "form": "L",
+    "ent": "kl",
+    "solver": "qdldl",
+    "sigma": 1.0,
+    "max_iter": 400
+   },
+   "F": {
+    "fails": 4,
+    "failed": [
+     [
+      "m16_M512_eps0.001",
+      7,
+      5.3290705182007514e-14,
+      "AlmostSolved",
+      48
+     ],
+     [
+      "m16_M512_eps0.001",
+      41,
+      3.425168135229306e-14,
+      "AlmostSolved",
+      47
+     ],
+     [
+      "m16_M512_eps0.001",
+      43,
+      7.909239940501883e-14,
+      "AlmostSolved",
+      31
+     ],
+     [
+      "m16_M512_eps0.001",
+      44,
+      2.2559924844897048e-10,
+      "AlmostSolved",
+      15
+     ]
+    ],
+    "gap_max": 2.2559924844897048e-10,
+    "fails_by_flow": {
+     "m16_M512_eps0.001": 4
+    },
+    "iter_mean": 54.416666666666664,
+    "iter_max": 106,
+    "wall_sum": 212.1603528460837
+   }
+  }
+ ],
+ "wall": 212.56196689605713
+}

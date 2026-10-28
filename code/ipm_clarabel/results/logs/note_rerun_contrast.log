@@ -1,0 +1,7 @@
+m16_eps1e-05_new               cert 48/48  uncert 0   fallbacks  0  2nd 0  AS  0  it  2094 (max  66)  gap64 max 1.6e-15  gap_ub max 7.7e-18  L1_ub max 3.9e-09  min 1.56e-05  2.4s
+m16_eps1e-06_new               cert 48/48  uncert 0   fallbacks  0  2nd 0  AS  0  it  2211 (max  94)  gap64 max 1.6e-15  gap_ub max 1.6e-17  L1_ub max 5.7e-09  min 1.15e-06  2.4s
+m16_eps1e-07_new               cert 48/48  uncert 0   fallbacks  0  2nd 2  AS  2  it  2078 (max  78)  gap64 max 1.8e-15  gap_ub max 5.3e-17  L1_ub max 1.0e-08  min 1.18e-07  3.1s
+m16_eps1e-08_new               cert 48/48  uncert 0   fallbacks  0  2nd 0  AS  0  it  2249 (max  82)  gap64 max 1.6e-15  gap_ub max 2.8e-17  L1_ub max 7.5e-09  min 5.41e-09  2.5s
+m8_eps1e-08_new                cert 48/48  uncert 0   fallbacks  0  2nd 0  AS  0  it  2162 (max  72)  gap64 max 1.6e-15  gap_ub max 8.2e-18  L1_ub max 4.0e-09  min 3.42e-09  2.4s
+m4_eps1e-08_new                cert 48/48  uncert 0   fallbacks  0  2nd 0  AS  0  it  2225 (max  79)  gap64 max 1.1e-15  gap_ub max 1.3e-17  L1_ub max 5.1e-09  min 3.50e-08  2.5s
+m2_eps1e-08_new                cert 48/48  uncert 0   fallbacks  1  2nd 0  AS  0  it  2119 (max  68)  gap64 max 1.1e-15  gap_ub max 4.1e-17  L1_ub max 9.1e-09  min 3.66e-08  2.5s

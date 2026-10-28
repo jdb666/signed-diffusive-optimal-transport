@@ -1,0 +1,23 @@
+{
+  "runs": [
+    {
+      "rtol": 1e-10,
+      "atol": 1e-12,
+      "nfev": 5961,
+      "njev": 87,
+      "nlu": 228,
+      "wall_time": 0.2338518659817055,
+      "min_density": 0.0018919576167274062
+    },
+    {
+      "rtol": 1e-12,
+      "atol": 1e-14,
+      "nfev": 17808,
+      "njev": 7,
+      "nlu": 108,
+      "wall_time": 0.5696917620953172,
+      "min_density": 0.0018919576167275
+    }
+  ],
+  "max_l1_tolerance_difference": 5.495114014156515e-12
+}

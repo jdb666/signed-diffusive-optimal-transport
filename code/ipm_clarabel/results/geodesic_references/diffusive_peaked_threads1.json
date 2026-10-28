@@ -1,0 +1,309 @@
+{
+ "metric": "diffusive",
+ "case": "peaked",
+ "M": 63,
+ "N": 64,
+ "torch_threads": 1,
+ "machine_start": {
+  "cpu_affinity": [
+   0
+  ],
+  "n_affinity": 1,
+  "cpu_model": "13th Gen Intel(R) Core(TM) i9-13950HX",
+  "p_cores_only": true,
+  "loadavg": [
+   2.10205078125,
+   3.634765625,
+   3.9501953125
+  ],
+  "OMP_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "clarabel": [
+  {
+   "tol": 0.0001,
+   "status": "Solved",
+   "iterations": 11,
+   "wall_median": 0.5288270949968137,
+   "wall_min": 0.5286920710059348,
+   "wall_max": 0.5300252889865078,
+   "J": 0.0015342840116472057,
+   "D": 0.001522968413464164,
+   "bracket_rel": 0.007375165286962313,
+   "err": 0.000285167325572822
+  },
+  {
+   "tol": 1e-06,
+   "status": "Solved",
+   "iterations": 14,
+   "wall_median": 0.6481185099983122,
+   "wall_min": 0.6421540440060198,
+   "wall_max": 0.6502370089874603,
+   "J": 0.0015338490109870755,
+   "D": 0.0015337922292385365,
+   "bracket_rel": 3.701912517609756e-05,
+   "err": 1.5661768924712914e-06
+  },
+  {
+   "tol": 1e-08,
+   "status": "Solved",
+   "iterations": 17,
+   "wall_median": 0.7590044949902222,
+   "wall_min": 0.7488733830105048,
+   "wall_max": 0.7592393179947976,
+   "J": 0.0015338466111774025,
+   "D": 0.001533846531229551,
+   "bracket_rel": 5.212245535166911e-08,
+   "err": 1.6073589861994297e-09
+  },
+  {
+   "tol": 1e-10,
+   "status": "Solved",
+   "iterations": 18,
+   "wall_median": 0.7951918760081753,
+   "wall_min": 0.7940668239898514,
+   "wall_max": 0.7989365319954231,
+   "J": 0.0015338466088921998,
+   "D": 0.0015338466040030949,
+   "bracket_rel": 3.1874797222550245e-09,
+   "err": 1.1750816727940052e-10
+  }
+ ],
+ "drs": {
+  "seconds_3000": 2.2312164189934265,
+  "wall_3000": 2.2314356160059106,
+  "best_value": 0.0015338466087426706,
+  "certificate_seconds": 6.565269368002191,
+  "lower_bound": 0.0015338248646374112,
+  "bracket_own": 1.4176192805372277e-05,
+  "trace": [
+   {
+    "iteration": 0,
+    "elapsed": 0.0,
+    "best_action": 0.0059886446576449225
+   },
+   {
+    "iteration": 1,
+    "elapsed": 0.03704649000428617,
+    "best_action": 0.0045881172088635715
+   },
+   {
+    "iteration": 100,
+    "elapsed": 0.10972469698754139,
+    "best_action": 0.0015339429945401615
+   },
+   {
+    "iteration": 200,
+    "elapsed": 0.1826080169994384,
+    "best_action": 0.0015338543209402454
+   },
+   {
+    "iteration": 300,
+    "elapsed": 0.2559562209935393,
+    "best_action": 0.0015338498527452146
+   },
+   {
+    "iteration": 400,
+    "elapsed": 0.3290992479887791,
+    "best_action": 0.0015338466505489246
+   },
+   {
+    "iteration": 500,
+    "elapsed": 0.4021093040064443,
+    "best_action": 0.0015338466215208168
+   },
+   {
+    "iteration": 600,
+    "elapsed": 0.47596581900143065,
+    "best_action": 0.0015338466135568513
+   },
+   {
+    "iteration": 700,
+    "elapsed": 0.5492804989917204,
+    "best_action": 0.0015338466108076611
+   },
+   {
+    "iteration": 800,
+    "elapsed": 0.6222788000013679,
+    "best_action": 0.001533846609712114
+   },
+   {
+    "iteration": 900,
+    "elapsed": 0.6951935520046391,
+    "best_action": 0.0015338466092318728
+   },
+   {
+    "iteration": 1000,
+    "elapsed": 0.7681386320036836,
+    "best_action": 0.0015338466090032274
+   },
+   {
+    "iteration": 1100,
+    "elapsed": 0.8412521549907979,
+    "best_action": 0.0015338466088881642
+   },
+   {
+    "iteration": 1200,
+    "elapsed": 0.9139852859952953,
+    "best_action": 0.0015338466088273156
+   },
+   {
+    "iteration": 1300,
+    "elapsed": 0.987056965008378,
+    "best_action": 0.001533846608793695
+   },
+   {
+    "iteration": 1400,
+    "elapsed": 1.06038958998397,
+    "best_action": 0.0015338466087744705
+   },
+   {
+    "iteration": 1500,
+    "elapsed": 1.1336786120082252,
+    "best_action": 0.0015338466087631913
+   },
+   {
+    "iteration": 1600,
+    "elapsed": 1.2068057300057262,
+    "best_action": 0.0015338466087563413
+   },
+   {
+    "iteration": 1700,
+    "elapsed": 1.279897049011197,
+    "best_action": 0.0015338466087519926
+   },
+   {
+    "iteration": 1800,
+    "elapsed": 1.3528777239844203,
+    "best_action": 0.001533846608749192
+   },
+   {
+    "iteration": 1900,
+    "elapsed": 1.4259879489836749,
+    "best_action": 0.0015338466087473127
+   },
+   {
+    "iteration": 2000,
+    "elapsed": 1.4989905580005143,
+    "best_action": 0.0015338466087460338
+   },
+   {
+    "iteration": 2100,
+    "elapsed": 1.5723984999931417,
+    "best_action": 0.0015338466087451293
+   },
+   {
+    "iteration": 2200,
+    "elapsed": 1.6454492679913528,
+    "best_action": 0.0015338466087444751
+   },
+   {
+    "iteration": 2300,
+    "elapsed": 1.7180693100090139,
+    "best_action": 0.001533846608743993
+   },
+   {
+    "iteration": 2400,
+    "elapsed": 1.7910127789946273,
+    "best_action": 0.0015338466087436318
+   },
+   {
+    "iteration": 2500,
+    "elapsed": 1.8651913589856122,
+    "best_action": 0.0015338466087433582
+   },
+   {
+    "iteration": 2600,
+    "elapsed": 1.9381367059831973,
+    "best_action": 0.0015338466087431472
+   },
+   {
+    "iteration": 2700,
+    "elapsed": 2.010805917001562,
+    "best_action": 0.001533846608742983
+   },
+   {
+    "iteration": 2800,
+    "elapsed": 2.085289251001086,
+    "best_action": 0.001533846608742854
+   },
+   {
+    "iteration": 2900,
+    "elapsed": 2.158359836990712,
+    "best_action": 0.0015338466087427523
+   },
+   {
+    "iteration": 3000,
+    "elapsed": 2.231211653997889,
+    "best_action": 0.0015338466087426706
+   }
+  ],
+  "err_best": 2.002171742706083e-11
+ },
+ "nk": {
+  "metric": "DIFFUSIVE",
+  "case": "peaked",
+  "M": 63,
+  "N": 64,
+  "cushion": 0.01,
+  "upper_bound": 0.0015338505260382048,
+  "lower_bound": 0.0015337129522670786,
+  "relative_gap": 8.969177164970226e-05,
+  "gradient_inf": 9.298714573219792e-09,
+  "newton_decrement": 1.5406734177331706e-08,
+  "decrement_cg_iterations": 1600,
+  "decrement_cg_converged": false,
+  "decrement_seconds": 0.43585147001431324,
+  "warm_start_used": false,
+  "outer_iterations": 117,
+  "operator_products": 41085,
+  "exact_steps": 1,
+  "primal_seconds": 11.784717451024335,
+  "dual_seconds": 4.412482982996153,
+  "err_value": 2.553923072990527e-06
+ },
+ "D_star": 0.0015338466087119603,
+ "D_star_source": "diffusive_peaked_M63_N64_qdldl1_C_tol1e-12.json",
+ "time_to_accuracy": {
+  "1e-04": {
+   "drs_seconds": 0.10972469698754139,
+   "drs_iterations": 100,
+   "clarabel_seconds": 0.6481185099983122,
+   "clarabel_tol": 1e-06
+  },
+  "1e-06": {
+   "drs_seconds": 0.3290992479887791,
+   "drs_iterations": 400,
+   "clarabel_seconds": 0.7590044949902222,
+   "clarabel_tol": 1e-08
+  },
+  "1e-08": {
+   "drs_seconds": 0.4021093040064443,
+   "drs_iterations": 500,
+   "clarabel_seconds": 0.7590044949902222,
+   "clarabel_tol": 1e-08
+  },
+  "nk_value": {
+   "tau": 2.553923072990527e-06,
+   "drs_seconds": 0.2559562209935393,
+   "drs_iterations": 300,
+   "clarabel_seconds": 0.6481185099983122,
+   "clarabel_tol": 1e-06
+  }
+ },
+ "machine_end": {
+  "cpu_affinity": [
+   0
+  ],
+  "n_affinity": 1,
+  "cpu_model": "13th Gen Intel(R) Core(TM) i9-13950HX",
+  "p_cores_only": true,
+  "loadavg": [
+   1.61328125,
+   3.341796875,
+   3.83935546875
+  ],
+  "OMP_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ }
+}

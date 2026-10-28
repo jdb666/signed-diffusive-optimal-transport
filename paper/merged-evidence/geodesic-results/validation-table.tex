@@ -1,0 +1,15 @@
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Pair & $M$ & $V_{512}$ & $\max_N g_N$ & $\max_N c_N$ & $R_{512}$\\
+\midrule
+Diffuse & 63 & $6.3211547\cdot10^{-5}$ & $5.56\cdot10^{-10}$ & $2.13\cdot10^{-15}$ & $7.76\cdot10^{-8}$\\
+Diffuse & 127 & $6.3234389\cdot10^{-5}$ & $9.61\cdot10^{-10}$ & $1.31\cdot10^{-15}$ & $9.59\cdot10^{-8}$\\
+Peaked & 63 & $1.5339424\cdot10^{-3}$ & $1.49\cdot10^{-10}$ & $1.07\cdot10^{-15}$ & $0$\\
+Peaked & 127 & $1.5341426\cdot10^{-3}$ & $5.40\cdot10^{-10}$ & $4.81\cdot10^{-15}$ & $9.29\cdot10^{-8}$\\
+\bottomrule
+\end{tabular}
+\caption{Optimization checks for the geodesic refinement series. $V_{512}$ is the interval upper action bound on the finest time mesh. The maximum relative interval gap $g_N=(V_N-D_N)/D_N$ and the maximum path modification $c_N$ in \eqref{eq:geo-time-correction} include all six time meshes and the tighter repeat. $R_{512}$ is the maximum common-time grid $L^1$ difference between the selected paths at conic tolerances $10^{-12}$ and $10^{-13}$, with $N=512$. The gap bounds certify action accuracy; the repeat tests numerical stability of the selected density path and does not certify its distance to a minimizer.}
+\label{tab:geo-time-validation}
+\end{table}

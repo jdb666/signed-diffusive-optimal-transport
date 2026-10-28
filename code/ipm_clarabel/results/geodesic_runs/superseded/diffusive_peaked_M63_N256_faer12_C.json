@@ -1,0 +1,103 @@
+{
+ "metric": "diffusive",
+ "case": "peaked",
+ "M": 63,
+ "N": 256,
+ "cushion": 0.01,
+ "form": "C",
+ "nonneg": true,
+ "tol": 1e-10,
+ "method": "faer",
+ "equilibrate": false,
+ "threads": 12,
+ "n_variables": 48577,
+ "n_rows": 80832,
+ "nnzA": 2201220,
+ "build_seconds": 0.05147748897434212,
+ "runs": [
+  {
+   "status": "Solved",
+   "iterations": 18,
+   "setup_seconds": 0.3733981270052027,
+   "solve_seconds": 23.930126305000158,
+   "wall_seconds": 24.30352443200536,
+   "clarabel_solve_time": 24.183887969
+  },
+  {
+   "status": "Solved",
+   "iterations": 18,
+   "setup_seconds": 0.37015108700143173,
+   "solve_seconds": 24.68404592500883,
+   "wall_seconds": 25.054197012010263,
+   "clarabel_solve_time": 24.935449475
+  }
+ ],
+ "status": "Solved",
+ "iterations": 18,
+ "clarabel": {
+  "obj_primal": 24.739351357631406,
+  "obj_dual": 24.73935135594173,
+  "r_prim": 6.16031003872016e-11,
+  "r_dual": 3.035439031164677e-11,
+  "gap_abs": 1.6896777310648758e-09,
+  "gap_rel": 6.829919292362775e-11,
+  "mu": 6.402394149008515e-10,
+  "res_primal": 6.16031003872016e-11,
+  "res_dual": 3.035439031164677e-11,
+  "linsolver": "faer",
+  "threads": 12,
+  "nnzA": 2379013,
+  "nnzL": 4897484
+ },
+ "analysis": {
+  "G_clarabel": 0.001533937956202344,
+  "G_clarabel_dual": 0.0015339379560975774,
+  "G_own": 0.0015339380185974963,
+  "J_reference": 0.0015339380185973156,
+  "D_hard": 0.001533937947190097,
+  "dual_eval_seconds": 0.0004650040064007044,
+  "bracket_rel": 4.655156715198046e-08,
+  "eq_inf": 1.822847428556429e-14,
+  "mass_dev": 7.771561172376096e-16,
+  "min_nu": 5.2218531418682045e-08,
+  "smallest_densities": [
+   5.2218531418682045e-08,
+   5.221853141893443e-08,
+   5.326157034561775e-08,
+   5.3261570345648304e-08,
+   5.446132944964216e-08,
+   5.44613294499211e-08,
+   5.4623524533963264e-08,
+   5.46235245340387e-08
+  ],
+  "count_below": {
+   "1e-04": 193,
+   "1e-06": 173,
+   "1e-08": 0,
+   "1e-10": 0
+  },
+  "count_midpoint_below": {
+   "1e-06": 164,
+   "1e-08": 0,
+   "1e-10": 0
+  },
+  "kappa_mean_defect": 2.1318304055182814e-06
+ },
+ "memory_mb": {
+  "start": 57.33984375,
+  "after_imports": 419.61328125,
+  "after_build": 598.2578125,
+  "peak": 775.67578125
+ },
+ "references": {
+  "time_nk_value": 0.0015339407506143909,
+  "time_nk_lower": 0.0015337138851215318,
+  "time_nk_primal_seconds": 152.6797568189213,
+  "time_nk_dual_seconds": 41.886588967987336,
+  "time_nk_outer": 500,
+  "time_nk_capped": true,
+  "time_nk_threads": 4
+ },
+ "rel_diff_time_nk_value": -1.7810447203701223e-06,
+ "D_hard_minus_time_nk_lower_rel": 0.0001460698319284626
+}

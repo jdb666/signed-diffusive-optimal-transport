@@ -1,0 +1,14 @@
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Pair & Zeros & Changed & $\|\Delta\nu\|_\infty$ & $\max\|g\|_2$ & Old (s) & Checked (s)\\
+\midrule
+Peaked & 61 & 0 & $5.76\cdot10^{-14}$ & $1.00\cdot10^{-12}$ & 2.31 & 3.82\\
+Box & 59 & 0 & $9.79\cdot10^{-14}$ & $7.97\cdot10^{-13}$ & 2.34 & 4.78\\
+Diffuse & 26 & 0 & $1.64\cdot10^{-12}$ & $3.15\cdot10^{-13}$ & 2.33 & 3.01\\
+\bottomrule
+\end{tabular}
+\caption{Comparison of the historical and checked proximal kernels after 3000 DR iterations, with $M=63$, $N=64$, $\beta=10^6$, and $b=1$. Both start from the same linear path and use the same Fourier operator. Zeros count interior proximal density entries; Changed counts nodes where zero status differs between kernels. The density difference uses the final proximal outputs. The residual column is the largest Euclidean scalar-residual norm over checked proximal calls. Times are one local execution per kernel on logical CPU 0 with one thread; they cover the DR loop and residual recording, not the final action evaluation. No inner solve failed. The test checks reproducibility of these finite runs, not the limiting active set.}
+\label{tab:checked-prox}
+\end{table}

@@ -1,0 +1,309 @@
+{
+ "metric": "diffusive",
+ "case": "diffuse",
+ "M": 63,
+ "N": 64,
+ "torch_threads": 1,
+ "machine_start": {
+  "cpu_affinity": [
+   0
+  ],
+  "n_affinity": 1,
+  "cpu_model": "13th Gen Intel(R) Core(TM) i9-13950HX",
+  "p_cores_only": true,
+  "loadavg": [
+   1.14111328125,
+   2.93505859375,
+   3.67236328125
+  ],
+  "OMP_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "clarabel": [
+  {
+   "tol": 0.0001,
+   "status": "Solved",
+   "iterations": 11,
+   "wall_median": 0.523110859998269,
+   "wall_min": 0.5200952829909511,
+   "wall_max": 0.5250796590116806,
+   "J": 6.329021640598329e-05,
+   "D": 6.16310018841532e-05,
+   "bracket_rel": 0.026215971694374396,
+   "err": 0.0012480603832152938
+  },
+  {
+   "tol": 1e-06,
+   "status": "Solved",
+   "iterations": 14,
+   "wall_median": 0.6382091840205248,
+   "wall_min": 0.6363572250120342,
+   "wall_max": 0.6411171680083498,
+   "J": 6.321191059032878e-05,
+   "D": 6.318675446656899e-05,
+   "bracket_rel": 0.00039796493295115925,
+   "err": 9.266293179797851e-06
+  },
+  {
+   "tol": 1e-08,
+   "status": "Solved",
+   "iterations": 18,
+   "wall_median": 0.7875066180131398,
+   "wall_min": 0.7817732639960013,
+   "wall_max": 0.79048001600313,
+   "J": 6.321132550829447e-05,
+   "D": 6.321127194683212e-05,
+   "bracket_rel": 8.473396487555906e-07,
+   "err": 1.0324638658580238e-08
+  },
+  {
+   "tol": 1e-10,
+   "status": "Solved",
+   "iterations": 20,
+   "wall_median": 0.8562093380023725,
+   "wall_min": 0.8529073989775497,
+   "wall_max": 0.8601205199956894,
+   "J": 6.321132488598361e-05,
+   "D": 6.321132384552742e-05,
+   "bracket_rel": 1.6459964868566988e-08,
+   "err": 4.797118859212646e-10
+  }
+ ],
+ "drs": {
+  "seconds_3000": 2.1921305129944813,
+  "wall_3000": 2.192366925999522,
+  "best_value": 6.321132513516584e-05,
+  "certificate_seconds": 6.717783514992334,
+  "lower_bound": 6.312409316390235e-05,
+  "bracket_own": 0.001380005419550349,
+  "trace": [
+   {
+    "iteration": 0,
+    "elapsed": 0.0,
+    "best_action": 6.68622549166499e-05
+   },
+   {
+    "iteration": 1,
+    "elapsed": 0.0014277920126914978,
+    "best_action": 6.68236724724832e-05
+   },
+   {
+    "iteration": 100,
+    "elapsed": 0.07953567401273176,
+    "best_action": 6.32815482537968e-05
+   },
+   {
+    "iteration": 200,
+    "elapsed": 0.15239858100540005,
+    "best_action": 6.32209429221024e-05
+   },
+   {
+    "iteration": 300,
+    "elapsed": 0.2250761819886975,
+    "best_action": 6.321400410878095e-05
+   },
+   {
+    "iteration": 400,
+    "elapsed": 0.2978524760110304,
+    "best_action": 6.321242283813898e-05
+   },
+   {
+    "iteration": 500,
+    "elapsed": 0.37051121098920703,
+    "best_action": 6.32118980708329e-05
+   },
+   {
+    "iteration": 600,
+    "elapsed": 0.4434668500034604,
+    "best_action": 6.321167079554524e-05
+   },
+   {
+    "iteration": 700,
+    "elapsed": 0.5161693939880934,
+    "best_action": 6.321155153558383e-05
+   },
+   {
+    "iteration": 800,
+    "elapsed": 0.5898958070029039,
+    "best_action": 6.321148049280383e-05
+   },
+   {
+    "iteration": 900,
+    "elapsed": 0.6642370269983076,
+    "best_action": 6.32114347316117e-05
+   },
+   {
+    "iteration": 1000,
+    "elapsed": 0.7369665630103555,
+    "best_action": 6.32114038132762e-05
+   },
+   {
+    "iteration": 1100,
+    "elapsed": 0.8097343470144551,
+    "best_action": 6.321138228374317e-05
+   },
+   {
+    "iteration": 1200,
+    "elapsed": 0.8823760760133155,
+    "best_action": 6.321136698877498e-05
+   },
+   {
+    "iteration": 1300,
+    "elapsed": 0.9553215519990772,
+    "best_action": 6.321135597004997e-05
+   },
+   {
+    "iteration": 1400,
+    "elapsed": 1.028150917001767,
+    "best_action": 6.321134795065623e-05
+   },
+   {
+    "iteration": 1500,
+    "elapsed": 1.1007153599930461,
+    "best_action": 6.321134206893294e-05
+   },
+   {
+    "iteration": 1600,
+    "elapsed": 1.1734527799999341,
+    "best_action": 6.321133772896014e-05
+   },
+   {
+    "iteration": 1700,
+    "elapsed": 1.245946195005672,
+    "best_action": 6.321133451108316e-05
+   },
+   {
+    "iteration": 1800,
+    "elapsed": 1.318771515012486,
+    "best_action": 6.321133211571654e-05
+   },
+   {
+    "iteration": 1900,
+    "elapsed": 1.3915518519934267,
+    "best_action": 6.321133032672394e-05
+   },
+   {
+    "iteration": 2000,
+    "elapsed": 1.4640748639940284,
+    "best_action": 6.321132898686923e-05
+   },
+   {
+    "iteration": 2100,
+    "elapsed": 1.5371028019872028,
+    "best_action": 6.321132798099419e-05
+   },
+   {
+    "iteration": 2200,
+    "elapsed": 1.6097281870024744,
+    "best_action": 6.321132722429123e-05
+   },
+   {
+    "iteration": 2300,
+    "elapsed": 1.6823558959877118,
+    "best_action": 6.321132665401581e-05
+   },
+   {
+    "iteration": 2400,
+    "elapsed": 1.754932823998388,
+    "best_action": 6.32113262235651e-05
+   },
+   {
+    "iteration": 2500,
+    "elapsed": 1.8286375919997226,
+    "best_action": 6.321132589820952e-05
+   },
+   {
+    "iteration": 2600,
+    "elapsed": 1.9013945840124507,
+    "best_action": 6.321132565199276e-05
+   },
+   {
+    "iteration": 2700,
+    "elapsed": 1.974435618991265,
+    "best_action": 6.321132546546674e-05
+   },
+   {
+    "iteration": 2800,
+    "elapsed": 2.046973338990938,
+    "best_action": 6.321132532402753e-05
+   },
+   {
+    "iteration": 2900,
+    "elapsed": 2.11950477398932,
+    "best_action": 6.321132521668751e-05
+   },
+   {
+    "iteration": 3000,
+    "elapsed": 2.1921257879876066,
+    "best_action": 6.321132513516584e-05
+   }
+  ],
+  "err_best": 4.421762246816547e-09
+ },
+ "nk": {
+  "metric": "DIFFUSIVE",
+  "case": "diffuse",
+  "M": 63,
+  "N": 64,
+  "cushion": 0.01,
+  "upper_bound": 6.321704828035758e-05,
+  "lower_bound": 6.305975959961313e-05,
+  "relative_gap": 0.0024880737874204157,
+  "gradient_inf": 6.780502164927016e-09,
+  "newton_decrement": 8.887665495120317e-09,
+  "decrement_cg_iterations": 1600,
+  "decrement_cg_converged": false,
+  "decrement_seconds": 0.42957871899125166,
+  "warm_start_used": false,
+  "outer_iterations": 6,
+  "operator_products": 1835,
+  "exact_steps": 0,
+  "primal_seconds": 0.6254528279823717,
+  "dual_seconds": 4.399930198997026,
+  "err_value": 9.054429266055031e-05
+ },
+ "D_star": 6.321132485566039e-05,
+ "D_star_source": "diffusive_diffuse_M63_N64_qdldl1_C_tol1e-12.json",
+ "time_to_accuracy": {
+  "1e-04": {
+   "drs_seconds": 0.2250761819886975,
+   "drs_iterations": 300,
+   "clarabel_seconds": 0.6382091840205248,
+   "clarabel_tol": 1e-06
+  },
+  "1e-06": {
+   "drs_seconds": 0.8097343470144551,
+   "drs_iterations": 1100,
+   "clarabel_seconds": 0.7875066180131398,
+   "clarabel_tol": 1e-08
+  },
+  "1e-08": {
+   "drs_seconds": 1.974435618991265,
+   "drs_iterations": 2700,
+   "clarabel_seconds": 0.8562093380023725,
+   "clarabel_tol": 1e-10
+  },
+  "nk_value": {
+   "tau": 9.054429266055031e-05,
+   "drs_seconds": 0.2250761819886975,
+   "drs_iterations": 300,
+   "clarabel_seconds": 0.6382091840205248,
+   "clarabel_tol": 1e-06
+  }
+ },
+ "machine_end": {
+  "cpu_affinity": [
+   0
+  ],
+  "n_affinity": 1,
+  "cpu_model": "13th Gen Intel(R) Core(TM) i9-13950HX",
+  "p_cores_only": true,
+  "loadavg": [
+   1.15966796875,
+   2.79443359375,
+   3.60546875
+  ],
+  "OMP_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ }
+}

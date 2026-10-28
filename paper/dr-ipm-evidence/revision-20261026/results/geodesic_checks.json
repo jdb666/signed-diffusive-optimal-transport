@@ -1,0 +1,80 @@
+[
+  {
+    "case": "peaked",
+    "M": 63,
+    "N": 64,
+    "beta": 1000000.0,
+    "b": 1,
+    "legacy": false,
+    "iterations": 3000,
+    "seconds": 3.8214818539563566,
+    "residual": 1.4211402512332426e-08,
+    "action": 0.00153384660874267,
+    "zeros": 61,
+    "prox_checks": {
+      "calls": 3001,
+      "max_iterations": 11,
+      "max_scalar_residual": 2.194355808171622e-13,
+      "max_scalar_residual_norm": 1.003007367769917e-12,
+      "max_tolerance_ratio": 0.9999830589301344,
+      "failures": 0
+    },
+    "legacy_seconds": 2.3140076900599524,
+    "legacy_action": 0.00153384660874267,
+    "legacy_zeros": 61,
+    "max_prox_density_difference": 5.762057497804562e-14,
+    "different_zero_nodes": 0
+  },
+  {
+    "case": "creneau",
+    "M": 63,
+    "N": 64,
+    "beta": 1000000.0,
+    "b": 1,
+    "legacy": false,
+    "iterations": 3000,
+    "seconds": 4.784886142006144,
+    "residual": 3.6305288691784824e-07,
+    "action": 0.0016804447683879944,
+    "zeros": 59,
+    "prox_checks": {
+      "calls": 3001,
+      "max_iterations": 17,
+      "max_scalar_residual": 1.010858063921205e-13,
+      "max_scalar_residual_norm": 7.968461597792624e-13,
+      "max_tolerance_ratio": 0.9999974618877511,
+      "failures": 0
+    },
+    "legacy_seconds": 2.3439133029896766,
+    "legacy_action": 0.0016804447683879944,
+    "legacy_zeros": 59,
+    "max_prox_density_difference": 9.792167077193881e-14,
+    "different_zero_nodes": 0
+  },
+  {
+    "case": "diffuse",
+    "M": 63,
+    "N": 64,
+    "beta": 1000000.0,
+    "b": 1,
+    "legacy": false,
+    "iterations": 3000,
+    "seconds": 3.0087568579474464,
+    "residual": 5.172611828918804e-06,
+    "action": 6.321132513445843e-05,
+    "zeros": 26,
+    "prox_checks": {
+      "calls": 3001,
+      "max_iterations": 8,
+      "max_scalar_residual": 3.806796457922479e-14,
+      "max_scalar_residual_norm": 3.145975734320606e-13,
+      "max_tolerance_ratio": 0.9999560850110365,
+      "failures": 0
+    },
+    "legacy_seconds": 2.3296051849611104,
+    "legacy_action": 6.321132513445843e-05,
+    "legacy_zeros": 26,
+    "max_prox_density_difference": 1.6432410987476942e-12,
+    "different_zero_nodes": 0
+  }
+]

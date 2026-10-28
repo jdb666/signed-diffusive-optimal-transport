@@ -1,0 +1,35 @@
+[
+  {
+    "case": "smooth",
+    "M": 32,
+    "minimum_ratio": 1.0,
+    "ode_minimum_ratio": 1.0,
+    "spatial_l1": 7.809908497691254e-09
+  },
+  {
+    "case": "smooth",
+    "M": 64,
+    "minimum_ratio": 1.0,
+    "ode_minimum_ratio": 1.0,
+    "spatial_l1": 5.94997040526124e-09
+  },
+  {
+    "case": "smooth",
+    "M": 128,
+    "minimum_ratio": 1.0,
+    "ode_minimum_ratio": 1.0
+  },
+  {
+    "case": "peaked",
+    "M": 64,
+    "minimum_ratio": 0.20958650240210952,
+    "ode_minimum_ratio": 0.2065979211395662,
+    "spatial_l1": 3.04374133201527e-07
+  },
+  {
+    "case": "peaked",
+    "M": 128,
+    "minimum_ratio": 0.20958650276281277,
+    "ode_minimum_ratio": 0.2065979211405724
+  }
+]

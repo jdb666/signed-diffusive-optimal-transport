@@ -1,0 +1,182 @@
+[
+  {
+    "M": 63,
+    "N": 64,
+    "cell_index": 15,
+    "cell_time": 0.2421875,
+    "x_left": 0.5396825396825397,
+    "x_right": 0.5555555555555556,
+    "edge_width": 0.015873015873015872,
+    "q_left": 0.046675800940848236,
+    "q_right": 0.08678439586785658,
+    "q_edge_min": 0.046675800940848236,
+    "kappa_left": 0.05512838375180547,
+    "kappa_right": -0.05965067176732431,
+    "kappa_difference": 0.11477905551912979,
+    "endpoint_difference": 0.0,
+    "dr_ipm_q_max": 1.327914873921164e-06,
+    "dr_ipm_rate_max": 2.9395276929185298e-08,
+    "dr_ipm_kappa_max_q_at_least_1e_minus3": 2.865551450859037e-07,
+    "dr_ipm_edge_kappa_max": 7.498619013747028e-08,
+    "dr_iterations": 9707,
+    "dr_beta": 1000000.0,
+    "dr_relative_residual": 9.98634985469038e-13,
+    "dr_value": 0.0015338466087422688,
+    "dr_lower": 0.0015338466087356276,
+    "ipm_tolerance": 1e-12,
+    "sources": [
+      {
+        "path": "/home/benamou/BBD/antidiffusive-optimal-transport/PUBLIC/ipm_clarabel/results/geodesic_runs/diffusive_peaked_M63_N64_qdldl1_C_tol1e-12.npz",
+        "sha256": "cdad46fca4ba555321d154d3b1ad1dc03a31295a91d09ff5af6adfa5fa331b9e"
+      },
+      {
+        "path": "/home/benamou/BBD/antidiffusive-optimal-transport/PUBLIC/results/drs_refine/geo_peaked_M63_N64.npz",
+        "sha256": "f0c9874abaf6585009fd61662ee8d6d96413cff8fef4ca2d98611c7b97bcc027"
+      }
+    ],
+    "interval_edge": {
+      "decimal_precision": 40,
+      "kappa_left": [
+        "0.0551283837518054702192629267004292032486484805804942788607397",
+        "0.0551283837518054702192629267004292032577509566723414234002901"
+      ],
+      "kappa_right": [
+        "-0.0596506717673243099366562380936890379973234779894537888852661",
+        "-0.0596506717673243099366562380936890379923306403506767510630283"
+      ],
+      "difference": [
+        "0.114779055519129780155919164794118241240979120931171029923768",
+        "0.114779055519129780155919164794118241255074434661795212285556"
+      ],
+      "q_left": [
+        "0.0466758009408482343045271209334995120090573381648597810395851",
+        "0.0466758009408482343045271209334995120090594905593009839586061"
+      ],
+      "q_right": [
+        "0.0867843958678565819611214293928285055360936637395482327858892",
+        "0.0867843958678565819611214293928285055360979685284306386239311"
+      ],
+      "scope": "normalized saved candidate, not exact minimizing path"
+    }
+  },
+  {
+    "M": 127,
+    "N": 64,
+    "cell_index": 15,
+    "cell_time": 0.2421875,
+    "x_left": 0.5433070866141733,
+    "x_right": 0.5511811023622047,
+    "edge_width": 0.007874015748031496,
+    "q_left": 0.01777428065124664,
+    "q_right": 0.05259287082413284,
+    "q_edge_min": 0.01777428065124664,
+    "kappa_left": 0.052259129395516746,
+    "kappa_right": -0.05490309699138022,
+    "kappa_difference": 0.10716222638689697,
+    "endpoint_difference": 0.0,
+    "dr_ipm_q_max": 1.9018989675421462e-05,
+    "dr_ipm_rate_max": 3.3036932217399046e-07,
+    "dr_ipm_kappa_max_q_at_least_1e_minus3": 7.3087726087414e-06,
+    "dr_ipm_edge_kappa_max": 4.6959215278464647e-07,
+    "dr_iterations": 22770,
+    "dr_beta": 1000000.0,
+    "dr_relative_residual": 9.996895889222146e-13,
+    "dr_value": 0.0015340457532004351,
+    "dr_lower": 0.0015340457531902616,
+    "ipm_tolerance": 1e-10,
+    "sources": [
+      {
+        "path": "/home/benamou/BBD/antidiffusive-optimal-transport/PUBLIC/ipm_clarabel/results/geodesic_runs/diffusive_peaked_M127_N64_qdldl1_C.npz",
+        "sha256": "add021b22a32628a47e4355fece5575af55b8dd03d65408f9cb768765d31d1fb"
+      },
+      {
+        "path": "/home/benamou/BBD/antidiffusive-optimal-transport/PUBLIC/results/drs_refine/geo_peaked_M127_N64.npz",
+        "sha256": "8c77c27458b545404b1202659b079d5153f10ed24553d0f723b33815fd7a597a"
+      }
+    ],
+    "interval_edge": {
+      "decimal_precision": 40,
+      "kappa_left": [
+        "0.0522591293955167454037750021164506362574631648548584432209061",
+        "0.0522591293955167454037750021164506362853180187832791525772161"
+      ],
+      "kappa_right": [
+        "-0.0549030969913802213893079348333871076274327112308675387038808",
+        "-0.0549030969913802213893079348333871076179011911804072789728232"
+      ],
+      "difference": [
+        "0.107162226386896966793082936949837743875364356035265722193729",
+        "0.107162226386896966793082936949837743912751447478960425587437"
+      ],
+      "q_left": [
+        "0.0177742806512466406055768741903010417339756518627417447798942",
+        "0.0177742806512466406055768741903010417339763693275554790862345"
+      ],
+      "q_right": [
+        "0.0525928708241328366797943721096212751338739391651518213725661",
+        "0.052592870824132836679794372109621275133876091559593024291587"
+      ],
+      "scope": "normalized saved candidate, not exact minimizing path"
+    }
+  },
+  {
+    "M": 255,
+    "N": 64,
+    "cell_index": 15,
+    "cell_time": 0.2421875,
+    "x_left": 0.5450980392156862,
+    "x_right": 0.5490196078431373,
+    "edge_width": 0.00392156862745098,
+    "q_left": 0.002356460599657029,
+    "q_right": 0.03359189507439744,
+    "q_edge_min": 0.002356460599657029,
+    "kappa_left": 0.04573642596789677,
+    "kappa_right": -0.053027916059650224,
+    "kappa_difference": 0.09876434202754698,
+    "endpoint_difference": 0.0,
+    "dr_ipm_q_max": 1.3234814690069911e-06,
+    "dr_ipm_rate_max": 3.7315021687378894e-08,
+    "dr_ipm_kappa_max_q_at_least_1e_minus3": 2.9970679888875694e-06,
+    "dr_ipm_edge_kappa_max": 2.672900914753502e-06,
+    "dr_iterations": 42607,
+    "dr_beta": 1000000.0,
+    "dr_relative_residual": 9.999162955964813e-13,
+    "dr_value": 0.0015340992938548573,
+    "dr_lower": 0.001534099293840761,
+    "ipm_tolerance": 1e-10,
+    "sources": [
+      {
+        "path": "/home/benamou/BBD/antidiffusive-optimal-transport/PUBLIC/ipm_clarabel/results/geodesic_runs/diffusive_peaked_M255_N64_qdldl1_C.npz",
+        "sha256": "d4ef3cad5869887c6ab69c73aa54df1e0fe657eedea38c9e9cc66d01c95b70b8"
+      },
+      {
+        "path": "/home/benamou/BBD/antidiffusive-optimal-transport/PUBLIC/results/drs_refine/geo_peaked_M255_N64.npz",
+        "sha256": "86ba217cb850b8f0ce0725913c428933b7a02135e042e961b0d455e6c29f4b42"
+      }
+    ],
+    "interval_edge": {
+      "decimal_precision": 40,
+      "kappa_left": [
+        "0.0457364259678967703154620510354358615611468832712497676136425",
+        "0.0457364259678967703154620510354358618889092039887478702841685"
+      ],
+      "kappa_right": [
+        "-0.0530279160596502239031466804188917589954107558612950536158697",
+        "-0.0530279160596502239031466804188917589721900071647842289116411"
+      ],
+      "difference": [
+        "0.0987643420275469942186087314543276205333368904360339965252836",
+        "0.0987643420275469942186087314543276208843206773148566582063785"
+      ],
+      "q_left": [
+        "0.00235646059965702895139819697129002707097547097395513617874319",
+        "0.002356460599657028951398196971290027070975605498607711361182"
+      ],
+      "q_right": [
+        "0.0335918950743974460847506253931075738664990365450938478025878",
+        "0.0335918950743974460847506253931075738665011889395350507216087"
+      ],
+      "scope": "normalized saved candidate, not exact minimizing path"
+    }
+  }
+]

@@ -1,0 +1,27 @@
+/home/benamou/BBD/antidiffusive-optimal-transport/PUBLIC/ipm_clarabel/jko_clarabel.py:330: RuntimeWarning: overflow encountered in multiply
+  r = fp - v * v / (2 * tau) - chi
+/home/benamou/BBD/antidiffusive-optimal-transport/PUBLIC/ipm_clarabel/jko_clarabel.py:331: RuntimeWarning: invalid value encountered in subtract
+  return float(np.abs(r - r.mean()).max() / max(1.0, np.abs(fp).max()))
+/home/benamou/BBD/antidiffusive-optimal-transport/PUBLIC/ipm_clarabel/jko_clarabel.py:330: RuntimeWarning: overflow encountered in multiply
+  r = fp - v * v / (2 * tau) - chi
+/home/benamou/BBD/antidiffusive-optimal-transport/PUBLIC/ipm_clarabel/jko_clarabel.py:331: RuntimeWarning: invalid value encountered in subtract
+  return float(np.abs(r - r.mean()).max() / max(1.0, np.abs(fp).max()))
+L  abs gamma=1.0  sigma=1.0 qdldl                        failed 106  gap max 7.3e-10  max|dnu| 3.0e-04  it 32
+L  abs gamma=auto sigma=1.0 qdldl                        failed  13  gap max 3.0e-08  max|dnu| 1.5e-04  it 54
+L  abs gamma=sqrt sigma=1.0 qdldl                        failed  10  gap max 5.9e-10  max|dnu| 2.4e-04  it 40
+L  abs gamma=sqrt sigma=M   qdldl                        failed   2  gap max 3.5e-10  max|dnu| 9.7e-05  it 43
+L  abs gamma=sqrt sigma=1.0 faer                         failed   6  gap max 2.4e-10  max|dnu| 1.2e-04  it 40
+L  abs gamma=sqrt sigma=1.0 qdldl static_regularization_constant=1e-11 failed  10  gap max 2.4e-10  max|dnu| 1.0e-04  it 40
+L  kl  gamma=sqrt sigma=1.0 qdldl                        failed  11  gap max 3.0e-10  max|dnu| 1.5e-04  it 46
+L  kl  gamma=sqrt sigma=M   qdldl                        failed   0  gap max 1.3e-15  max|dnu| 2.9e-08  it 45
+L  kl  gamma=sqrt sigma=1.0 faer                         failed  11  gap max 1.8e-10  max|dnu| 1.4e-04  it 47
+L  kl  gamma=sqrt sigma=1.0 qdldl static_regularization_constant=1e-11 failed   9  gap max 1.8e-10  max|dnu| 9.1e-05  it 44
+C  abs gamma=sqrt sigma=1.0 qdldl                        failed   5  gap max 2.4e-10  max|dnu| 1.4e-04  it 40
+C  abs gamma=sqrt sigma=M   qdldl                        failed   1  gap max 1.6e-13  max|dnu| 1.2e-06  it 42
+C  abs gamma=sqrt sigma=1.0 faer                         failed   5  gap max 1.7e-10  max|dnu| 1.0e-04  it 39
+C  abs gamma=sqrt sigma=1.0 qdldl static_regularization_constant=1e-11 failed 119  gap max 1.7e+299  max|dnu| 7.1e+00  it 18
+C  kl  gamma=sqrt sigma=1.0 qdldl                        failed   2  gap max 1.0e-11  max|dnu| 2.5e-05  it 39
+C  kl  gamma=sqrt sigma=M   qdldl                        failed   2  gap max 4.1e-13  max|dnu| 5.3e-06  it 42
+C  kl  gamma=sqrt sigma=1.0 faer                         failed   0  gap max 1.2e-15  max|dnu| 1.9e-07  it 40
+C  kl  gamma=sqrt sigma=1.0 qdldl static_regularization_constant=1e-11 failed 113  gap max 1.3e+299  max|dnu| 7.1e+00  it 19
+wrote results/jko_variants.json  (59 s)

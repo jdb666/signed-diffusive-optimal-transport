@@ -1,0 +1,94 @@
+\section{Geodesic time convergence}\label{sec:geo-time-study}
+The geodesic theorem in \cref{sec:merged-geodesics} gives convergence of minimum actions and subsequential weak convergence of minimizing paths as $h\to0$, with space continuous.
+Here we refine time at each prescribed spatial resolution.
+The minimum action and the density path are measured separately because an action gap does not bound the distance between geodesics.
+
+\subsection{Endpoints, time meshes and action bounds}
+We use the peaked and diffuse endpoint pairs defined in \cref{sec:geodata}.
+The endpoints remain fixed throughout each time-refinement series.
+For each $M$, let $G_{M,N}$ be the exact minimum of the grid geodesic action with $N$ time cells.
+The interval evaluation of \cref{app:geointerval} gives
+\begin{equation}\label{eq:geo-time-bracket}
+ D_N\le G_{M,N}\le V_N,\qquad
+ g_N:=\frac{V_N-D_N}{D_N}.
+\end{equation}
+The spatial index $M$ is suppressed in $D_N$, $V_N$ and $g_N$ within one series.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{@{}p{.24\linewidth}p{.68\linewidth}@{}}
+\toprule
+Quantity & Prescribed value or procedure\\
+\midrule
+Endpoint pairs & Peaked and diffuse Gaussian pairs from \cref{sec:geodata}, with the same positive offset and grid normalization.\\
+Spatial grids & $M\in\{63,127\}$; periodic Fourier operator with symbol $-(2\pi k)^2$. Each time-refinement series holds $M$ fixed.\\
+Time meshes & $N\in\{16,32,64,128,256,512\}$, $h=1/N$, path interval $[0,1]$.\\
+Conic solve & Clarabel 0.11.1, QDLDL, one thread, tolerance $10^{-12}$, at most $400$ iterations and $180$ seconds per solve; equilibration off. No warm start.\\
+Candidate selection & Clipping, positive mixtures and positive slacks, as in \cref{alg:geo-candidates}; choose the finite candidate of least recomputed action.\\
+Acceptance & $D_N>0$ and $g_N\le10^{-8}$, evaluated with 40-decimal interval arithmetic using exact $\pi$ and exact unit-mean normalization of the saved density rows.\\
+Tighter repeat & Repeat $N=512$ at tolerance $10^{-13}$ for each pair and spatial grid; use it only to check the selected path's sensitivity to the solver tolerance.\\
+\bottomrule
+\end{tabular}
+\caption{Geodesic refinement settings. There are six time meshes for each of two endpoint pairs on each of two spatial grids, plus four tighter repeats. Binary64 samples define the endpoints; their exact unit-mean normalizations define the problems in the interval checks. The conic assembly uses the binary64 Fourier symbol, while interval evaluation uses its exact mathematical counterpart.}
+\label{tab:geo-time-protocol}
+\end{table}
+
+\begin{procedure}{Geodesic time refinement}{alg:geo-time-study}
+\alginput{the endpoint pairs, spatial grids, time meshes, solver tolerances and interval threshold in \cref{tab:geo-time-protocol}.}
+\algoutput{raw conic arrays, selected density paths, action intervals, successive-mesh comparisons and tighter-repeat differences.}
+\algstep{\textbf{For each} endpoint pair and $M$, sample the two endpoints and divide each by its grid mean. Fix these arrays for the complete time series.}
+\algstep[1]{\textbf{For each} $N$, assemble the inverse-operator formulation in \cref{alg:geo-ipm}. Solve from a fresh conic state at tolerance $10^{-12}$.}
+\algstep[2]{Save the primal variables, multipliers, cone slacks and diagnostics. Apply \cref{alg:geo-candidates}; retain every tested mixture weight and action. \textbf{Stop} if no candidate has finite action.}
+\algstep[2]{Interpret the selected rows with exact unit-mean normalization and evaluate \eqref{eq:geo-time-bracket} by \cref{app:geointerval}. Reconstruct the least-action momentum during this evaluation.}
+\algstep[2]{\textbf{If} interval acceptance fails, repeat once with tolerance $10^{-13}$, static regularization constant $10^{-9}$, and iterative-refinement absolute and relative tolerances $10^{-13}$. Save both attempts. \textbf{Stop} if this repeat also fails.}
+\algstep[2]{Save the accepted candidate, its action bounds and its change from the raw density. A stopping status alone does not imply acceptance.}
+\algstep[1]{\textbf{End for.} Compare $N$ and $2N$ at their common time nodes using \eqref{eq:geo-time-differences}.}
+\algstep[1]{Repeat $N=512$ at tolerance $10^{-13}$, with the same acceptance and fallback. Record the maximum common-time $L^1$ difference $R_{512}$ from the primary run.}
+\algstep{\textbf{End for.} Generate the tables and plots from the saved arrays and interval bounds. Keep all primary runs in the refinement series; the tighter repeat does not replace its finest member.}
+\end{procedure}
+
+\subsection{Action and density-path refinement}
+Let $\bar\nu_N$ be the selected density path after row normalization.
+Define the successive-mesh differences
+\begin{equation}\label{eq:geo-time-differences}
+ a_N=|V_{2N}-V_N|,\qquad
+ \Delta_N=\max_{0\le j\le N}
+ \|\bar\nu_N^j-\bar\nu_{2N}^{2j}\|_{1,M}.
+\end{equation}
+No reference geodesic is assumed known.
+The interval bounds distinguish a change of the discrete minimum from optimization error:
+\begin{equation}\label{eq:geo-time-action-change}
+ D_{2N}-V_N\le G_{M,2N}-G_{M,N}\le V_{2N}-D_N.
+\end{equation}
+For the density comparison, we also record the modification made after the conic solve,
+\begin{equation}\label{eq:geo-time-correction}
+ c_N=\max_{0\le j\le N}
+ \|\bar\nu_N^j-\nu_{N,\mathrm{raw}}^j\|_{1,M}.
+\end{equation}
+
+% GENERATED_CONVERGENCE_TABLE
+
+% GENERATED_VALIDATION_TABLE
+
+% GEODESIC_CONCLUSIONS
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{merged-evidence/figures/geodesic_time_convergence.pdf}
+\caption{Geodesic time refinement with fixed endpoints. Top row: relative change of the upper action values, $a_N/V_{2N}$. Bottom row: maximum grid $L^1$ difference $\Delta_N$ at common time nodes. Each curve fixes the spatial grid and compares $N$ with $2N$, for $N=16,32,64,128,256$. The dotted lines have slope two, scaled to $1.8$ times the finest plotted $M=127$ action change; they are comparison slopes and supply no theoretical rate. The action bounds and tolerance-repeat checks are in \cref{tab:geo-time-validation}.}
+\label{fig:geo-time-convergence}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{merged-evidence/figures/geodesic_time_profiles.pdf}
+\caption{Selected geodesic density paths at $M=127$, sampled at $t=1/64,1/4,1/2$. Colors identify the path time; dashed curves use $N=64$ and solid curves use $N=512$. The earliest slice is the first interior node of the coarser mesh. These are the candidates used in the action evaluation, after row normalization, rather than raw conic densities. The maximum differences over all common time nodes are measured in \cref{tab:geo-time-convergence}.}
+\label{fig:geo-time-profiles}
+\end{figure}
+
+\begin{remark}[Scope of the geodesic experiment]
+The action intervals certify optimization accuracy on each grid.
+The density comparisons and the tighter repeat concern selected numerical paths; they do not prove uniqueness or bound the distance to an exact minimizing path.
+The two spatial grids give separate time-refinement series.
+They do not establish a joint space--time limit, convergence of diffusivity, or pointwise convergence at vacuum.
+\end{remark}

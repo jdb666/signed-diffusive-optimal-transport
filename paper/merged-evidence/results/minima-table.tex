@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Profile & $M$ & Computed minimum ratio & ODE minimum ratio & $S_M$\\
+\midrule
+Smooth & 32 & 1.000000 & 1.000000 & $7.81\cdot10^{-9}$\\
+Smooth & 64 & 1.000000 & 1.000000 & $5.95\cdot10^{-9}$\\
+Smooth & 128 & 1.000000 & 1.000000 & ---\\
+Peaked & 64 & 0.209587 & 0.206598 & $3.04\cdot10^{-7}$\\
+Peaked & 128 & 0.209587 & 0.206598 & ---\\
+\bottomrule
+\end{tabular}
+\caption{Spatial comparison and density minima at $n=256$. Each minimum ratio divides the smallest sampled density, including the initial time, by the initial minimum on that grid. The ODE reference is sampled at the same times. The nested-grid difference $S_M$ is defined in \eqref{eq:merged-spatial}; no grid with $M=256$ was computed. This comparison tests spatial sensitivity at a prescribed time step and does not bound continuum discretization error.}
+\label{tab:merged-minima}
+\end{table}

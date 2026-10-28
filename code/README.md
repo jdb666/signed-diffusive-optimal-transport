@@ -1,54 +1,51 @@
-# The two notebooks of the paper
+# Code
 
-`OT-GEODESIC.ipynb` runs the six geodesic problems — three endpoint families in
-the two metrics — solves each with the global–local Newton–Krylov method,
-certifies it with the fixed-grid dual bracket, and produces the figures and the
-sign-change statistics of the geodesic section. About three minutes on four
-threads.
+The solvers, drivers and saved runs of the manuscript, in the layout of the former package `PUBLIC`
+(the notebooks and `paper_notebook_tools.py` find it as the folder that contains `notebook/` and
+`ipm_clarabel/`). `CONVENTIONS.md` fixes the grid, mass, action and Fourier conventions; read it
+before changing a formula or a reported value.
 
-`OT-JKO.ipynb` runs the four DLSS data on the logarithmic time grid with one
-certificate per step, measures the distance between the flows, compares three
-time grids against a four-hundred-step reference, and shows the flow `m=16` and
-the failure of the minimum principle. About five minutes.
+```bash
+python3 -m pip install -r notebook/requirements.txt    # Clarabel 0.11.1; Python 3.10 was used
+```
 
-Neither notebook uses external data files, and neither reimplements the solver:
-both call the modules beside them.
+## `notebook/`: Douglas–Rachford and Newton–Krylov solvers, drivers, interface
 
-| file | role |
+| module | role |
 |---|---|
-| `geodesic_newton_cg.py` | the solver: positive model, preconditioner, conjugate gradient |
-| `run_newton_benchmark_suite.py` | geodesic problems: endpoints, solve, dual certificate, Douglas–Rachford baseline |
-| `run_jko_sweep.py` | the flow: one solve and one certificate per time node, on any prescribed time grid |
-| `make_paper_figures.py` | the density, field and profile figures |
-| `analysis_sign_changes.py` | the field at its sign changes and its distribution |
-| `experiment_weighted_prec.py` | the preconditioner replaced by the exact block inverse |
+| `paper_notebook_tools.py` | interface of the two notebooks: solver wrappers `run_geodesic` and `run_jko`, saved runs, plots, movies (`write_movie`), the panel |
+| `proximal_dr_scaled.py` | Douglas–Rachford splitting of the grid geodesic problem in a rescaled metric |
+| `checked_prox.py` | checked perspective proximal maps (binary64 residual checks, not interval bounds) |
+| `proximal_dr_baseline.py` | Douglas–Rachford baseline for the lifted dynamic transport problem |
+| `jko_dr_scaled.py` | one step of the DLSS (JKO) scheme, and whole flows, by the rescaled Douglas–Rachford splitting |
+| `drs_refine.py`, `run_drs_refine.py` | refinement studies with the rescaled DR (geodesics and DLSS flows); results in `results/drs_refine/` |
+| `run_jko_sweep.py` | DLSS/JKO flows for the data of Matthes et al., one run per exponent; shared grid and operator `build` |
+| `run_newton_benchmark_suite.py` | Newton benchmark suite; also the shared Fourier symbols (`spatial_symbol`) and endpoints |
+| `geodesic_newton_cg.py`, `geodesic_operator_lbfgs.py` | Newton-CG and operator-initialized L-BFGS for the flux-eliminated logit geodesic action (legacy NK) |
+| `experiment_jko_newton.py`, `experiment_weighted_prec.py` | Newton–Krylov for one DLSS step; cushion sweep with the weighted block preconditioner |
+| `run_refinement.py`, `run_time_convergence.py`, `analyse_time_convergence.py` | refinement studies of the geodesic value and their tables and figures |
+| `make_paper_figures.py`, `analysis_sign_changes.py` | figures of densities and of the field m/(h q); sign changes of the field |
+| `run_experiments.py` | executes copies of the two notebooks of `../notebooks/` and extracts their figures |
+| `DR-S.ipynb`, `DLSS-DR-S.ipynb`, `DR-S-refinement.ipynb`, `DR-vs-NK.ipynb` | earlier study notebooks, stored with their outputs and HTML exports |
 
-Install the dependencies with:
+## `ipm_clarabel/`: conic interior-point solvers
 
-```bash
-python3 -m pip install -r requirements.txt
-```
+| module | role |
+|---|---|
+| `geodesic_clarabel.py` | the grid geodesic problem as a second-order cone program, solved by Clarabel |
+| `jko_clarabel.py` | one DLSS (JKO) step as a conic program, with the fallback chain and the high-precision certificate |
+| `verify_*`, `crosscheck_cvxpy.py`, `jko_cvxpy_check.py`, `jko_operator_check.py` | independent checks of the formulations and of the results (CVXPY models, reference operators) |
+| `run_geodesic_*`, `jko_*` studies | the runs behind the IPM tables: flows, per-step accuracy, robustness, scaling, timings, vacuum survey, dip study |
+| `make_geodesic_tables.py`, `make_vacuum_tables.py`, `jko_figures.py` | tables and figures from the stored results |
 
-Each notebook begins with a configuration cell: grids, tolerances and the
-endpoint families for the geodesics, the exponents and the time grid for the
-flow. The results are written to `../results/geodesic_notebook/` and
-`../results/jko_notebook/`.
+## Saved runs
 
-To execute both notebooks and store executed copies and extracted figures in
-`results/`:
+`results/` holds the runs of the drivers above (one folder per study); `ipm_clarabel/results/` holds
+the IPM runs. The notebooks read `results/drs_refine/geo_*.npz`, `results/interactive/` and
+`ipm_clarabel/results/jko_chain_big_M1024.npz`; the evidence scripts of `../paper/` read further folders.
 
-```bash
-python3 run_experiments.py
-```
+## Sign conventions
 
-Run only one family with `--experiment geodesic` or `--experiment jko`.
-
-The same computations without a notebook:
-
-```bash
-python3 run_newton_benchmark_suite.py --M 63 --N 64
-python3 run_jko_sweep.py
-```
-
-The first writes the primal and dual traces to `../results/newton_suite/`, the
-second one `.npz` per exponent and the two profile figures.
+The Torch solvers use the momentum sign of $-L$; `paper_notebook_tools.py` stores momenta and
+diffusivities with $L=\partial_{xx}$. The IPM geodesic needs an odd number $M$ of space nodes, and the
+Wasserstein symbol of `run_newton_benchmark_suite.spatial_symbol` needs an odd $M$ as well.

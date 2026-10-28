@@ -1,0 +1,18 @@
+{
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "numpy": "2.2.6",
+  "scipy": "1.15.3",
+  "clarabel": "0.11.1",
+  "mpmath": "1.3.0",
+  "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35",
+  "threads": 1,
+  "steps": [
+    16,
+    32,
+    64,
+    128,
+    256
+  ],
+  "solver_sha256": "59332ea431199bca033dbb2b700b6b657f3093935f40a9c3929cd91a600daaab",
+  "driver_sha256": "f628978f6f0c3a4270a24d75fa59002069eb89cc1b66ce42d465dd95f98f1450"
+}

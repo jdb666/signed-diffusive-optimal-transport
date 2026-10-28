@@ -1,15 +1,16 @@
-*.aux
-*.bbl
-*.blg
-*.fdb_latexmk
-*.fls
-*.log
-*.out
-*.synctex.gz
-*.toc
-*-blx.bib
-*.run.xml
-*.npz
-results/
 __pycache__/
+*.pyc
 .ipynb_checkpoints/
+# Movies written by the notebooks, and executed copies of the batch driver
+movies/
+code/notebook/results/
+# LaTeX build files of the manuscripts
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+paper/*.bbl
+paper/*.blg

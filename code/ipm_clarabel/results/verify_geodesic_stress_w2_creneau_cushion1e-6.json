@@ -1,0 +1,59 @@
+{
+ "metric": "w2",
+ "case": "creneau",
+ "M": 63,
+ "N": 64,
+ "tol": 1e-10,
+ "method": "qdldl",
+ "threads": 1,
+ "equilibrate": false,
+ "cushion": 1e-06,
+ "form": "C",
+ "build_seconds": 0.023925498011521995,
+ "runs": [
+  {
+   "status": "Solved",
+   "iterations": 27,
+   "wall": 1.7214296580059454,
+   "setup": 0.07524442399153486,
+   "cpu": 1.7239437399999997,
+   "wall_check": 1.724023896997096
+  }
+ ],
+ "status": "Solved",
+ "iterations": 27,
+ "obj_dual_scaled": 0.07039294084906164,
+ "obj_primal_scaled": 0.07039294084914746,
+ "r_prim": 1.3662005901368106e-11,
+ "r_dual": 1.1492506493630507e-12,
+ "gap_rel": 1.2192849178074219e-12,
+ "nnzL": 941563,
+ "J_ref": 0.07039294413304226,
+ "D_ref": 0.07039294084566294,
+ "bracket_ref": 4.670040944724955e-08,
+ "min_nu": -5.32445961778882e-11,
+ "eq_inf": 2.553290912032935e-12,
+ "mass_dev": 2.55351295663786e-12,
+ "count_below": {
+  "1e-04": 698,
+  "1e-06": 538,
+  "1e-08": 498,
+  "1e-10": 140
+ },
+ "clip_change": 9.092460118154122e-11,
+ "memory_mb": {
+  "start": 56.64453125,
+  "built": 469.60546875,
+  "peak": 504.47265625
+ },
+ "omp": "12",
+ "J_ld": NaN,
+ "D_ld": 0.07039294084566303,
+ "omega_min": 0.0,
+ "bracket_ld": NaN,
+ "J_ref_minus_J_ld_rel": NaN,
+ "D_ref_minus_D_ld_rel": NaN,
+ "D_term_scale": 0.40475288153982836,
+ "psi_max": 7.131275909834706,
+ "D_ld_perturbed_max": 0.0636993371970501
+}

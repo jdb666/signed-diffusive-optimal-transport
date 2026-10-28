@@ -1,0 +1,22 @@
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Pair & $N$ & $a_N/V_{2N}$ & $r_A$ & $\Delta_N$ & $r_\nu$\\
+\midrule
+Diffuse & 16 & $6.66\cdot10^{-5}$ & --- & $1.24\cdot10^{-2}$ & ---\\
+Diffuse & 32 & $1.25\cdot10^{-5}$ & 2.42 & $3.62\cdot10^{-3}$ & 1.77\\
+Diffuse & 64 & $2.46\cdot10^{-6}$ & 2.34 & $5.75\cdot10^{-4}$ & 2.65\\
+Diffuse & 128 & $6.15\cdot10^{-7}$ & 2.00 & $2.24\cdot10^{-4}$ & 1.36\\
+Diffuse & 256 & $1.51\cdot10^{-7}$ & 2.02 & $9.97\cdot10^{-5}$ & 1.17\\
+\midrule
+Peaked & 16 & $7.47\cdot10^{-4}$ & --- & $3.81\cdot10^{-1}$ & ---\\
+Peaked & 32 & $2.12\cdot10^{-4}$ & 1.82 & $1.95\cdot10^{-1}$ & 0.97\\
+Peaked & 64 & $4.83\cdot10^{-5}$ & 2.14 & $8.17\cdot10^{-2}$ & 1.25\\
+Peaked & 128 & $1.20\cdot10^{-5}$ & 2.01 & $2.79\cdot10^{-2}$ & 1.55\\
+Peaked & 256 & $2.88\cdot10^{-6}$ & 2.05 & $7.05\cdot10^{-3}$ & 1.98\\
+\bottomrule
+\end{tabular}
+\caption{Geodesic time refinement at $M=127$. Each row compares $N$ and $2N$ time cells with the same endpoints and spatial operator. The action change $a_N$ and common-node path difference $\Delta_N$ are defined in \eqref{eq:geo-time-differences}. The empirical orders are $r_A=\log_2(a_{N/2}/a_N)$ and $r_\nu=\log_2(\Delta_{N/2}/\Delta_N)$; their first values require an uncomputed coarser mesh. The final row of each pair compares $N=256$ with $N=512$. These are successive-mesh differences, not errors relative to an exact geodesic.}
+\label{tab:geo-time-convergence}
+\end{table}

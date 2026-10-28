@@ -1,0 +1,22 @@
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Profile & $n$ & $\tau$ & $E_T$ & $r_T$ & $E_{\rm path}$ & $D_{\tau}$\\
+\midrule
+Smooth & 16 & $6.25\cdot10^{-6}$ & $2.03\cdot10^{-4}$ & --- & $4.59\cdot10^{-4}$ & $2.21\cdot10^{-4}$\\
+Smooth & 32 & $3.13\cdot10^{-6}$ & $1.01\cdot10^{-4}$ & 1.01 & $2.38\cdot10^{-4}$ & $1.17\cdot10^{-4}$\\
+Smooth & 64 & $1.56\cdot10^{-6}$ & $5.03\cdot10^{-5}$ & 1.00 & $1.21\cdot10^{-4}$ & $6.00\cdot10^{-5}$\\
+Smooth & 128 & $7.81\cdot10^{-7}$ & $2.51\cdot10^{-5}$ & 1.00 & $6.12\cdot10^{-5}$ & $3.05\cdot10^{-5}$\\
+Smooth & 256 & $3.91\cdot10^{-7}$ & $1.25\cdot10^{-5}$ & 1.00 & $3.08\cdot10^{-5}$ & ---\\
+\midrule
+Peaked & 16 & $5.00\cdot10^{-6}$ & $1.76\cdot10^{-2}$ & --- & $1.08\cdot10^{-1}$ & $4.86\cdot10^{-2}$\\
+Peaked & 32 & $2.50\cdot10^{-6}$ & $9.32\cdot10^{-3}$ & 0.92 & $7.59\cdot10^{-2}$ & $3.39\cdot10^{-2}$\\
+Peaked & 64 & $1.25\cdot10^{-6}$ & $4.85\cdot10^{-3}$ & 0.94 & $4.70\cdot10^{-2}$ & $2.09\cdot10^{-2}$\\
+Peaked & 128 & $6.25\cdot10^{-7}$ & $2.49\cdot10^{-3}$ & 0.96 & $2.61\cdot10^{-2}$ & $1.24\cdot10^{-2}$\\
+Peaked & 256 & $3.13\cdot10^{-7}$ & $1.26\cdot10^{-3}$ & 0.98 & $1.43\cdot10^{-2}$ & ---\\
+\bottomrule
+\end{tabular}
+\caption{Time refinement at $M=128$. The final-time difference $E_T$, the maximum difference at computed times $E_{\rm path}$, and the comparison $D_\tau$ between consecutive time meshes are defined in \eqref{eq:merged-errors}. The observed final-time order is $r_T=\log_2(E_T(2\tau)/E_T(\tau))$. The reference is the fixed-grid ODE solution computed with the tighter tolerances in \cref{tab:merged-protocol}. No reference at a finer entropic mesh is available in the last row of each profile.}
+\label{tab:merged-convergence}
+\end{table}

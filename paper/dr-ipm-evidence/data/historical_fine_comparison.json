@@ -1,0 +1,153 @@
+{
+  "rows": [
+    {
+      "case": "peaked",
+      "M": 127,
+      "N": 64,
+      "method": "DR",
+      "iterations": 3000,
+      "seconds": 3.374564822996035,
+      "V": 0.0015340457534197686,
+      "D_ref": 0.0015340457454093082,
+      "eta": 5.2217871432878276e-09,
+      "threads": 4,
+      "capped": false,
+      "ipm_file": "/home/benamou/BBD/antidiffusive-optimal-transport/PUBLIC/ipm_clarabel/results/geodesic_runs/diffusive_peaked_M127_N64_qdldl1_C.json",
+      "ipm_repeats": 3
+    },
+    {
+      "case": "peaked",
+      "M": 127,
+      "N": 64,
+      "method": "IPM",
+      "iterations": 18,
+      "seconds": 4.731759710004553,
+      "V": 0.0015340457533721005,
+      "D_ref": 0.0015340457454093082,
+      "eta": 5.1907137330859834e-09,
+      "threads": 1,
+      "capped": false,
+      "ipm_file": "/home/benamou/BBD/antidiffusive-optimal-transport/PUBLIC/ipm_clarabel/results/geodesic_runs/diffusive_peaked_M127_N64_qdldl1_C.json",
+      "ipm_repeats": 3
+    },
+    {
+      "case": "peaked",
+      "M": 255,
+      "N": 64,
+      "method": "DR",
+      "iterations": 3000,
+      "seconds": 5.037684156908654,
+      "V": 0.0015340992942882287,
+      "D_ref": 0.001534099292989437,
+      "eta": 8.46615073983372e-10,
+      "threads": 4,
+      "capped": false,
+      "ipm_file": "/home/benamou/BBD/antidiffusive-optimal-transport/PUBLIC/ipm_clarabel/results/geodesic_runs/diffusive_peaked_M255_N64_qdldl1_C.json",
+      "ipm_repeats": 3
+    },
+    {
+      "case": "peaked",
+      "M": 255,
+      "N": 64,
+      "method": "IPM",
+      "iterations": 20,
+      "seconds": 35.60245582400239,
+      "V": 0.0015340992938677209,
+      "D_ref": 0.001534099292989437,
+      "eta": 5.725077756356383e-10,
+      "threads": 1,
+      "capped": false,
+      "ipm_file": "/home/benamou/BBD/antidiffusive-optimal-transport/PUBLIC/ipm_clarabel/results/geodesic_runs/diffusive_peaked_M255_N64_qdldl1_C.json",
+      "ipm_repeats": 3
+    },
+    {
+      "case": "peaked",
+      "M": 511,
+      "N": 64,
+      "method": "IPM",
+      "iterations": 21,
+      "seconds": 286.62366626100265,
+      "V": 0.0015341202195597453,
+      "D_ref": 0.0015341202142593307,
+      "eta": 3.4550190864019854e-09,
+      "threads": 1,
+      "capped": false,
+      "ipm_file": "/home/benamou/BBD/antidiffusive-optimal-transport/PUBLIC/ipm_clarabel/results/geodesic_runs/diffusive_peaked_M511_N64_qdldl1_C.json",
+      "ipm_repeats": 1
+    },
+    {
+      "case": "diffuse",
+      "M": 127,
+      "N": 64,
+      "method": "DR",
+      "iterations": 3000,
+      "seconds": 3.342930058017373,
+      "V": 6.323419460807951e-05,
+      "D_ref": 6.323418325131145e-05,
+      "eta": 1.7959855700025668e-07,
+      "threads": 4,
+      "capped": false,
+      "ipm_file": "/home/benamou/BBD/antidiffusive-optimal-transport/PUBLIC/ipm_clarabel/results/geodesic_runs/diffusive_diffuse_M127_N64_qdldl1_C.json",
+      "ipm_repeats": 3
+    },
+    {
+      "case": "diffuse",
+      "M": 127,
+      "N": 64,
+      "method": "IPM",
+      "iterations": 20,
+      "seconds": 5.251645380980335,
+      "V": 6.32341843448219e-05,
+      "D_ref": 6.323418325131145e-05,
+      "eta": 1.729302725973658e-08,
+      "threads": 1,
+      "capped": false,
+      "ipm_file": "/home/benamou/BBD/antidiffusive-optimal-transport/PUBLIC/ipm_clarabel/results/geodesic_runs/diffusive_diffuse_M127_N64_qdldl1_C.json",
+      "ipm_repeats": 3
+    },
+    {
+      "case": "diffuse",
+      "M": 255,
+      "N": 64,
+      "method": "DR",
+      "iterations": 3000,
+      "seconds": 5.097539191949181,
+      "V": 6.32400116142714e-05,
+      "D_ref": 6.323998451775494e-05,
+      "eta": 4.284712697291584e-07,
+      "threads": 4,
+      "capped": false,
+      "ipm_file": "/home/benamou/BBD/antidiffusive-optimal-transport/PUBLIC/ipm_clarabel/results/geodesic_runs/diffusive_diffuse_M255_N64_qdldl1_C.json",
+      "ipm_repeats": 3
+    },
+    {
+      "case": "diffuse",
+      "M": 255,
+      "N": 64,
+      "method": "IPM",
+      "iterations": 23,
+      "seconds": 41.68068780298927,
+      "V": 6.323998464915797e-05,
+      "D_ref": 6.323998451775494e-05,
+      "eta": 2.077847227236257e-09,
+      "threads": 1,
+      "capped": false,
+      "ipm_file": "/home/benamou/BBD/antidiffusive-optimal-transport/PUBLIC/ipm_clarabel/results/geodesic_runs/diffusive_diffuse_M255_N64_qdldl1_C.json",
+      "ipm_repeats": 3
+    }
+  ],
+  "source_files": {
+    "DR": {
+      "path": "/home/benamou/BBD/antidiffusive-optimal-transport/PUBLIC/results/dr_vs_nk/dr_vs_nk.json",
+      "sha256": "9742554dd0663561218c778858e45d7f50d216c6bb0a802bce401a4d5578dc45"
+    },
+    "NK": {
+      "path": "/home/benamou/BBD/antidiffusive-optimal-transport/PUBLIC/results/refinement_v2/space_refine_v2.json",
+      "sha256": "6067a533a942681dc358934bb28fd316e190408a52b6008bc03627d105eb1ada"
+    },
+    "IPM": {
+      "path": "/home/benamou/BBD/antidiffusive-optimal-transport/PUBLIC/ipm_clarabel/results/geodesic_scaling.json",
+      "sha256": "3175a4f65794dba594bba0dee2c5b51f9d2a12a7a8a459769c27a45d8c3726d5"
+    }
+  }
+}

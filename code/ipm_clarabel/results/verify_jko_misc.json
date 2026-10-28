@@ -1,0 +1,39 @@
+{
+ "f32_vs_f64_step0": {
+  "sup": 6.861844070726875e-08,
+  "L1_dx": 1.1290828597590615e-08,
+  "sup_vs_stored_64": 6.865091251029298e-08,
+  "L1_vs_stored_64": 1.1285596740169632e-08,
+  "L1_vs_stored_32": 3.226420188282659e-11
+ },
+ "gamma1": {
+  "status": {
+   "Solved": 51,
+   "AlmostSolved": 141
+  },
+  "gap_max": 7.265070767203952e-10,
+  "gap_min": -3.191891195797325e-16,
+  "n_gap_gt_1e-14": 130,
+  "n_gap_gt_1e-13": 106,
+  "attempts_gt1": 0,
+  "iter_max": 76,
+  "dnu_vs_stored_max": 0.0003002759091295104,
+  "solve_total": 7.161630693000001
+ },
+ "contrast1e5_vs_drs": {
+  "sup_all_times": 1.2396985327178811e-08,
+  "sup_final": 1.2809537874858279e-09,
+  "rel_sup_all_times": 8.895093085563402e-09
+ },
+ "flow_M256": {
+  "wall": 15.211155874014366,
+  "attempts_gt1": 1,
+  "gap_max": 1.3322676295501878e-15,
+  "final_diff_vs_drs": 5.286146853578089e-09,
+  "drs_total_seconds": 4.324854436097667,
+  "status": {
+   "Solved": 47,
+   "AlmostSolved": 1
+  }
+ }
+}

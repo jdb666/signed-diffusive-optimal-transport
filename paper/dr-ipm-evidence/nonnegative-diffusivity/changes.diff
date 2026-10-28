@@ -1,0 +1,151 @@
+--- before.tex
++++ numerical_part_dr_ipm.tex
+@@ -1743,6 +1743,97 @@
+ All spatial nodes are plotted, with periodic closure and no spatial smoothing.}
+ \label{fig:geofine}
+ \end{figure}
++
++\FloatBarrier
++\subsection{Nonnegative diffusivity: feasibility and action cost}\label{sec:nonnegative-diffusivity}
++
++We now add $m_i^j\ge0$ to \eqref{eq:geodesic} and denote the minimum by $E^+_{M,N}$.
++This is equivalent to $\kappa_i^j\ge0$ wherever $q_i^j>0$; finite action still requires $m_i^j=0$ at $q_i^j=0$.
++The feasible set is smaller, so $E_{M,N}\le E^+_{M,N}$.
++
++The periodic problem remains feasible for any positive endpoints.
++For a positive density path, set $v_0^j=\C(\nu^{j+1}-\nu^j)$ as in \eqref{eq:geovalue}.
++Since $L\one=0$, the least-action nonnegative momentum is
++\begin{equation}\label{eq:positive-momentum}
++ m_+^j=v_0^j-\min_i(v_{0,i}^j)\one.
++\end{equation}
++Indeed, conservation permits $m^j=v_0^j+c\one$; nonnegativity requires $c\ge-\min_i v_{0,i}^j$, and the action increases on this half-line.
++The positive linear interpolation of the endpoints therefore gives a finite-action competitor.
++At least one momentum entry is zero in each cell.
++Requiring $m_i^j>0$ at every node would exclude a minimizer: subtracting a sufficiently small positive constant preserves conservation and decreases the action.
++We consequently impose the closed constraint $m\ge0$.
++
++Both solvers require only a local change.
++For DR, define $a_+(q,v)=a(q,v)+\iota_{\{v\ge0\}}(q,v)$ in scaled momentum coordinates.
++Then
++\begin{equation}\label{eq:positive-prox}
++ \prox_{b a_+}(\widehat q,\widehat v)
++ =\prox_{b a}(\widehat q,\max\{\widehat v,0\}).
++\end{equation}
++For $\widehat v<0$, the minimizing momentum is zero; for $\widehat v\ge0$, the unconstrained proximal output is already nonnegative.
++The affine projection is unchanged.
++For IPM, add $v_i^j\ge0$ to the conic formulation in \cref{sec:geocone}.
++The implementation accounts for the opposite momentum sign in the existing solver code.
++
++We use the diffuse endpoints of \cref{sec:geotests}, from standard deviation $0.20$ to $0.10$.
++\Cref{tab:positive-cost} gives interval bounds for both optimal actions on two grids.
++The constraint multiplies the optimal action by about $17.39$ at $(M,N)=(63,64)$ and $17.43$ at $(127,128)$.
++These ratios compare the action minima, not solver times.
++\Cref{app:positive-dual} gives the modified dual bound and validation procedure.
++
++\begin{table}[htbp]
++\centering\small
++\begin{tabular}{@{}rrrrr@{}}
++\toprule
++$M$ & $N$ & $E_{M,N}$ & $E^+_{M,N}$ & $E^+_{M,N}/E_{M,N}$\\
++\midrule
++63 & 64 & $[6.32113248,6.32113249]\cdot10^{-5}$
++ & $[1.09945745,1.09945746]\cdot10^{-3}$ & $[17.39336,17.39337]$\\
++127 & 128 & $[6.32343401,6.32343402]\cdot10^{-5}$
++ & $[1.10208203,1.10208204]\cdot10^{-3}$ & $[17.42853,17.42854]$\\
++\bottomrule
++\end{tabular}
++\caption{Interval enclosures of the discrete optimal actions for the diffuse endpoints, with and without nonnegative momentum.
++The endpoints are the exact unit-mass normalizations of the same stored binary64 arrays in each pair of solves.
++All displayed interval endpoints are rounded outward.
++The bounds use 40-decimal-digit interval arithmetic and the exact Fourier symbol; they do not bound discretization error.}
++\label{tab:positive-cost}
++\end{table}
++
++At $M=63$, $N=64$, IPM uses tolerances $10^{-11}$ and takes 21 iterations for the signed problem and 28 for the nonnegative problem.
++DR uses $b=1$, with $\beta=10^6$ for signed momentum and $\beta=10^7$ for nonnegative momentum.
++The runs stop after 12800 and 105200 iterations, at relative residuals below $10^{-11}$ and $10^{-10}$, respectively.
++For the action evaluation, DR uses its projected densities after simplex projection and a uniform mixture of weight $10^{-12}$; IPM densities are positive and need only mass normalization.
++Momentum is then recomputed by \eqref{eq:geovalue} or \eqref{eq:positive-momentum}.
++The maximum over time of the DR--IPM discrete $L^1$ density difference is $1.22\cdot10^{-7}$ for signed momentum and $2.29\cdot10^{-7}$ for nonnegative momentum.
++For the latter, the largest diffusivity difference is $2.66\cdot10^{-8}$.
++\Cref{fig:positive-diffusivity} shows the corresponding density and diffusivity profiles.
++The nonnegative solution has substantially larger positive diffusivities outside the central region, where diffusivity is close to zero.
++This comparison concerns the fixed discrete problems; agreement of the solvers does not establish convergence to a continuous geodesic.
++
++\begin{figure}[p]
++\centering
++\includegraphics[width=\textwidth]{dr-ipm-evidence/nonnegative-diffusivity/figures/nonnegative_diffusivity.pdf}
++\caption{Diffuse endpoint pair at $M=63$, $N=64$, with signed momentum (left) and nonnegative momentum (right).
++Lines show IPM candidates; circles show the independent DR candidates at every fourth spatial node.
++Top: densities at $t=j/N$ for $j=0,8,\ldots,64$.
++Bottom: $\kappa^j=m^j/(h q^j)$ at cell times $t=(j+1/2)/N$, for $j=0,8,\ldots,56,63$.
++The color scale records these times.
++The density panels share a vertical scale; the diffusivity panels use different vertical scales.
++Densities and momenta are the action-evaluation arrays specified in the text.
++Lines join all spatial nodes and close the periodic interval, without spatial smoothing.}
++\label{fig:positive-diffusivity}
++\end{figure}
++
++\paragraph{Relation to a martingale constraint.}
++For a continuous diffusion on $\R$, a nonnegative coefficient in $\partial_t\rho=\partial_{xx}(\rho\kappa)$ corresponds to a martingale formulation under the required integrability assumptions \cite{HT19}.
++Its endpoint laws must increase in convex order.
++Here the endpoints are prescribed on $\T$, so they do not specify the laws of a lift to $\R$: motion around the periodic boundary changes the lift.
++At $M=63$, the convex moment $\avg{(x-1/2)^2\nu}$ decreases from $0.0373732$ to $0.0128148$ between the endpoints.
++Thus these same nodal laws, viewed on $[0,1)\subset\R$, cannot be joined by a real-valued martingale.
++The periodic nonnegative-diffusivity problem is nevertheless feasible by \eqref{eq:positive-momentum}.
++Moreover, the Fourier grid operator is not a Markov generator, so imposing $m\ge0$ alone does not construct a discrete martingale.
++The measured cost increase is therefore for the periodic sign constraint.
+ 
+ \section{Entropic experiments: accuracy and cost}\label{sec:flowtests}
+ 
+@@ -4277,6 +4368,40 @@
+ A simultaneous refinement requires a stronger uniform momentum estimate, or a refinement relation such as $M h^2\to\infty$ together with persistent sign separation.
+ Identifying a zero of a continuous geodesic still requires convergence of the density profiles at the selected times.
+ 
++\subsection{Dual bound with nonnegative momentum}\label{app:positive-dual}
++
++For $s\in\R$, write $s_-=\max\{-s,0\}$.
++For $q>0$, minimization over nonnegative momentum gives
++\[
++ \inf_{m\ge0}\left\{\frac{m^2}{2hq}+s m\right\}
++ =-\frac{hq}{2}(s_-)^2.
++\]
++The identity also holds for the closed action at $q=0$.
++Consequently, define $D_G^+(\chi)$ by replacing each $(L\chi^j)^2$ in \eqref{eq:geodual} and in $\Theta^j$ by $((L\chi^j)_-)^2$.
++The proof in \cref{app:geodual} then gives
++\[
++ D_G^+(\chi)\le E^+_{M,N}\le V_+,
++ \qquad V_+=\sum_j h^{-1}\A(q^j,m_+^j),
++\]
++for every multiplier $\chi$ and every positive unit-mass density path, with $m_+^j$ from \eqref{eq:positive-momentum}.
++
++The interval evaluation follows \cref{app:geointerval}, with two changes: the constant in the primal momentum is $-\min_i v_{0,i}^j$, and the dual uses the squared negative part.
++For intervals $[a_i,b_i]$, the interval $[\min_i a_i,\min_i b_i]$ encloses their minimum.
++The map $s\mapsto s_-$ is enclosed by $[\max\{-b,0\},\max\{-a,0\}]$ on $[a,b]$.
++Thus the computed upper and lower endpoints bound the same normalized discrete problem.
++If $0<D_-\le E_{M,N}\le V_-$ and $D_+\le E^+_{M,N}\le V_+$, then
++\[
++ \frac{D_+}{V_-}\le\frac{E^+_{M,N}}{E_{M,N}}\le\frac{V_+}{D_-}.
++\]
++These are the ratio enclosures in \cref{tab:positive-cost}.
++
++The scripts and arrays are stored in
++\path{dr-ipm-evidence/nonnegative-diffusivity/}.
++The scalar nonnegative proximal map was checked against an independent one-dimensional minimization, and the affine projection against conservation and midpoint identities.
++The IPM runs use QDLDL and stopping tolerances $10^{-11}$.
++For nonnegative momentum and the finer signed run, equilibration is enabled, static regularization is $10^{-7}$, and iterative refinement uses absolute and relative tolerances $10^{-14}$ with at most 50 steps.
++The validation uses saved candidates and multipliers independently of the solver status.
++
+ \section{Rescaling near an isolated minimum}\label{app:inner}
+ 
+ Suppose $\rho$ is positive and has the derivatives in \eqref{eq:dlss}.
+@@ -4726,5 +4851,9 @@
+ \bibitem{Clarabel} P. J. Goulart and Y. Chen,
+ \emph{Clarabel: An interior-point solver for conic programs with quadratic
+ objectives}, arXiv:2405.12762, 2024.
++\bibitem{HT19} M. Huesmann and D. Trevisan,
++\emph{A Benamou--Brenier formulation of martingale optimal transport},
++Bernoulli 25 (2019), 2729--2757.
++\href{https://doi.org/10.3150/18-BEJ1069}{doi:10.3150/18-BEJ1069}.
+ \end{thebibliography}
+ \end{document}

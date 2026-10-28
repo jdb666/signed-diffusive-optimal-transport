@@ -1,0 +1,681 @@
+--- before.tex
++++ numerical_part_dr_ipm.tex
+@@ -874,8 +874,7 @@
+ \]
+ The saved evaluations use floating-point arithmetic.
+ Thus the plotted values are numerical gap estimates, without interval certificates.
+-The three reference values are approximately $0.001533846608712$, $0.001680444768141$, and $0.000063211324856$ for the peaked, box, and diffuse pairs.
+-The plots use the full stored precision.
++The plots use the full stored precision of each reference value.
+ 
+ For DR, let $y_\nu^j$ be the density component of the projected output $Y^\ell$ at a saved checkpoint.
+ The affine projection enforces conservation and unit mass in exact arithmetic, but it can leave negative density entries.
+@@ -914,12 +913,20 @@
+ They exclude matrix assembly and the subsequent primal and dual evaluations.
+ The common reference solve is outside all reported times.
+ 
+-For the peaked pair, the first saved DR checkpoint with $\eta\le10^{-8}$ occurs at 500 iterations and 0.40 seconds.
+-IPM reaches this threshold in its 17-iteration run, with median time 0.76 seconds.
+-For the box and diffuse pairs, the corresponding DR times are 1.02 and 1.97 seconds.
+-The corresponding IPM times are 0.82 and 0.86 seconds.
+-The DR gap is evaluated only at saved checkpoints.
+-It may have crossed the threshold between two checkpoints, so the reported time is an upper estimate of the first crossing time.
++\begin{table}[htbp]
++\centering\small
++\begin{tabular}{@{}lrr@{}}
++\toprule
++Pair & DR seconds & IPM seconds\\
++\midrule
++Peaked & 0.40 & 0.76\\
++Box & 1.02 & 0.82\\
++Diffuse & 1.97 & 0.86\\
++\bottomrule
++\end{tabular}
++\caption{Recorded times with $\eta(V)\le10^{-8}$ in the geodesic benchmark at $M=63$, $N=64$. DR uses $\beta=10^6$, $b=1$; its action is evaluated after iteration 1 and every 100 iterations. Its reported time is therefore an upper estimate of the first threshold crossing. IPM entries use runs whose final evaluated action meets the threshold and the median time of three runs. Timing inclusions and exclusions are specified above.}
++\label{tab:geotarget}
++\end{table}
+ 
+ The fastest method depends on the endpoint pair and the requested objective accuracy.
+ None of these objective comparisons supplies a density-path error bound.
+@@ -1010,12 +1017,10 @@
+ \label{tab:geofine}
+ \end{table}
+ 
+-For the peaked pair at $M=255$, DR obtains a gap comparable to IPM with much less recorded time.
+-For the diffuse pair, IPM obtains smaller gaps, so the lower DR times do not establish an advantage at equal accuracy.
+-In the peaked IPM runs, increasing $M$ from 127 to 511 multiplies the time by about 61, while the iteration count rises only from 18 to 21.
+-The direct factorization becomes costly as the spatial blocks grow.
+-DR uses Fourier and sine transforms with cost $O(MN(\log M+\log N))$ per iteration.
+-Its total cost also depends on the number of iterations needed for the requested accuracy.
++For the peaked pair, DR attains comparable action gaps with less recorded time; for the diffuse pair, IPM attains smaller gaps (\cref{tab:geofine}).
++The differing thread counts and attained gaps prevent a comparison at equal computational resources and accuracy.
++The dense IPM factorization becomes costly as the spatial blocks grow.
++DR uses Fourier and sine transforms with cost $O(MN(\log M+\log N))$ per iteration; its total cost also depends on the required iteration count.
+ \FloatBarrier
+ 
+ \subsection{Effect of the momentum weight \texorpdfstring{$\beta$}{beta}}\label{sec:betasweep}
+@@ -1033,9 +1038,8 @@
+ The effective range in this test is approximately $10^6\le\beta\le3\cdot10^6$.
+ These observations concern a finite iteration budget and do not establish an optimal parameter for every grid.
+ 
+-\Cref{tab:betatarget} shows that the preferred value of $\beta$ also depends on the endpoint pair and the requested accuracy.
+-At gap $10^{-8}$, $\beta=10^6$ is faster than $3\cdot10^6$ for the peaked and box pairs, whereas $3\cdot10^6$ is faster for the diffuse pair.
+-For the peaked pair, the two final gaps are both about $2\cdot10^{-11}$, at the precision scale of the reference bound; their small difference does not select a meaningful winner.
++The preferred $\beta$ depends on the endpoint pair and target accuracy (\cref{tab:betatarget}).
++The smallest final gaps reach the precision scale of the reference bound and do not distinguish the two intermediate values of $\beta$ reliably.
+ 
+ \begin{table}[htbp]
+ \centering\small
+@@ -1109,25 +1113,26 @@
+ 
+ \Cref{tab:drstep,fig:drbcomparison} give the measured iteration count for a factor-ten decrease in the residual.
+ The fit uses $10^{-5}\ge r_\ell\ge10^{-9}$.
+-Among the four tested values, $b=3$ gives the smallest count for each endpoint pair.
+-The improvement over $b=1$ is small for the box pair.
+-For the other pairs, the improvement is approximately a factor of two to three.
++Among the tested values, $b=3$ gives the fastest late residual decay for each pair.
++The fitted rate depends on the residual interval; early decay understates the cost of a small final residual.
+ 
+ \begin{table}[htbp]
+-\centering
+-\begin{tabular}{@{}lrrrr@{}}
++\centering\small
++\begin{tabular}{@{}llrrrr@{}}
+ \toprule
+- & $b=0.3$ & $b=1$ & $b=3$ & $b=10$\\
++Pair & Residual interval & $b=0.3$ & $b=1$ & $b=3$ & $b=10$\\
+ \midrule
+-Peaked & 3272 & 1080 & 560 & 1890\\
+-Box & 4637 & 1431 & 1304 & 4336\\
+-Diffuse & 5674 & 1703 & 630 & 2096\\
++Peaked & $10^{-2}\ge r_\ell\ge10^{-4}$ & -- & 87 & -- & --\\
++Peaked & $10^{-5}\ge r_\ell\ge10^{-9}$ & 3272 & 1080 & 560 & 1890\\
++Peaked & $10^{-9}\ge r_\ell\ge10^{-12}$ & -- & 1629 & -- & --\\
++Box & $10^{-5}\ge r_\ell\ge10^{-9}$ & 4637 & 1431 & 1304 & 4336\\
++Diffuse & $10^{-5}\ge r_\ell\ge10^{-9}$ & 5674 & 1703 & 630 & 2096\\
+ \bottomrule
+ \end{tabular}
+-\caption{DR iterations per factor-ten residual decrease over $10^{-5}\ge r_\ell\ge10^{-9}$.
+-The parameters are $\beta=10^6$, $M=63$, and $N=64$.
+-These are measured rates over a fixed interval, not asymptotic constants.}\label{tab:drstep}
++\caption{DR iterations per factor-ten residual decrease, fitted over the stated intervals, at $\beta=10^6$, $M=63$, $N=64$. Dashes mark comparisons not reported here. These finite-interval rates are not asymptotic convergence constants.}
++\label{tab:drstep}
+ \end{table}
++
+ 
+ \begin{figure}[htbp]
+ \centering
+@@ -1150,11 +1155,6 @@
+ \label{fig:drbcomparison}
+ \end{figure}
+ 
+-The number of iterations needed for a factor-ten residual decrease changes during a run.
+-For the peaked pair at $b=1$, the fitted count is approximately 87 iterations over $10^{-2}\ge r_\ell\ge10^{-4}$.
+-It is 1080 over $10^{-5}\ge r_\ell\ge10^{-9}$, and 1629 over $10^{-9}\ge r_\ell\ge10^{-12}$.
+-Thus an early rate estimate understates the cost of a small final residual.
+-
+ A separate small-grid test compares the measured residual decay with the linearized DR iteration in \cref{app:numericalspectrum}.
+ 
+ \FloatBarrier
+@@ -1171,8 +1171,6 @@
+  \delta_{\rm cons}=\max_{j,i}|(Lm_{\rm raw}^j)_i-\nu_{{\rm raw},i}^{j+1}+\nu_{{\rm raw},i}^{j}|.
+ \]
+ The action calculation uses the saved positive candidate densities, normalized to unit mass, and the momenta in \eqref{eq:geovalue}.
+-The largest density change in the eleven checked runs is less than $9.1\cdot10^{-14}$.
+-The endpoint normalization changes any entry by less than $1.6\cdot10^{-15}$.
+ 
+ For the action bounds, the normalized binary64 input densities define exact unit-mass data.
+ The operator has the exact Fourier symbol $p(k)=-4\pi^2k^2$.
+@@ -1205,7 +1203,7 @@
+ Diffuse & 63 & 256 & $2.29\cdot10^{-8}$ & $8.67\cdot10^{-16}$ & $7.04\cdot10^{-13}$\\
+ \bottomrule
+ \end{tabular}
+-\caption{Independent checks of eleven IPM geodesics.
++\caption{Independent checks of eleven IPM geodesics. The action-evaluation normalization changes any saved density entry by less than $9.1\cdot10^{-14}$ and any endpoint entry by less than $1.6\cdot10^{-15}$.
+ The relative action-gap bounds are rounded upward from interval evaluations.
+ The two constraint defects are recomputed from the raw density and momentum arrays in extended precision, without interval enclosure.
+ The action bounds apply to the normalized endpoint data and fixed grids specified in the text; they do not enclose a continuous geodesic.}
+@@ -1222,10 +1220,8 @@
+ \[
+  \Delta_{\rm path}=\max_{1\le j<N}\normone{\nu_{\rm IPM}^j-\nu_{\rm DR}^j}.
+ \]
+-The values are $1.28\cdot10^{-7}$, $1.48\cdot10^{-7}$, and $1.22\cdot10^{-7}$ for the peaked, box, and diffuse pairs.
+-At nodes where the DR proximal density is exactly zero, the largest IPM density is respectively $1.41\cdot10^{-9}$, $7.79\cdot10^{-8}$, and $3.60\cdot10^{-9}$.
+-This agreement supports the numerical paths on this grid.
+-It does not certify their distance to an exact minimizing path or establish its zero set.
++\Cref{tab:pathchecks} reports the path differences and the IPM densities at nodes where DR returns zero.
++The computations agree on the reference grid, without certifying an exact minimizing path or its zero set.
+ 
+ \begin{figure}[p]
+ \centering
+@@ -1325,11 +1321,24 @@
+ \[
+  \Delta_N=\max_{0\le j\le N}\normone{\nu_N^j-\nu_{2N}^{2j}}.
+ \]
+-For the peaked pair, $\Delta_{64}=8.14\cdot10^{-2}$ and $\Delta_{128}=2.62\cdot10^{-2}$.
+-For the diffuse pair, the corresponding values are $2.70\cdot10^{-4}$ and $1.10\cdot10^{-4}$.
+-These differences decrease under this temporal refinement, but remain larger than the same-grid DR--IPM differences.
+-Thus close agreement between solvers does not by itself justify the chosen time grid.
+-The values of $\Delta_N$ compare computed paths; without a density-error bound they are not certified discretization errors or convergence rates.
++\Cref{tab:pathchecks} compares these temporal differences with same-grid solver agreement.
++Time refinement changes the peaked path substantially more than changing the solver.
++These computed-path differences assess grid sensitivity; they are not certified discretization errors.
++
++\begin{table}[htbp]
++\centering\small
++\begin{tabular}{@{}lrrrr@{}}
++\toprule
++Pair & $\Delta_{\rm path}$ & IPM density at DR zeros & $\Delta_{64}$ & $\Delta_{128}$\\
++\midrule
++Peaked & $1.28\cdot10^{-7}$ & $1.41\cdot10^{-9}$ & $8.14\cdot10^{-2}$ & $2.62\cdot10^{-2}$\\
++Box & $1.48\cdot10^{-7}$ & $7.79\cdot10^{-8}$ & -- & --\\
++Diffuse & $1.22\cdot10^{-7}$ & $3.60\cdot10^{-9}$ & $2.70\cdot10^{-4}$ & $1.10\cdot10^{-4}$\\
++\bottomrule
++\end{tabular}
++\caption{Geodesic path checks. The first two numerical columns use $M=63$, $N=64$: $\Delta_{\rm path}$ is the maximum interior-time discrete $L^1$ difference between the normalized IPM candidate and the unmodified DR proximal density; the next column is the largest IPM density at a DR zero node. DR uses $\beta=10^6$, $b=1$, and relative residual below $10^{-12}$. The last two columns compare IPM paths at $N$ and $2N$ on common time levels, with $M=63$; no box refinement is reported. IPM action bounds are in \cref{tab:ipmvalidation}.}
++\label{tab:pathchecks}
++\end{table}
+ 
+ \begin{figure}[p]
+ \centering
+@@ -1559,34 +1568,26 @@
+ \[
+  \delta\kappa_M=\kappa^{15}_{i_M}-\kappa^{15}_{i_M+1}.
+ \]
+-Across these grids, the node separation decreases from $1/63$ to $1/255$, while $\delta\kappa_M$ stays close to $0.1$.
+-The smaller density at the two nodes decreases from $4.67\cdot10^{-2}$ to $2.36\cdot10^{-3}$.
++The sign transition narrows under refinement while its size remains separated from zero; the adjacent densities decrease (\cref{tab:diffusivityobservation}).
+ 
+ \begin{table}[htbp]
+ \centering\small
+-\begin{tabular}{@{}rrrrr@{}}
++\begin{tabular}{@{}rrrrrrr@{}}
+ \toprule
+-$M$ & $x_{i_M}$ & $x_{i_M+1}$ & $\min(q^{15}_{i_M},q^{15}_{i_M+1})$ & $\delta\kappa_M$\\
++$M$ & $x_{i_M}$ & $x_{i_M+1}$ & Minimum $q^{15}$ & $\delta\kappa_M$ & DR iterations & $e_\kappa$\\
+ \midrule
+-63  & 0.539683 & 0.555556 & $4.668\cdot10^{-2}$ & 0.114779\\
+-127 & 0.543307 & 0.551181 & $1.777\cdot10^{-2}$ & 0.107162\\
+-255 & 0.545098 & 0.549020 & $2.356\cdot10^{-3}$ & 0.098764\\
++63 & .539683 & .555556 & $4.668\cdot10^{-2}$ & .114779 & 9707 & $7.50\cdot10^{-8}$\\
++127 & .543307 & .551181 & $1.777\cdot10^{-2}$ & .107162 & 22770 & $4.70\cdot10^{-7}$\\
++255 & .545098 & .549020 & $2.356\cdot10^{-3}$ & .098764 & 42607 & $2.68\cdot10^{-6}$\\
+ \bottomrule
+ \end{tabular}
+-\caption{The positive-to-negative diffusivity transition in $0.50\le x\le0.59$ for the peaked IPM geodesic, at fixed $N=64$ and cell $j=15$.
+-Each pair consists of adjacent nodes, separated by $1/M$.
+-The density and diffusivity use the same positive candidates as \cref{fig:diffusivityobservation}.
+-Interval evaluation at 40 decimal digits confirms the two opposite signs for each saved candidate; it does not enclose an exact minimizing path.}
++\caption{Positive-to-negative diffusivity transition near $x=0.55$ for the peaked geodesic, at $N=64$, cell $j=15$. The nodes are adjacent and the density column is their smaller IPM midpoint density. Here $e_\kappa=\max_{i\in\{i_M,i_M+1\}}|\kappa^{15}_{{\rm DR},i}-\kappa^{15}_{{\rm IPM},i}|$. DR uses $\beta=10^6$, $b=1$, and stops at relative residual below $10^{-12}$. Both momenta are recomputed by \eqref{eq:geovalue}; DR uses the $10^{-12}$ positive mixture in \cref{sec:geocompare}. Interval arithmetic at 40 decimal digits confirms the IPM signs for each saved candidate, without enclosing an exact minimizing path.}
+ \label{tab:diffusivityobservation}
+ \end{table}
+ 
+-\Needspace{4\baselineskip}
+-Independent DR runs reproduce this transition on all three grids.
+-They use $\beta=10^6$, $b=1$, and stop at relative residual below $10^{-12}$, after 9707, 22770, and 42607 iterations.
+-For this comparison we reconstruct the momentum from each positive DR action-evaluation path, using the same formula as for IPM.
+-At the two nodes listed for each grid, the largest absolute DR--IPM difference in $\kappa^{15}$ is respectively $7.50\cdot10^{-8}$, $4.70\cdot10^{-7}$, and $2.68\cdot10^{-6}$.
+-These differences are small compared with the change across the transition.
+-The DR paths include the $10^{-12}$ positive mixture specified in \cref{sec:geocompare}; the zero counts in \cref{tab:zeros} use the unmodified proximal outputs.
++
++The independent DR--IPM diffusivity differences are much smaller than the sign transition (\cref{tab:diffusivityobservation}).
++The zero counts in \cref{tab:zeros} use the unmodified proximal outputs.
+ 
+ \begin{figure}[p]
+ \centering
+@@ -1638,8 +1639,7 @@
+ \paragraph{Space--time location of the transitions.}
+ \Cref{fig:geocolormaps} compares the midpoint density and diffusivity over the full computed path at $M=255$, $N=64$.
+ The third panel compares all discrete local density minima with the interpolated sign transitions.
+-On each of the three grids $M=63,127,255$, the 104 sign transitions sampled at midpoint times $0.1\le t\le0.9$ lie within $0.52/M$ of a discrete local density minimum.
+-The positive IPM candidates therefore show a close correspondence between minima and sign transitions.
++The sampled sign transitions lie close to local density minima on all three grids (\cref{fig:geocolormaps}).
+ The interpolated curves locate transitions between opposite signs; they do not determine whether the limiting transition is continuous or discontinuous.
+ 
+ \begin{figure}[p]
+@@ -1653,7 +1653,7 @@
+ \textbf{(c)} Pink points are all discrete local minima of $q^j$, using periodic neighbors.
+ Black curves join linear roots between opposite-sign adjacent diffusivity samples: solid for positive to negative, dashed for negative to positive.
+ Curves are split at the periodic boundary.
+-The IPM densities are strictly positive; these points are minima, not exact density zeros.}
++The IPM densities are strictly positive; these points are minima, not exact density zeros. On each grid $M=63,127,255$, all 104 transitions sampled at midpoint times $0.1\le t\le0.9$ lie within $0.52/M$ of a discrete local density minimum.}
+ \label{fig:geocolormaps}
+ \end{figure}
+ 
+@@ -1705,12 +1705,21 @@
+ 
+ \paragraph{Finer density profiles.}
+ \Cref{fig:geofine} shows the peaked problem on two finer space--time grids.
+-These are saved DR refinement runs, with $\beta=10^6(N/64)^2$ and $b=1$.
+-Both stopped at the limit of 60000 iterations.
+-For $(M,N)=(255,128)$ and $(511,256)$, their last relative residuals are $2.2\cdot10^{-11}$ and $5.9\cdot10^{-9}$.
+-Their floating-point relative objective gaps are $1.2\cdot10^{-10}$ and $5.5\cdot10^{-8}$.
+-Thus the two grids are compared at a common iteration cap, without reaching a common objective-gap threshold.
+-These gaps assess the action values, not the error in the plotted densities.
++\begin{table}[htbp]
++\centering\small
++\begin{tabular}{@{}rrrrr@{}}
++\toprule
++$M$ & $N$ & Iterations & Relative residual & Relative action gap\\
++\midrule
++255 & 128 & 60000 & $2.2\cdot10^{-11}$ & $1.2\cdot10^{-10}$\\
++511 & 256 & 60000 & $5.9\cdot10^{-9}$ & $5.5\cdot10^{-8}$\\
++\bottomrule
++\end{tabular}
++\caption{DR runs used for the finer peaked profiles in \cref{fig:geofine}. Both use $\beta=10^6(N/64)^2$, $b=1$, and stop at the iteration cap. The relative action gaps are floating-point estimates, not interval certificates or density-error bounds.}
++\label{tab:geofineruns}
++\end{table}
++
++The profiles are compared at a common iteration cap rather than a common action accuracy.
+ 
+ The displayed densities are the arrays $\bar\nu$ used to evaluate the action.
+ Each interior density has unit mass and includes the uniform mixture of weight $10^{-12}$ described in \cref{sec:geocompare}.
+@@ -1800,8 +1809,7 @@
+ 
+ We use the diffuse endpoints of \cref{sec:geotests}, from standard deviation $0.20$ to $0.10$.
+ \Cref{tab:positive-cost} gives interval bounds for both optimal actions on two grids.
+-The constraint multiplies the optimal action by about $17.39$ at $(M,N)=(63,64)$ and $17.43$ at $(127,128)$.
+-These ratios compare the action minima, not solver times.
++Nonnegative momentum raises the minimum action by about a factor of 17 on both grids (\cref{tab:positive-cost}).
+ \Cref{app:positive-dual} gives the modified dual bound and validation procedure.
+ 
+ \begin{table}[htbp]
+@@ -1823,13 +1831,23 @@
+ \label{tab:positive-cost}
+ \end{table}
+ 
+-At $M=63$, $N=64$, IPM uses tolerances $10^{-11}$ and takes 21 iterations for the signed problem and 28 for the nonnegative problem.
+-DR uses $b=1$, with $\beta=10^6$ for signed momentum and $\beta=10^7$ for nonnegative momentum.
+-The runs stop after 12800 and 105200 iterations, at relative residuals below $10^{-11}$ and $10^{-10}$, respectively.
++\begin{table}[htbp]
++\centering\small
++\begin{tabular}{@{}lrrrrr@{}}
++\toprule
++Momentum & DR $\beta$ & DR iterations & IPM iterations & DR residual & Density difference\\
++\midrule
++Signed & $10^6$ & 12800 & 21 & $9.41\cdot10^{-12}$ & $1.22\cdot10^{-7}$\\
++Nonnegative & $10^7$ & 105200 & 28 & $9.87\cdot10^{-11}$ & $2.29\cdot10^{-7}$\\
++\bottomrule
++\end{tabular}
++\caption{Solver agreement for the diffuse pair at $M=63$, $N=64$. DR uses $b=1$ and relative-residual thresholds $10^{-11}$ (signed) and $10^{-10}$ (nonnegative); IPM tolerances are $10^{-11}$. The density difference is $\max_j\|\bar\nu_{\rm DR}^j-\bar\nu_{\rm IPM}^j\|_{1,M}$ for the action-evaluation candidates defined in the text. For nonnegative momentum, $\max_{j,i}|\kappa_{{\rm DR},i}^j-\kappa_{{\rm IPM},i}^j|\le2.66\cdot10^{-8}$. Residuals are rounded upward; density differences are rounded to three significant digits.}
++\label{tab:positive-agreement}
++\end{table}
++
+ For the action evaluation, DR uses its projected densities after simplex projection and a uniform mixture of weight $10^{-12}$; IPM densities are positive and need only mass normalization.
+ Momentum is then recomputed by \eqref{eq:geovalue} or \eqref{eq:positive-momentum}.
+-The maximum over time of the DR--IPM discrete $L^1$ density difference is $1.22\cdot10^{-7}$ for signed momentum and $2.29\cdot10^{-7}$ for nonnegative momentum.
+-For the latter, the largest diffusivity difference is $2.66\cdot10^{-8}$.
++The solvers agree closely with and without nonnegative momentum (\cref{tab:positive-agreement}).
+ \Cref{fig:positive-diffusivity} shows the corresponding density and diffusivity profiles.
+ The nonnegative solution has substantially larger positive diffusivities outside the central region, where diffusivity is close to zero.
+ This comparison concerns the fixed discrete problems; agreement of the solvers does not establish convergence to a continuous geodesic.
+@@ -2370,29 +2388,9 @@
+ \end{figure}
+ 
+ \subsection{Computational cost}\label{sec:flowcost}
+-\Cref{tab:timing,fig:flowcost} compare iteration counts and elapsed time for each complete 48-step trajectory.
+-The test uses five alternating runs per method on one performance core of an Intel i9-13950HX processor.
+-Each solver uses one thread.
+-
+-The times include flow initialization and all attempted solves.
+-For IPM, they also include matrix assembly, density normalization, calculation of the momentum in \eqref{eq:elimination}, and evaluation of the acceptance gap in double precision.
+-DR uses its native stopping test in these timings.
+-The times exclude separate dual optimization and interval validation.
+-Interval validation adds approximately 5.4 seconds per IPM trajectory on this grid.
+-
+-One DR iteration applies the proximal map and the affine projection.
+-One IPM iteration contains a factorization of the conic Newton system.
+-The two iteration counts therefore measure different work.
+-
+-\Needspace{5\baselineskip}
+-The IPM iteration total counts only iterations from the solve whose density is retained at each of the 48 time steps.
+-For $p=16$ and $p=4$, one step was solved twice, so each trajectory required 49 IPM calls; for $p=8$ and $p=2$, it required 48.
+-The elapsed time includes every call, including the unused solve at the repeated step.
+-
+-DR stops when its update norm is at most $10^{-13}$ times the updated auxiliary-variable norm.
+-IPM uses solver tolerances $10^{-12}$ and accepts a step when the computed gap $J_\tau(\nu)-D_\tau(\chi)$ is at most $10^{-14}$, with the fallback procedure in \cref{app:records}.
+-These are the implemented stopping rules, not one common error tolerance.
+-The separate validation and trajectory comparisons above describe the attained accuracy.
++\Cref{tab:timing,fig:flowcost} compare complete baseline trajectories under the implemented stopping rules.
++One DR iteration applies the proximal map and affine projection; one IPM iteration contains a conic Newton factorization.
++The iteration counts therefore measure different work.
+ 
+ \begin{table}[htbp]
+ \centering\small
+@@ -2409,8 +2407,7 @@
+ \bottomrule
+ \end{tabular}
+ \caption{Iteration counts and median seconds per 48-step trajectory.
+-The count conventions and timing ranges are given in \cref{fig:flowcost}.
+-Interval validation is excluded.}\label{tab:timing}
++The data are \eqref{eq:flowdata}, with $M=128$, $\varepsilon=10^{-3}$, one thread on one Intel i9-13950HX performance core, and five alternating runs per method. IPM counts only iterations from the density retained at each time step: there are 49 calls for $p=16,4$ and 48 for $p=8,2$; times include all calls. Times include initialization and, for IPM, matrix assembly, density normalization, \eqref{eq:elimination}, and floating-point acceptance-gap evaluation. Separate dual optimization and interval validation are excluded; validation adds approximately 5.4 seconds per IPM trajectory. DR stops at relative update norm $10^{-13}$. IPM uses tolerances $10^{-12}$ and acceptance gap $10^{-14}$ with the fallback in \cref{app:records}. The stopping rules are not a common error tolerance; \cref{sec:flowtests} gives the attained accuracy.}\label{tab:timing}
+ \end{table}
+ 
+ \begin{figure}[htbp]
+@@ -2441,48 +2438,64 @@
+ \label{fig:flowcost}
+ \end{figure}
+ 
+-IPM has the smallest median elapsed time for each exponent.
+-DR uses many inexpensive iterations, but its total time is larger in these baseline tests.
+-This comparison concerns complete discrete trajectories under the stated stopping rules.
+-The records do not provide intermediate objective histories for these entropic steps.
+-Thus \cref{fig:flowcost} is a work comparison, not a plot of error within one optimization solve.
+-
+-
+-At $M=128$ and fixed $p=16$, use $\varepsilon=10^{-5},10^{-6},10^{-7},10^{-8}$ to increase the input contrast.
+-The largest input contrast along these trajectories ranges from $3\cdot10^5$ to $1.1\cdot10^9$.
+-Each retained IPM step has an interval gap bound below $5.3\cdot10^{-17}$.
+-The solver time per trajectory ranges from 2.36 to 3.08 seconds.
+-These results apply to the tested contrasts and grids.
+-They do not give a complexity bound independent of contrast.
+-
+-For $\varepsilon=10^{-5}$ and $10^{-6}$, the DR and IPM densities differ by at most $2.3\cdot10^{-9}$ in discrete $L^1$ at the saved times.
+-The total DR iteration counts are respectively $1.4\cdot10^5$ and $3.9\cdot10^5$, compared with approximately $2\cdot10^4$ at the baseline value $\varepsilon=10^{-3}$.
+-These observations agree with the small-density dependence of the DR factors in \cref{sec:drflow}.
+-
+-Larger spatial grids show the cost of the dense IPM factorization.
+-For the first step of the $p=16$ baseline problem, the grid sizes are $M=128,256,512,1024,2048$.
+-In the same grid order, the iteration counts are $32,53,51,60,79$.
+-In the same grid order, the solver times are $0.033,0.33,2.5,29,374$ seconds.
+-The last result has only a floating-point gap check.
+-The factorization cost grows much faster than the iteration count.
+-
+-We use IPM for the moderate grids in the minimum-density study.
+-These tests support that selection through accuracy, time, and contrast data.
+-They do not establish a cost advantage on large grids.
++IPM is faster for each baseline exponent under these stopping rules (\cref{tab:timing}).
++The records compare complete trajectories and do not contain intermediate objective histories.
++
++\begin{table}[htbp]
++\centering\small
++\begin{tabular}{@{}rrrrr@{}}
++\toprule
++$\varepsilon$ & Maximum input contrast & IPM iterations & Seconds & Maximum $\eta$\\
++\midrule
++$10^{-5}$ & $3.03\cdot10^{5}$ & 2094 & 2.36 & $7.74\cdot10^{-18}$\\
++$10^{-6}$ & $4.52\cdot10^{6}$ & 2211 & 2.42 & $1.61\cdot10^{-17}$\\
++$10^{-7}$ & $4.86\cdot10^{7}$ & 2078 & 3.08 & $5.32\cdot10^{-17}$\\
++$10^{-8}$ & $1.10\cdot10^{9}$ & 2249 & 2.51 & $2.81\cdot10^{-17}$\\
++\bottomrule
++\end{tabular}
++\caption{IPM contrast test for \eqref{eq:flowdata}, at $p=16$, $M=128$, with the baseline 48-step time grid. Input contrast is $\max_{1\le k\le48}(\max_i\nu_i^{k-1}/\min_i\nu_i^{k-1})$. Each time is one recorded complete-trajectory run, excluding interval validation. The last column bounds the gap of every retained step by outward-rounded interval evaluation; its displayed bounds are rounded upward. Counts include the retained solves. All steps have status \texttt{Solved}.}
++\label{tab:flowcontrast}
++\end{table}
++
++\begin{table}[htbp]
++\centering\small
++\begin{tabular}{@{}rrr@{}}
++\toprule
++$\varepsilon$ & DR iterations & Maximum DR--IPM $L^1$ difference\\
++\midrule
++$10^{-5}$ & 138264 & $1.61\cdot10^{-9}$\\
++$10^{-6}$ & 386869 & $2.29\cdot10^{-9}$\\
++\bottomrule
++\end{tabular}
++\caption{DR check of the two contrast-test trajectories at $p=16$, $M=128$, on the same 48-step time grid as \cref{tab:flowcontrast}. The difference is $\max_k\|\nu_{\rm DR}^k-\nu_{\rm IPM}^k\|_{1,M}$ at saved time levels. The IPM candidates match those in the contrast test; these independent DR runs are not part of the five-run baseline timing benchmark.}
++\label{tab:flowcontrastdr}
++\end{table}
++
++\begin{table}[htbp]
++\centering\small
++\begin{tabular}{@{}rrrl@{}}
++\toprule
++$M$ & IPM iterations & Solver seconds & Status\\
++\midrule
++128 & 32 & 0.033 & Solved\\
++256 & 53 & 0.33 & Solved\\
++512 & 51 & 2.5 & Solved\\
++1024 & 60 & 29 & Solved\\
++2048 & 79 & 374 & AlmostSolved\\
++\bottomrule
++\end{tabular}
++\caption{Spatial-size test for the first entropic step of the $p=16$, $\varepsilon=10^{-3}$ baseline problem, with $\tau=10^{-6}$. Each row is one saved IPM run; seconds are the solver-reported solve time, excluding setup, matrix assembly, and separate interval validation. Each run uses QDLDL on one thread. These are fixed-step costs, not trajectory times. The $M=2048$ result has only a floating-point gap check.}
++\label{tab:flowgridsize}
++\end{table}
++
++On the tested moderate grid, IPM handles the increased contrast with little change in work, while DR requires more iterations (\cref{tab:flowcontrast,tab:flowcontrastdr}).
++Larger spatial grids make the dense IPM factorization expensive (\cref{tab:flowgridsize}).
++These results support using IPM for the moderate-grid minimum-density study; they do not establish a cost bound independent of grid size or contrast.
+ 
+ 
+ \paragraph{Finer entropic profiles.}
+-To display the evolution before and after the density minimum is attained, we use DR with $p=16$, $\varepsilon=10^{-3}$, $M=1024$, and 384 time steps.
+-The positive time levels are geometrically spaced from $10^{-6}$ to $10^{-2}$.
+-All 385 density profiles are saved.
+-\Cref{fig:flowfine} shows ten of these computed profiles, including the one at the recorded minimum.
+-
+-The smallest recorded density divided by the initial minimum is $0.2213$, attained at $t\simeq3.60\cdot10^{-5}$.
+-The largest floating-point step gap is $1.8\cdot10^{-15}$, and the largest mass error is $4.5\cdot10^{-16}$.
+-No step reaches the 50000-iteration cap; the largest count is 982.
+-The run uses the reference rounded Fourier operator.
+-The gap and mass checks are evaluated in floating-point arithmetic.
+-This figure changes both the spatial and temporal grids, and is a profile illustration rather than an isolated error estimate for either discretization.
++\Cref{fig:flowfine} resolves the decrease and subsequent recovery of the density minimum on a finer space--time grid.
++Since both grids change, this is a profile comparison rather than an isolated discretization-error test.
+ 
+ \begin{figure}[htbp]
+ \centering
+@@ -2527,7 +2540,7 @@
+ \end{tikzpicture}
+ 
+ \pgfplotslegendfromname{legend:flowfine}
+-\caption{Finer entropic profiles for $p=16$, $M=1024$, and 384 DR time steps.
++\caption{Finer entropic profiles for $p=16$, $\varepsilon=10^{-3}$, $M=1024$, and 384 DR time steps. Positive times are geometrically spaced from $10^{-6}$ to $10^{-2}$; all 385 densities are saved. The relative minimum is $0.2213$ at $t\simeq3.60\cdot10^{-5}$. The largest floating-point step gap and mass error are $1.8\cdot10^{-15}$ and $4.5\cdot10^{-16}$; the largest iteration count is 982, below the cap of 50000. The run uses the reference rounded Fourier operator.
+ The two panels show the same ten computed profiles; the legend gives their times.
+ The black dashed curve is the initial density.
+ All 1024 nodes of each selected profile are plotted.
+@@ -2592,12 +2605,22 @@
+ Refinement changes both the discrete evolution and the times at which its minimum is sampled.
+ The comparison below tests their combined effect while keeping the initial datum and spatial grid fixed within each row.
+ 
+-We fix $p=16$ and $M=128$, and compare four grids up to $t=2\cdot10^{-4}$.
+-The baseline grid is the grid in \cref{sec:flowtests}, restricted to this interval.
+-The three refined grids start at $10^{-8}$, $10^{-9}$, and $10^{-10}$.
+-Their ratios between consecutive positive times are $10^{1/47}$, $10^{1/94}$, and $10^{1/188}$.
+-In the same order, the saved runs use 204, 500, and 1186 steps.
+-Thus refinement changes the first step and all subsequent steps.
++We fix $p=16$, $M=128$, and compare the baseline grid with the three refinements in \cref{tab:dipgrids}, up to $t=2\cdot10^{-4}$.
++
++\begin{table}[htbp]
++\centering\small
++\begin{tabular}{@{}lrrr@{}}
++\toprule
++Grid & First positive time & Consecutive-time ratio & Steps\\
++\midrule
++Fine 1 & $10^{-8}$ & $10^{1/47}$ & 204\\
++Fine 2 & $10^{-9}$ & $10^{1/94}$ & 500\\
++Fine 3 & $10^{-10}$ & $10^{1/188}$ & 1186\\
++\bottomrule
++\end{tabular}
++\caption{Time grids for the minimum-density refinement test. Each grid starts at zero, then uses geometric positive times. The counts are the saved numbers of steps through the end of the test interval. The baseline uses the time grid in \cref{sec:flowtests}, restricted to this interval. Both the first step and the later steps change under refinement.}
++\label{tab:dipgrids}
++\end{table}
+ 
+ \begin{table}[htbp]
+ \centering\small
+@@ -2619,16 +2642,9 @@
+ \label{tab:dip}
+ \end{table}
+ 
+-\Cref{tab:dip} shows smaller relative minima on finer time grids.
+-At baseline, an increase of $M$ from 128 to 256 does not change the three displayed digits of the relative minima.
+-This test suggests that time error dominates on the baseline grid.
+-It does not certify spatial accuracy on the refined time grids.
+-
+-For the three refined time grids, each change in the recorded relative minimum is between 0.55 and 0.61 times the preceding change.
+-If further refinements continued to reduce these changes by a constant ratio, summing the resulting geometric series would estimate the limit.
+-This extrapolation gives approximately 0.205 for $\varepsilon=10^{-3}$ and 0.009 for $\varepsilon=10^{-8}$.
+-These are estimates without error bounds.
+-The recorded refinement already shows that the baseline grid understates the decrease of the minimum.
++Time refinement reveals a larger decrease of the minimum and removes the nonmonotone baseline dependence on $\varepsilon$ (\cref{tab:dip}).
++Doubling $M$ on the baseline time grid leaves the three displayed digits unchanged, suggesting that time resolution is the main limitation there.
++This comparison does not certify spatial accuracy on the refined time grids.
+ 
+ A decrease of $\varepsilon$ changes the initial datum and the measured minimum.
+ For $p=16$ and $\varepsilon=0$, the datum is proportional to $\cos^{64}(\pi x)$.
+@@ -2649,8 +2665,7 @@
+ 
+ The saved survey extends to $t=10^{-3}$.
+ For quadratic minima, it records no density value below the initial minimum during this time interval.
+-Fourth-order minima decrease to approximately 0.8 of their initial value.
+-Eighth-order and sixteenth-order minima decrease further as $\delta$ decreases.
++Higher-order minima decrease below their initial values, with deeper decreases as the positive floor is reduced.
+ The observed dip time also decreases.
+ These observations apply to the tested grids and time windows.
+ 
+@@ -2681,9 +2696,22 @@
+ We compare $U$ on fixed intervals of $T$ and $Y$ to test for a local limit.
+ 
+ If the rescaled dip time stays of order one, then $t_{\rm dip}$ has order $\delta^{2/r}$.
+-For zero orders $4,8,16$, the measured exponents are approximately $0.99,0.49,0.28$.
+-The scaling predicts $1,1/2,1/4$.
+-This agreement supports the scale but does not prove convergence of rescaled solutions.
++\begin{table}[htbp]
++\centering\small
++\begin{tabular}{@{}rrr@{}}
++\toprule
++Zero order $2r$ & Measured exponent & Predicted $2/r$\\
++\midrule
++4 & .99 & 1\\
++8 & .49 & $1/2$\\
++16 & .28 & $1/4$\\
++\bottomrule
++\end{tabular}
++\caption{Power-law exponent of the recorded dip time as the floor $\delta$ decreases in the initial data \eqref{eq:isolated}. The measured exponents are fitted numerical estimates; the predicted exponent follows from \eqref{eq:inner} if the rescaled dip time remains of order one.}
++\label{tab:dipscaling}
++\end{table}
++
++The measured dip times support the predicted scale (\cref{tab:dipscaling}); convergence of the rescaled solutions is not established.
+ 
+ For each finite $R$, let $c_r(R)$ be the minimum of the recorded values of $U$ on $0\le T\le0.003$.
+ The notation suppresses dependence on the spatial and temporal grids.
+@@ -2712,15 +2740,22 @@
+ They are not certified digits of a limiting constant.}\label{tab:inner}
+ \end{table}
+ 
+-At $R=8$, twice the spatial resolution gives the same displayed values for orders 4 and 8.
+-A finer time grid uses 843 steps and first positive time $T=10^{-7}$.
+-It changes the two values from .8040 to .8033 and from .2800 to .2737.
+-For order 8, this time effect is comparable to the recorded change from $R=8$ to $R=16$.
+-
+-The data suggest candidate limiting values near $0.80$, $0.49$, $0.27$, and $0.15$ for orders $4,6,8,10$.
+-These numbers are finite-grid estimates.
+-The records do not prove existence or positivity of limits as $R\to\infty$.
+-Four tested orders also do not establish a geometric law in $r$.
++\begin{table}[htbp]
++\centering\small
++\begin{tabular}{@{}rrr@{}}
++\toprule
++Order $2r$ & Baseline time grid & Finer time grid\\
++\midrule
++4 & .8040 & .8033\\
++8 & .2800 & .2737\\
++\bottomrule
++\end{tabular}
++\caption{Time sensitivity of the rescaled relative minimum at $R=8$. The baseline uses 328 steps with first positive time $10^{-6}$; the finer grid uses 843 steps starting at $10^{-7}$. Doubling the baseline spatial resolution leaves the displayed baseline values unchanged. All entries are computed values, not certified limiting constants.}
++\label{tab:innertime}
++\end{table}
++
++Time error remains visible, especially for order 8 (\cref{tab:innertime}).
++The finite-grid values in \cref{tab:inner} suggest positive local limits for the lower orders, but do not establish their existence, positivity, or dependence on the order.
+ 
+ \subsection{Accuracy at the smallest entries}
+ 
+@@ -2739,16 +2774,24 @@
+ This comparison between $\nu$ and $w(\chi)$ does not bound either density relative to the exact minimizer without further control of $\chi$.
+ The minimum-density surveys use floating-point acceptance unless an interval check is explicitly stated.
+ 
+-In the retained checks, the log difference at the minimum ranges from $10^{-8}$ to $3\cdot10^{-4}$.
+-Two other runs have much larger differences.
+-Order 12 at $R=8$ gives relative minimum .0132 and log difference approximately .03.
+-Order 16 at $R=4$ gives relative minimum .0038 and log difference approximately .02.
+-Their smallest mass-normalized entries have order $10^{-12}$.
+-We exclude these runs from the interpretation in \cref{tab:inner}.
+-
+-The order-16 run at $R=5$ also fails the gap acceptance test on 89 steps.
+-We exclude that run as well.
+-Thus the higher-order limits remain unresolved.
++\begin{table}[htbp]
++\centering\small
++\begin{tabular}{@{}lrrrr@{}}
++\toprule
++Runs & $R$ & Relative minimum & Log difference & Failed gap tests\\
++\midrule
++Retained checks & -- & -- & $10^{-8}$ to $3\cdot10^{-4}$ & 0\\
++Order 12 & 8 & .0132 & .03 & --\\
++Order 16 & 4 & .0038 & .02 & --\\
++Order 16 & 5 & -- & -- & 89\\
++\bottomrule
++\end{tabular}
++\caption{Acceptance diagnostics for the rescaled computations. The log difference is $|\log(\nu_i/w_i(\chi))|$ at a minimum-density node, using \eqref{eq:gibbs}; the retained-check row gives the observed range. The last three runs are excluded from \cref{tab:inner}. The two displayed rejected minima have mass-normalized entries of order $10^{-12}$. Dashes mark diagnostics not reported here.}
++\label{tab:innerchecks}
++\end{table}
++
++The rejected high-order runs fail the density-representation or gap checks (\cref{tab:innerchecks}).
++The higher-order limits therefore remain unresolved.
+ 
+ A rigorous positive lower bound for the exact grid minimizer follows when $\min_i\nu_i>M\sqrt{2\eta}$.
+ The bound is $\min_i\nu_i^*\ge\min_i\nu_i-M\sqrt{2\eta}$.
+@@ -2764,11 +2807,11 @@
+ 
+ \section{Conclusions and open questions}
+ DR is useful for geodesics because its proximal map represents exact zero entries.
+-The fixed-budget parameter sweep shows that intermediate momentum weights outperform both small and very large weights.
+-The preferred weight depends on the endpoint pair and target action accuracy.
++The fixed-budget parameter sweep favors intermediate values of $\beta$.
++The preferred $\beta$ depends on the endpoint pair and target action accuracy.
+ The uniform-path analysis explains slow frequency modes.
+ For nonuniform paths, the local action Hessians \eqref{eq:rankone} vary across cells, so the uniform-path rate formula does not apply (\cref{sec:dr-choices}).
+-Independent IPM paths agree with the DR densities on the reference grid to less than $1.5\cdot10^{-7}$ in discrete $L^1$ at each computed time.
++Independent IPM and DR paths agree closely on the reference grid (\cref{tab:pathchecks}).
+ Interval primal--dual bounds certify the IPM action values on the tested grids.
+ Temporal refinement still changes the peaked path appreciably.
+ The recorded zero entries and narrowing diffusivity transitions support the vacuum interpretation.
+@@ -3392,8 +3435,7 @@
+ \subsection{Numerical comparison of local contraction factors}\label{app:numericalspectrum}
+ This test asks whether the linearized DR iteration predicts the residual decay observed near the end of a run.
+ The twelve saved runs use the peaked endpoint pair, $M\in\{15,31\}$, $N=16$, $\beta\in\{10^4,10^6\}$, and $b\in\{0.1,1,10\}$.
+-Eleven reach relative residual $r_\ell<10^{-13}$.
+-The run with $M=31$, $\beta=10^4$, and $b=0.1$ reaches the limit of 200000 iterations.
++\Cref{tab:spectralchecks} records the attained stopping condition and the two factors for every run.
+ 
+ At the last saved auxiliary input $z^\ell$, we perturb each input coordinate by $\pm10^{-7}$ and evaluate the resulting next auxiliary iterate.
+ Centered differences give a numerical matrix $\widehat T$ for the input derivative of this DR update.
+@@ -3416,10 +3458,32 @@
+  \widehat\rho_{\rm obs}
+  =\left(\frac{r_{\ell_1}}{r_{\ell_0}}\right)^{1/(\ell_1-\ell_0)}.
+ \]
+-A factor near one means that little residual reduction occurs per iteration.
+-The absolute difference $|\widehat\rho_{\rm spec}-\widehat\rho_{\rm obs}|$ is at most $7\cdot10^{-4}$ in all twelve tests and at most $10^{-4}$ in ten.
+-This is agreement between a filtered spectral prediction and a measured residual factor.
+-Because of the eigenvalue cutoff and the finite fitting interval, it is not a bound on the convergence rate.
++The filtered spectral factors track the measured late residual decay (\cref{tab:spectralchecks}).
++The eigenvalue cutoff and finite fitting interval prevent interpreting this agreement as a convergence-rate bound.
++
++\begin{table}[htbp]
++\centering\small
++\begin{tabular}{@{}rrrrrrl@{}}
++\toprule
++$M$ & $\beta$ & $b$ & $\widehat\rho_{\rm spec}$ & $\widehat\rho_{\rm obs}$ & Difference & Stop\\
++\midrule
++15 & $10^{4}$ & 0.1 & 0.9994128 & 0.9994066 & $6.25\cdot10^{-6}$ & Residual\\
++15 & $10^{4}$ & 1 & 0.9941444 & 0.9940799 & $6.46\cdot10^{-5}$ & Residual\\
++15 & $10^{4}$ & 10 & 0.9919838 & 0.9919750 & $8.79\cdot10^{-6}$ & Residual\\
++15 & $10^{6}$ & 0.1 & 0.9818061 & 0.9811642 & $6.42\cdot10^{-4}$ & Residual\\
++15 & $10^{6}$ & 1 & 0.9962664 & 0.9962621 & $4.38\cdot10^{-6}$ & Residual\\
++15 & $10^{6}$ & 10 & 0.9996254 & 0.9996253 & $1.07\cdot10^{-7}$ & Residual\\
++31 & $10^{4}$ & 0.1 & 0.9998996 & 0.9998996 & $2.21\cdot10^{-9}$ & Iteration cap\\
++31 & $10^{4}$ & 1 & 0.9989957 & 0.9989957 & $5.53\cdot10^{-9}$ & Residual\\
++31 & $10^{4}$ & 10 & 0.9958007 & 0.9954015 & $4.00\cdot10^{-4}$ & Residual\\
++31 & $10^{6}$ & 0.1 & 0.9906913 & 0.9906872 & $4.05\cdot10^{-6}$ & Residual\\
++31 & $10^{6}$ & 1 & 0.9953740 & 0.9953000 & $7.40\cdot10^{-5}$ & Residual\\
++31 & $10^{6}$ & 10 & 0.9995356 & 0.9995293 & $6.32\cdot10^{-6}$ & Residual\\
++\bottomrule
++\end{tabular}
++\caption{Numerical linearized-DR check for the peaked pair, with $N=16$. Factors use the eigenvalue cutoff and residual interval defined above. Differences are absolute and rounded upward. “Residual” means $r_\ell<10^{-13}$; the remaining run stops at 200000 iterations. The spectral cutoff can remove a contracting mode close to one.}
++\label{tab:spectralchecks}
++\end{table}
+ 
+ \section{The weighted projection in Fourier coordinates}\label{app:projection}
+ 

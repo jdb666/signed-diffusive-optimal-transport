@@ -1,0 +1,80 @@
+--- before.tex
++++ numerical_part_dr_ipm.tex
+@@ -2666,11 +2666,45 @@
+ Only when $\delta=0$ does this minimum become a zero, of order $2r$.
+ For discrete computations, grid quadrature supplies the normalization.
+ 
+-The saved survey extends to $t=10^{-3}$.
+-For quadratic minima, it records no density value below the initial minimum during this time interval.
+-Higher-order minima decrease below their initial values, with deeper decreases as the positive floor is reduced.
+-The observed dip time also decreases.
+-These observations apply to the tested grids and time windows.
++\Cref{tab:isolatedsurvey} reports the relative minima and dip times for \eqref{eq:isolated} on three time grids.
++Quadratic minima do not decrease at the recorded nodes and times.
++For $2r=8$ and $16$, decreasing $\delta$ gives earlier and deeper decreases on each tested grid.
++For $2r=4$ and $\delta=10^{-6}$, only the finest time grid records a decrease.
++
++\begin{table}[htbp]
++\centering\small
++\begin{tabular}{@{}rrrrrr@{}}
++\toprule
++$2r$ & $\delta$ & $d_1$ & $d_2$ & $d_3$ & $t_{\rm dip}$ on $\mathcal T_3$\\
++\midrule
++2 & $10^{-2}$ & 1.0000 & 1.0000 & 1.0000 & $0$\\
++2 & $10^{-4}$ & 1.0000 & 1.0000 & 1.0000 & $0$\\
++2 & $10^{-6}$ & 1.0000 & 1.0000 & 1.0000 & $0$\\
++\addlinespace
++4 & $10^{-2}$ & 0.8339 & 0.8328 & 0.8323 & $2.66\cdot10^{-6}$\\
++4 & $10^{-4}$ & 0.8091 & 0.8020 & 0.8012 & $3.24\cdot10^{-8}$\\
++4 & $10^{-6}$ & 1.0000 & 1.0000 & 0.8227 & $3.05\cdot10^{-10}$\\
++\addlinespace
++8 & $10^{-2}$ & 0.5281 & 0.5220 & 0.5188 & $2.63\cdot10^{-5}$\\
++8 & $10^{-4}$ & 0.3491 & 0.3390 & 0.3334 & $2.97\cdot10^{-6}$\\
++8 & $10^{-6}$ & 0.3016 & 0.2905 & 0.2844 & $2.97\cdot10^{-7}$\\
++\addlinespace
++16 & $10^{-2}$ & 0.4005 & 0.3908 & 0.3858 & $4.62\cdot10^{-5}$\\
++16 & $10^{-4}$ & 0.1446 & 0.1297 & 0.1215 & $1.26\cdot10^{-5}$\\
++16 & $10^{-6}$ & 0.0848 & 0.0721 & 0.0649 & $3.66\cdot10^{-6}$\\
++\bottomrule
++\end{tabular}
++\caption{Initial-minimum experiment for \eqref{eq:isolated}: 36 IPM trajectories with $M=128$.
++Here $d_j=d_{128,\mathcal T_j}$ is the relative minimum from \eqref{eq:dip}, evaluated at every recorded time, including $t=0$.
++The three time grids start at $10^{-8}$, $10^{-9}$ and $10^{-10}$, with successive positive-time ratios $10^{1/47}$, $10^{1/94}$ and $10^{1/188}$; they end at $10^{-3}$ after 236, 565 and 1317 steps.
++The last column gives the dip time on the finest grid; zero means that the recorded minimum is attained initially.
++The stored densities are obtained by replacing entries below $10^{-300}$ by $10^{-300}$ and normalizing to unit quadrature mass.
++The runs use the reference rounded Fourier operator, solver tolerance $10^{-12}$ and step-gap acceptance threshold $10^{-14}$.
++No step failed the acceptance test; the displayed minima are not interval-certified.
++The source records are listed in \cref{app:source-records}.}
++\label{tab:isolatedsurvey}
++\end{table}
++
+ 
+ The smaller dip times suggest that fixed physical coordinates are not the best coordinates for comparing these data.
+ Near $x=1/2$, the varying part of the initial profile has order $|x-1/2|^{2r}$.
+@@ -2716,7 +2750,7 @@
+ 16 & .28 & $1/4$\\
+ \bottomrule
+ \end{tabular}
+-\caption{Power-law exponent of the recorded dip time as the floor $\delta$ decreases in the initial data \eqref{eq:isolated}. The measured exponents are fitted numerical estimates; the predicted exponent assumes that $T_{\rm dip}=t_{\rm dip}/\delta^{2/r}$ remains bounded above and away from zero as $\delta\downarrow0$ at fixed $r$.}
++\caption{Power-law exponent of the recorded dip time as the floor $\delta$ decreases in the initial data \eqref{eq:isolated}. The measured exponents are least-squares slopes of $\log t_{\rm dip}$ against $\log\delta$, using the $\mathcal T_3$ times in \cref{tab:isolatedsurvey}; the predicted exponent assumes that $T_{\rm dip}=t_{\rm dip}/\delta^{2/r}$ remains bounded above and away from zero as $\delta\downarrow0$ at fixed $r$.}
+ \label{tab:dipscaling}
+ \end{table}
+ 
+@@ -4568,7 +4602,7 @@
+ A certificate must identify the operator and input data that define its optimization problem.
+ The distinction between an exact mathematical operator and specified rounded data is necessary at the reported tolerances.
+ 
+-\subsection{Source records}
++\subsection{Source records}\label{app:source-records}
+ The numerical results combine saved computations with the DR parameter sweep and independent IPM validation described below.
+ The companion notes are \nolinkurl{dr_note/dr_geodesics.tex} and \nolinkurl{jko_ipm_note/jko_clarabel.tex}.
+ These paths are relative to the manuscript's \nolinkurl{v2} directory.
+@@ -4588,6 +4622,8 @@
+  timing records.
+  \item \nolinkurl{ipm_clarabel/results/jko_dip_study.json}:
+  time-refinement records.
++ \item \nolinkurl{ipm_clarabel/results/jko_vacuum_survey.json} and \nolinkurl{jko_vacuum_survey.npz} in the same directory:
++ minimum histories and profiles for \cref{tab:isolatedsurvey,tab:dipscaling}.
+  \item \nolinkurl{ipm_clarabel/results/jko_inner_problem.json}:
+  records for the rescaled minimum-density study.
+ \end{itemize}

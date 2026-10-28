@@ -1,0 +1,85 @@
+{
+ "metric": "diffusive",
+ "case": "peaked",
+ "M": 511,
+ "N": 64,
+ "cushion": 0.01,
+ "form": "C",
+ "nonneg": true,
+ "tol": 1e-10,
+ "method": "qdldl",
+ "equilibrate": false,
+ "threads": 1,
+ "n_variables": 97665,
+ "n_rows": 163072,
+ "nnzA": 33257924,
+ "build_seconds": 0.8467567889892962,
+ "runs": [
+  {
+   "status": "Solved",
+   "iterations": 21,
+   "setup_seconds": 6.461881630006246,
+   "solve_seconds": 257.6042397489946,
+   "wall_seconds": 264.06612137900083,
+   "clarabel_solve_time": 262.15291269
+  }
+ ],
+ "status": "Solved",
+ "iterations": 21,
+ "clarabel": {
+  "obj_primal": 50.17186756169298,
+  "obj_dual": 50.171867560274165,
+  "r_prim": 3.831169590537191e-12,
+  "r_dual": 3.0892118438996284e-12,
+  "gap_abs": 1.418811734765768e-09,
+  "gap_rel": 2.827902973835433e-11,
+  "mu": 3.6269843489867016e-11,
+  "res_primal": 3.831169590537191e-12,
+  "res_dual": 3.0892118438996284e-12,
+  "linsolver": "qdldl",
+  "threads": 1,
+  "nnzA": 33616773,
+  "nnzL": 58144331
+ },
+ "analysis": {
+  "G_clarabel": 0.0015341202165390464,
+  "G_clarabel_dual": 0.001534120216495663,
+  "G_own": 0.0015341202195597468,
+  "J_reference": 0.0015341202195597455,
+  "D_hard": 0.0015341202142593307,
+  "dual_eval_seconds": 0.000677617994369939,
+  "bracket_rel": 3.455019215809966e-09,
+  "eq_inf": 1.6230072841239007e-14,
+  "mass_dev": 1.3322676295501878e-15,
+  "min_nu": 4.1075788165532506e-09,
+  "smallest_densities": [
+   4.1075788165532506e-09,
+   4.107578816595036e-09,
+   5.813212938126859e-09,
+   5.813212939060153e-09,
+   6.087832467512257e-09,
+   6.087832467614799e-09,
+   6.580439938283466e-09,
+   6.580439938870802e-09
+  ],
+  "count_below": {
+   "1e-04": 160,
+   "1e-06": 134,
+   "1e-08": 18,
+   "1e-10": 0
+  },
+  "count_midpoint_below": {
+   "1e-06": 56,
+   "1e-08": 10,
+   "1e-10": 0
+  },
+  "kappa_mean_defect": 8.440247275429717e-08
+ },
+ "memory_mb": {
+  "start": 56.88671875,
+  "after_imports": 419.52734375,
+  "after_build": 2848.41015625,
+  "peak": 4314.671875
+ },
+ "references": {}
+}

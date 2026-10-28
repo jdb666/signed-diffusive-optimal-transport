@@ -1,0 +1,282 @@
+[
+ {
+  "M": 16,
+  "tau": 0.0001,
+  "cvxpy_status": "optimal_inaccurate",
+  "cvxpy_value": 0.8938274828864479,
+  "cvxpy_reduced_J": 0.89382748288701,
+  "cvxpy_time": 0.026148970006033778,
+  "native": {
+   "L_gamma1.0": {
+    "status": "AlmostSolved",
+    "iterations": 31,
+    "obj_primal": 0.8938274828794013,
+    "upper": 0.8938274828870042,
+    "lower": 0.8938274828870005,
+    "obj_minus_cvxpy": -7.0465855372958686e-12,
+    "max_abs_nu_diff": 3.246287527680636e-07,
+    "max_abs_m_diff": 5.761185365577015e-10
+   },
+   "L_gammaauto": {
+    "status": "AlmostSolved",
+    "iterations": 32,
+    "obj_primal": 0.8938274828881411,
+    "upper": 0.8938274828870019,
+    "lower": 0.8938274828870014,
+    "obj_minus_cvxpy": 1.6932011348558262e-12,
+    "max_abs_nu_diff": 3.229274891936029e-07,
+    "max_abs_m_diff": 2.475874887053475e-10
+   },
+   "L_gammasqrt": {
+    "status": "Solved",
+    "iterations": 31,
+    "obj_primal": 0.8938274828883294,
+    "upper": 0.8938274828870019,
+    "lower": 0.8938274828870015,
+    "obj_minus_cvxpy": 1.8814949598322528e-12,
+    "max_abs_nu_diff": 3.2604475541653244e-07,
+    "max_abs_m_diff": 2.5216043315900993e-10
+   },
+   "C_gamma1.0": {
+    "status": "AlmostSolved",
+    "iterations": 36,
+    "obj_primal": 0.8938274828768786,
+    "upper": 0.8938274828870026,
+    "lower": 0.893827482887001,
+    "obj_minus_cvxpy": -9.56923429384915e-12,
+    "max_abs_nu_diff": 2.8650391814544207e-07,
+    "max_abs_m_diff": 4.0712138521525887e-10
+   },
+   "C_gammaauto": {
+    "status": "Solved",
+    "iterations": 42,
+    "obj_primal": 0.8938274828870006,
+    "upper": 0.8938274828870016,
+    "lower": 0.8938274828870019,
+    "obj_minus_cvxpy": 5.527800439608654e-13,
+    "max_abs_nu_diff": 3.264534795821561e-07,
+    "max_abs_m_diff": 2.5345410145649616e-10
+   },
+   "C_gammasqrt": {
+    "status": "Solved",
+    "iterations": 46,
+    "obj_primal": 0.8938274828869326,
+    "upper": 0.8938274828870018,
+    "lower": 0.8938274828870019,
+    "obj_minus_cvxpy": 4.847233725513433e-13,
+    "max_abs_nu_diff": 3.264149086579238e-07,
+    "max_abs_m_diff": 2.532209233963023e-10
+   }
+  }
+ },
+ {
+  "M": 16,
+  "tau": 1e-06,
+  "cvxpy_status": "optimal_inaccurate",
+  "cvxpy_value": 1.6180653985591757,
+  "cvxpy_reduced_J": 1.6180653986613511,
+  "cvxpy_time": 0.02308749099029228,
+  "native": {
+   "L_gamma1.0": {
+    "status": "AlmostSolved",
+    "iterations": 23,
+    "obj_primal": 1.6180653947958357,
+    "upper": 1.6180653986668991,
+    "lower": 1.6180653985772262,
+    "obj_minus_cvxpy": -3.763340084006472e-09,
+    "max_abs_nu_diff": 3.5300831523699117e-05,
+    "max_abs_m_diff": 4.001499201477035e-08
+   },
+   "L_gammaauto": {
+    "status": "Solved",
+    "iterations": 47,
+    "obj_primal": 1.6180653986251146,
+    "upper": 1.618065398625012,
+    "lower": 1.6180653986250126,
+    "obj_minus_cvxpy": 6.593880996774715e-11,
+    "max_abs_nu_diff": 2.6941543556091574e-06,
+    "max_abs_m_diff": 7.0951069195204775e-09
+   },
+   "L_gammasqrt": {
+    "status": "Solved",
+    "iterations": 29,
+    "obj_primal": 1.6180653986246858,
+    "upper": 1.6180653986250126,
+    "lower": 1.6180653986250124,
+    "obj_minus_cvxpy": 6.551004183563691e-11,
+    "max_abs_nu_diff": 2.694207728026754e-06,
+    "max_abs_m_diff": 7.095261926170354e-09
+   },
+   "C_gamma1.0": {
+    "status": "AlmostSolved",
+    "iterations": 22,
+    "obj_primal": 1.6180653953927666,
+    "upper": 1.6180653987002704,
+    "lower": 1.6180653985345441,
+    "obj_minus_cvxpy": -3.1664091348915235e-09,
+    "max_abs_nu_diff": 6.089094730654665e-06,
+    "max_abs_m_diff": 9.478750867006694e-09
+   },
+   "C_gammaauto": {
+    "status": "Solved",
+    "iterations": 50,
+    "obj_primal": 1.6180653986228692,
+    "upper": 1.6180653986250124,
+    "lower": 1.6180653986250122,
+    "obj_minus_cvxpy": 6.369349492274523e-11,
+    "max_abs_nu_diff": 2.695700080934671e-06,
+    "max_abs_m_diff": 7.102507710871758e-09
+   },
+   "C_gammasqrt": {
+    "status": "Solved",
+    "iterations": 40,
+    "obj_primal": 1.618065398626313,
+    "upper": 1.6180653986250126,
+    "lower": 1.618065398625013,
+    "obj_minus_cvxpy": 6.713718470052754e-11,
+    "max_abs_nu_diff": 2.695813233088984e-06,
+    "max_abs_m_diff": 7.096487004802643e-09
+   }
+  }
+ },
+ {
+  "M": 15,
+  "tau": 0.0001,
+  "cvxpy_status": "optimal_inaccurate",
+  "cvxpy_value": 0.8947090261439572,
+  "cvxpy_reduced_J": 0.8947090261442776,
+  "cvxpy_time": 0.047746388998348266,
+  "native": {
+   "L_gamma1.0": {
+    "status": "AlmostSolved",
+    "iterations": 23,
+    "obj_primal": 0.894709026137507,
+    "upper": 0.8947090261442565,
+    "lower": 0.8947090261442326,
+    "obj_minus_cvxpy": -6.4501737284672345e-12,
+    "max_abs_nu_diff": 2.869902773067201e-07,
+    "max_abs_m_diff": 3.216567057845454e-09
+   },
+   "L_gammaauto": {
+    "status": "Solved",
+    "iterations": 28,
+    "obj_primal": 0.8947090261445558,
+    "upper": 0.8947090261442439,
+    "lower": 0.894709026144244,
+    "obj_minus_cvxpy": 5.986322548778844e-13,
+    "max_abs_nu_diff": 1.365058983765488e-07,
+    "max_abs_m_diff": 1.6412441163071723e-09
+   },
+   "L_gammasqrt": {
+    "status": "Solved",
+    "iterations": 50,
+    "obj_primal": 0.8947090261438215,
+    "upper": 0.894709026144244,
+    "lower": 0.894709026144244,
+    "obj_minus_cvxpy": -1.3566925360919413e-13,
+    "max_abs_nu_diff": 1.3650902842832213e-07,
+    "max_abs_m_diff": 1.6436602703895353e-09
+   },
+   "C_gamma1.0": {
+    "status": "AlmostSolved",
+    "iterations": 22,
+    "obj_primal": 0.8947090261022065,
+    "upper": 0.8947090261453453,
+    "lower": 0.8947090261438437,
+    "obj_minus_cvxpy": -4.175071399714625e-11,
+    "max_abs_nu_diff": 1.2881168544587318e-06,
+    "max_abs_m_diff": 6.215825736066716e-09
+   },
+   "C_gammaauto": {
+    "status": "Solved",
+    "iterations": 34,
+    "obj_primal": 0.8947090261442084,
+    "upper": 0.894709026144244,
+    "lower": 0.8947090261442434,
+    "obj_minus_cvxpy": 2.512434704726729e-13,
+    "max_abs_nu_diff": 1.3650895420991294e-07,
+    "max_abs_m_diff": 1.6437004535241329e-09
+   },
+   "C_gammasqrt": {
+    "status": "Solved",
+    "iterations": 30,
+    "obj_primal": 0.8947090261457686,
+    "upper": 0.8947090261442444,
+    "lower": 0.8947090261442443,
+    "obj_minus_cvxpy": 1.8114398869784054e-12,
+    "max_abs_nu_diff": 1.371120339904719e-07,
+    "max_abs_m_diff": 1.6465635452322935e-09
+   }
+  }
+ },
+ {
+  "M": 15,
+  "tau": 1e-06,
+  "cvxpy_status": "optimal_inaccurate",
+  "cvxpy_value": 1.6213364074277004,
+  "cvxpy_reduced_J": 1.621336407718172,
+  "cvxpy_time": 0.02202958700945601,
+  "native": {
+   "L_gamma1.0": {
+    "status": "AlmostSolved",
+    "iterations": 24,
+    "obj_primal": 1.621336404995108,
+    "upper": 1.6213364077336723,
+    "lower": 1.6213364076603423,
+    "obj_minus_cvxpy": -2.4325923497769963e-09,
+    "max_abs_nu_diff": 1.903587681084673e-05,
+    "max_abs_m_diff": 3.339091168667874e-08
+   },
+   "L_gammaauto": {
+    "status": "Solved",
+    "iterations": 32,
+    "obj_primal": 1.6213364076870347,
+    "upper": 1.6213364076862895,
+    "lower": 1.6213364076862897,
+    "obj_minus_cvxpy": 2.593343317869312e-10,
+    "max_abs_nu_diff": 1.4730207570590181e-05,
+    "max_abs_m_diff": 2.3021103440212798e-08
+   },
+   "L_gammasqrt": {
+    "status": "Solved",
+    "iterations": 34,
+    "obj_primal": 1.6213364076868935,
+    "upper": 1.6213364076862906,
+    "lower": 1.62133640768629,
+    "obj_minus_cvxpy": 2.591931114181989e-10,
+    "max_abs_nu_diff": 1.473031199683561e-05,
+    "max_abs_m_diff": 2.301926398345748e-08
+   },
+   "C_gamma1.0": {
+    "status": "AlmostSolved",
+    "iterations": 22,
+    "obj_primal": 1.6213364033912838,
+    "upper": 1.6213364077859445,
+    "lower": 1.621336407612612,
+    "obj_minus_cvxpy": -4.036416534347609e-09,
+    "max_abs_nu_diff": 1.4718751203623981e-05,
+    "max_abs_m_diff": 2.8727443038105427e-08
+   },
+   "C_gammaauto": {
+    "status": "AlmostSolved",
+    "iterations": 32,
+    "obj_primal": 1.6213364076776116,
+    "upper": 1.621336407686308,
+    "lower": 1.621336407686281,
+    "obj_minus_cvxpy": 2.4991120284312274e-10,
+    "max_abs_nu_diff": 1.4895464042208317e-05,
+    "max_abs_m_diff": 2.3067906332503718e-08
+   },
+   "C_gammasqrt": {
+    "status": "Solved",
+    "iterations": 33,
+    "obj_primal": 1.6213364076857637,
+    "upper": 1.6213364076862908,
+    "lower": 1.621336407686289,
+    "obj_minus_cvxpy": 2.5806334846834034e-10,
+    "max_abs_nu_diff": 1.4730073619961814e-05,
+    "max_abs_m_diff": 2.301972506580166e-08
+   }
+  }
+ }
+]

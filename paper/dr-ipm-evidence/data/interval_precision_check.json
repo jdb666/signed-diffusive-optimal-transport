@@ -1,0 +1,20 @@
+[
+  {
+    "case": "peaked",
+    "relative_bound_40digits": 2.0139782376472516e-11,
+    "relative_bound_60digits": 2.0139782376472516e-11,
+    "difference": 0.0
+  },
+  {
+    "case": "creneau",
+    "relative_bound_40digits": 5.3572049032361176e-11,
+    "relative_bound_60digits": 5.3572049032361176e-11,
+    "difference": 0.0
+  },
+  {
+    "case": "diffuse",
+    "relative_bound_40digits": 3.18475791425158e-10,
+    "relative_bound_60digits": 3.18475791425158e-10,
+    "difference": 0.0
+  }
+]

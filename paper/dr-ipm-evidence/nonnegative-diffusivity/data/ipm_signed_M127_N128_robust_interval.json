@@ -1,0 +1,16 @@
+{
+  "M": 127,
+  "N": 128,
+  "nonnegative": false,
+  "decimal_precision": 40,
+  "V_upper": 6.323434019486011e-05,
+  "D_lower": 6.323434018818651e-05,
+  "gap_upper": 6.67358005062552e-15,
+  "relative_gap_upper": 1.0553727659314269e-10,
+  "V_interval": "[0.0000632343401948601039661358638357784344783589544, 0.0000632343401948601039661358638357784344867807582]",
+  "D_interval": "[0.0000632343401881865239155103448882008298750723724, 0.0000632343401881865239155103448882008301602436164]",
+  "data_sha256": "6c687b038c073d7a671786dfcb391a7abf9d81e927b989ea4206e7180027e647",
+  "input": "exact unit-mass normalization of saved binary64 density arrays, including endpoints",
+  "operator": "exact Fourier symbol -4*pi^2*k^2",
+  "seconds": 17.398544022988062
+}

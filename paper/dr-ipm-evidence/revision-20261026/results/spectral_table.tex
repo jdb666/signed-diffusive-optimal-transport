@@ -1,0 +1,15 @@
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$\beta$ & $b$ & $\rho_{\rm an}$ & Observed range & FD difference & Fixed dim.\\
+\midrule
+$1\cdot10^{4}$ & 1 & 0.9941444 & 0.9940783--0.9940812 & $7.23\cdot10^{-8}$ & 0\\
+$1\cdot10^{4}$ & 10 & 0.9919838 & 0.9919739--0.9919759 & $5.95\cdot10^{-10}$ & 0\\
+$1\cdot10^{6}$ & 0.1 & 0.9818062 & 0.9811645--0.9811645 & $3.19\cdot10^{-8}$ & 0\\
+$1\cdot10^{6}$ & 1 & 0.9962664 & 0.9962551--0.9962638 & $2.92\cdot10^{-9}$ & 0\\
+\bottomrule
+\end{tabular}
+\caption{Analytic local DR spectra for the peaked pair, $M=15$, $N=16$, using the checked proximal kernel and stopping at relative update norm $10^{-12}$ (cap 16000). No run reached the cap. No eigenvalue is removed by its modulus. Fixed-space dimensions agree at singular-value tolerances $10^{-8},10^{-10},10^{-12}$. Observed ranges use up to the last 500, 1000, and 2000 eligible updates. FD difference is the largest spectral-factor discrepancy for centered-difference steps $10^{-5},10^{-7},10^{-9}$. These are floating-point diagnostics at a final iterate, not bounds at the exact fixed point.}
+\label{tab:spectralchecks}
+\end{table}

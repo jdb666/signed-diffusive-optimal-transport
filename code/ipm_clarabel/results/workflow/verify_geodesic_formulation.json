@@ -1,0 +1,143 @@
+{
+ "lens": "FORMULATION CORRECTNESS. Checked the Clarabel geodesic SOCP against Definition def:grid-problem, case (a), in s4_space.tex and against the reference code in PUBLIC/notebook. Script: /home/benamou/BBD/antidiffusive-optimal-transport/PUBLIC/ipm_clarabel/verify_geodesic_formulation.py (run with PYTHONPATH=/tmp/note-methods-deps; add --stored-only for the rescan of every stored run). Raw numbers: results/verify_geodesic_formulation.json and results/verify_geodesic_formulation_stored.json. The spot checks for the L form, static regularization, dual objective and kappa seed are in the scratchpad file extra_checks.py.",
+ "claims_checked": [
+  {
+   "claim": "The problem is case (a): M odd, dx=1/M, h=1/N, theta=1/2, E=0. Minimize G = sum_j (1/h) dx sum_i (m^j_i)^2/(2 omega^j_i) with omega^j=(nu^j+nu^{j+1})/2, subject to L m^j = nu^{j+1}-nu^j and free nu^j in the closed simplex (nu>=0, dx sum nu = 1).",
+   "verdict": "confirmed",
+   "evidence": "Derived from s4_space.tex lines 34-58 and 72-76: a(w,m)=m^2/(2w) with a(0,0)=0, A(w,m)=dx sum a, G=sum_j (1/h) A(omega^j,m^j). The docstring and build() implement exactly this."
+  },
+  {
+   "claim": "The code's operator has the opposite sign of the paper's (code L = -d_xx and d_x; paper L = d_xx and -d_x), which leaves the value unchanged.",
+   "verdict": "confirmed",
+   "evidence": "I built the paper's p(k) = -(2 pi k)^2 and -2 pi i k from the paper's DFT. spatial_symbol equals -1/p(k) to 0 and 4.4e-17 relative. The stored NK momenta satisfy L_paper(-m) = dnu to 5e-13, while L_paper(m) - dnu is up to 15. a(w,-m) = a(w,m), so the value is the same."
+  },
+  {
+   "claim": "C form: mu^j - (1/h) C dnu^j - c^j 1 = 0 plus dx sum nu^j = 1 is equivalent to L m^j = dnu^j; mu = m/h; objective sum tau with G = h dx sum tau.",
+   "verdict": "confirmed",
+   "evidence": "Analytically: ker L = span{1}, range L = mean-free, and C L = I - mean projection. Numerically, at a known feasible point (M=15, N=6, both operators), s = b - A x gives zero-cone rows of 2.2e-16 or less and L_paper(-h mu) - dnu of 1e-12 or less. On the stored M=63 solutions, rel|L_paper(-h mu) - dnu| is 1.2e-13 to 7.6e-12, and G_own = h dx sum mu^2/(2 omega) equals J_reference to 1e-15."
+  },
+  {
+   "claim": "Cone orientation: SOC(3) with s = ((omega+tau)/sqrt2, (omega-tau)/sqrt2, mu) under Clarabel's convention A x + s = b and s0 >= ||s1:||, so that omega, tau >= 0 and 2 omega tau >= mu^2; nu >= 0 through NonnegativeConeT with rows -I, b = 0.",
+   "verdict": "confirmed",
+   "evidence": "Known-point test: the SOC slack equals the intended (omega, tau, mu) combination to 9e-16, the nonnegative slack equals nu exactly, the point lies in the cones, and tau = 0.9 mu^2/(2 omega) leaves the cone. Indices of nu^j and nu^{j+1} in omega^j, and the endpoint constants in b, are correct for j=0 and j=N-1. No exponential cone appears in the geodesic problem, so ExponentialConeT orientation does not apply."
+  },
+  {
+   "claim": "Rank: the C-form equality rows have full rank; the L form has rank NM-1 and one redundant row is dropped.",
+   "verdict": "confirmed",
+   "evidence": "Dense rank at M=15, N=6: C form 95 rows, rank 95; L form 89 rows after the drop, rank 89. The dropped row (cell N-1, point M-1) equals minus the sum of the kept rows, right-hand side included, to 2.5e-13 (d_xx) and 5.3e-15 (d_x), so no information is lost."
+  },
+  {
+   "claim": "Endpoints, cushion and time grid are those of the reference (endpoints(case, grid, dx, 1e-2), h = 1/N, M=63, N=64).",
+   "verdict": "confirmed",
+   "evidence": "The stored Clarabel endpoints and the stored NK path endpoints (results/newton_suite/*.npz) agree exactly (deviation 0); unit mass to 2.2e-16; reference parse_args defaults are cushion=1e-2, M=63, N=64."
+  },
+  {
+   "claim": "The six M=63, N=64 problems reach Solved at tol 1e-10 in 18, 19, 20, 14, 17, 13 iterations.",
+   "verdict": "confirmed",
+   "evidence": "Re-run of the agent's build with qdldl on 1 thread gives the same statuses, iterations, J and D to 12 digits. My wall times were 0.77-1.12 s against the claimed 0.59-0.83 s; the machine was under load, and timing is outside my lens."
+  },
+  {
+   "claim": "Clarabel values J and relative brackets 3.2e-9, 5.1e-9, 1.6e-8, 1.6e-10, 2.0e-10, 9.6e-10.",
+   "verdict": "confirmed",
+   "evidence": "Recomputed with my own J (eq. reduced-geodesic) and D (eq. dual-functional), built from the paper with the paper's signs: they equal reduced_action and certify to 1e-15 at M=63. In 80-bit extended precision, with angles reduced mod M, they reproduce every stored J and D to 3e-14 relative or better (all 49 stored C-form nonneg runs). Rounding is therefore far below the smallest bracket (1.2e-12). The smallest omega in any stored run is 2.2e-12, so the 1e-14 clamp in reduced_action never acts and J is the exact value of a positive feasible path."
+  },
+  {
+   "claim": "The bracket is rigorous by weak duality: D(chi) <= G_* for every chi, so it needs neither cone multipliers nor exact dual feasibility.",
+   "verdict": "confirmed",
+   "evidence": "certify computes the paper's D at chi = C^*-image of the centered psi (I checked the sign bookkeeping for both operators). D <= G_* holds for any psi (Prop. prop:certificate), and J is a feasible value. In my CVXPY runs the agent's D never exceeded the CVXPY optimum. 'Rigorous' means up to double-precision rounding, now bounded at 3e-14 in practice."
+  },
+  {
+   "claim": "At a KKT point z^j = -mu^j/omega^j = -kappa^j, and this is the seed used.",
+   "verdict": "uncertain",
+   "evidence": "The identity holds exactly at an exact KKT point, and I re-derived it from Clarabel's dual. At the computed point, though, rel|psi + mu/omega| is 1.4e-2 (d_xx peaked), 2.0e-3 (box) and 5.3e-2 (-d_x box), concentrated where the density is near vacuum. The paper's seed -kappa evaluated at Clarabel's primal point gives brackets of 2.6e-2, 3.5e-3, 3.0e-4, 1.1e-5, 2.6e-2 and 2.1e-4, against 3.2e-9 to 1.6e-8 with z. The tight certificate therefore depends on using Clarabel's equality multipliers, not on the identity."
+  },
+  {
+   "claim": "J reproduces the stored NK values exactly on the NK paths (e.g. 1.5338505260382048e-3).",
+   "verdict": "confirmed",
+   "evidence": "Paper-formula J, reference J and stored UB agree to 13 digits on all six NK paths."
+  },
+  {
+   "claim": "Independent formulations agree (CVXPY cross-check on 12 small instances).",
+   "verdict": "confirmed",
+   "evidence": "My own SOCP uses the paper's sign, orthonormal real Fourier rows (no c variable, no dense circulant) and the cone (w+t, w-t, sqrt2 mu). At M=63, N=64 without equilibration all six reach Solved, with J equal to the agent's to 4.5e-11, 7.4e-11, 1.3e-10, 1.1e-13, 4.3e-12 and 4.6e-12 relative. My own CVXPY model (paper L, all NM rows, quad_over_lin) at (15,8) and (21,6) agrees with the agent's build to 8.8e-11 or better, with D <= J_cvx in all 12 cases."
+  },
+  {
+   "claim": "With default equilibration the three d_xx problems end AlmostSolved with brackets 2.1e-4, 1.2e-4, 3.9e-4; a static regularization of 1e-7 repairs d_xx peaked (Solved, bracket 3.4e-9).",
+   "verdict": "confirmed",
+   "evidence": "Re-run: AlmostSolved in 14, 14 and 15 iterations with brackets 2.1e-4, 1.2e-4 and 3.9e-4. With static_regularization_constant=1e-7: Solved in 18 iterations, bracket 3.4e-9. My independent formulation shows the same pattern (AlmostSolved for the three d_xx cases with equilibration on), so this is a solver-numerics effect, not a modeling error."
+  },
+  {
+   "claim": "The L form with one row removed gives J = 1.533846608800e-3, needs equilibration on, and has 17.8e6 factor nonzeros.",
+   "verdict": "confirmed",
+   "evidence": "faer on 12 threads, equilibration on: Solved in 20 iterations, J = 1.533846608800e-3, D bracket 1.6e-9, nnzL = 17764891, 17.9 s (claimed 14.7 s). Equilibration off: AlmostSolved in 14 iterations, bracket 1.9e-4."
+  },
+  {
+   "claim": "At tol 1e-12, five problems are Solved and -d_x peaked is AlmostSolved; brackets 2.0e-11, 5.4e-11, 3.2e-10, 1.2e-12, 4.0e-12, 3.6e-11.",
+   "verdict": "confirmed",
+   "evidence": "From the stored records (not re-run). The extended-precision recomputation reproduces these brackets, with float64 error of 6e-16 to 2e-14 relative."
+  },
+  {
+   "claim": "Clarabel's obj_val_dual at tol 1e-10 lies below the rigorous D of the 1e-12 run by 1.1e-10 to 7.3e-9 relative.",
+   "verdict": "confirmed",
+   "evidence": "Computed: +1.74e-9, +2.58e-9, +7.29e-9, +1.08e-10, +1.53e-10, +5.94e-10."
+  },
+  {
+   "claim": "Clarabel's value lies inside the paper's bracket [D_LB, J_UB] in all six cases; NK is above the optimum by 2.55e-6, 3.75e-6, 9.05e-5, 3.3e-9, 2.29e-4, 2.0e-8.",
+   "verdict": "confirmed",
+   "evidence": "Checked against the Table tab:newton values in s7_numerics.tex and against summary.json: inside in all six; relative differences -2.55e-6, -3.75e-6, -9.05e-5, -3.34e-9, -2.29e-4, -2.04e-8."
+  },
+  {
+   "claim": "Certified changes of value under refinement, e.g. [3.0239, 3.0239]e-7, [7.3700, 7.3714]e-8, [1.7629, 1.7710]e-8 with ratios 4.10 and 4.17; in space ratios 3.72 and 2.56; the paper's NK brackets leave most of these intervals containing zero.",
+   "verdict": "confirmed",
+   "evidence": "Recomputed [D_fine - J_coarse, J_fine - D_coarse] from the stored runs: [3.02387, 3.02394]e-7, [7.36998, 7.37139]e-8, [1.76293, 1.77099]e-8 (ratios 4.10, 4.17); space [1.99137, 1.99149]e-7, [5.35396, 5.35485]e-8, [2.09204, 2.09266]e-8 (ratios 3.72, 2.56); diffuse ratios 4.29, 4.04 and 3.94, 3.92. With the stored NK brackets, 6 of the 10 intervals contain zero."
+  },
+  {
+   "claim": "Refinement runs (M = 127, 255, 511; N = 32, 128, 256) are Solved with brackets 5.7e-10 to 4.7e-8.",
+   "verdict": "confirmed",
+   "evidence": "Brackets recomputed in extended precision from the stored path and psi of every run match the stored values. The runs were not re-executed, so times and memory are not verified."
+  },
+  {
+   "claim": "Clipping and rescaling change the path by less than 1e-15.",
+   "verdict": "refuted",
+   "evidence": "The mass deviation of the raw Clarabel densities reaches 5e-15 (-d_x peaked) and 9e-15 (-d_x diffuse), so the rescaling factor differs from 1 by up to 9e-15, not below 1e-15. This has no effect on any value."
+  },
+  {
+   "claim": "Without nu >= 0 the minimizers have negative densities down to -4.5e-3, -1.7e-2, -1.3e-3, -4.6e-2 and values lower by 1.1e-7, 6.3e-7, 7.6e-8, 1.5e-4.",
+   "verdict": "confirmed",
+   "evidence": "From the stored relaxed records: min nu -4.49e-3, -1.69e-2, -1.27e-3, -4.62e-2. The value differences, computed from G_clarabel (relaxed) against J (nonneg), are 1.07e-7, 6.3e-7, 7.6e-8 and 1.51e-4. These relaxed values are uncertified Clarabel primal objectives (see issues)."
+  }
+ ],
+ "issues": [
+  {
+   "severity": "minor",
+   "description": "The certificate section presents the seed as z^j = -mu^j/omega^j = -kappa^j. That holds only at an exact KKT point. At Clarabel's computed point, z differs from -mu/omega by up to 5.3e-2 relative near vacuum, and the paper's own seed -kappa built from Clarabel's primal path gives brackets of 1.1e-5 to 2.6e-2 instead of 1.6e-10 to 1.6e-8. A reader could conclude that the paper's kappa seed would certify Clarabel's path equally well; it does not.",
+   "fix": "State that the seed is Clarabel's equality multiplier z_eq, which coincides with -kappa only at exact optimality. Report the -kappa bracket alongside it, for example in geodesic_clarabel.analyse."
+  },
+  {
+   "severity": "minor",
+   "description": "The --relaxed run records (results/geodesic_runs/*_relaxed.json) and the make_geodesic_tables.py printout (line 152, the relaxed key) report D_hard, J_reference and bracket_rel. For the relaxed problem these mean nothing: D is the dual bound of the nonnegative problem (for -d_x box, D = 6.50343e-2 exceeds the relaxed optimum 6.50266e-2), and J_reference is the value of the clipped, renormalized path. The summary's own relaxed claims correctly use G_clarabel, but the stored brackets (2.8e-4 and so on) could be misread.",
+   "fix": "For nonneg=False, skip D_hard and bracket_rel, or rename them (for example D_of_nonneg_problem and J_of_clipped_path). Label G_clarabel as the uncertified relaxed value."
+  },
+  {
+   "severity": "minor",
+   "description": "Wording in the 'problem' field: 'L is the spectral operator of run_newton_benchmark_suite.spatial_symbol'. spatial_symbol returns the symbol of C = L_code^{-1} (1/(2 pi k)^2 or 1/(2 pi i k)), not of L, and with the sign opposite to the paper's C.",
+   "fix": "Write: 'spatial_symbol returns the symbol of C_code = -C_paper; hence L_code = -d_xx or d_x, the negatives of the paper's d_xx and -d_x.'"
+  },
+  {
+   "severity": "minor",
+   "description": "The verdict calls the bracket 'rigorous' without qualification. It is evaluated in double precision; only the certificate section mentions this.",
+   "fix": "Add 'up to rounding' and cite the extended-precision check: every stored J and D agrees with an 80-bit recomputation to 3e-14 relative or better, below the smallest reported bracket of 1.2e-12."
+  },
+  {
+   "severity": "minor",
+   "description": "The certified change in time, N=32 to 64, is printed as '[3.0239, 3.0239]e-7'. The identical endpoints hide the width of the interval, which is [3.02387, 3.02394]e-7.",
+   "fix": "Print six significant digits, or print the interval as center plus or minus half-width."
+  },
+  {
+   "severity": "minor",
+   "description": "The claim that rescaling changes the path by 'below 1e-15' is slightly wrong: the mass deviations of the raw iterates reach 9e-15.",
+   "fix": "Replace it with 'below 1e-14'."
+  }
+ ],
+ "overall": "The formulation is correct, and I found no critical or major issue. The derivation from def:grid-problem (a) matches build() term by term: the scaling mu = m/h with G = h dx sum tau, the epigraph tau >= mu^2/(2 omega), the SOC encoding under Clarabel's A x + s = b and s0 >= ||s1:||, the -I nonnegative block, and the C form that pairs C dnu + c 1 with unit masses (equivalent to L m = dnu because ker L = span{1}). The code's operator is the negative of the paper's, which leaves the value unchanged. Both forms handle the kernel and rank correctly. The endpoints, cushion and h = 1/N match the reference exactly.\n\nSeveral checks are independent of the agent's code:\n- A Fourier-row SOCP with the paper's sign and a different cone encoding reproduces the six values to 1.3e-10 relative or better.\n- A CVXPY model with all NM rows agrees to 9e-11 on 12 small grids.\n- J and D, rebuilt from the paper's formulas in 80-bit precision, reproduce every stored J and D to 3e-14 relative.\n- A re-run of the agent's code reproduces statuses, iterations and values exactly, including the AlmostSolved behaviour with equilibration, the static-regularization fix and the L-form numbers.\n\nBecause the bracket [D, J] rests on weak duality and on a strictly positive feasible path (min omega 2.2e-12, above the 1e-14 clamp), the six M=63, N=64 values and the refinement intervals are certified up to rounding, whatever the formulation. The remaining issues are presentational:\n- The tight bound depends on Clarabel's multipliers z, not on the identity z = -kappa; the -kappa seed gives brackets of 1e-5 to 2.6e-2.\n- The relaxed-run records carry brackets that mean nothing for the relaxed problem.\n- There are small wording and rounding slips.\n\nTimings and memory are outside this lens; my re-runs were 20 to 35% slower under load."
+}

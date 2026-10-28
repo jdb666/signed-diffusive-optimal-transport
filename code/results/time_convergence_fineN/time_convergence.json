@@ -1,0 +1,70 @@
+{
+  "machine": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35",
+  "torch": "2.6.0+cu124",
+  "threads": 4,
+  "parameters": {
+    "M": 63,
+    "N_list": [
+      512,
+      1024
+    ],
+    "metric": "DIFFUSIVE",
+    "cases": [
+      "diffuse"
+    ],
+    "cushion": 0.01,
+    "newton_maxit": 500,
+    "cg_maxit": 600,
+    "gtol_normalized": 1e-06,
+    "gamma_reference": 64,
+    "dual_maxit": 1500,
+    "threads": 4,
+    "output_dir": "../results/time_convergence_fineN"
+  },
+  "results": [
+    {
+      "gtol_normalized": 1e-06,
+      "gamma_max": 8000000000000.0,
+      "capped": true,
+      "gradient_normalized": 4.955879330189556e-06,
+      "metric": "DIFFUSIVE",
+      "case": "diffuse",
+      "M": 63,
+      "N": 512,
+      "h": 0.001953125,
+      "lower_bound": 6.286907587862523e-05,
+      "upper_bound": 6.321217068532044e-05,
+      "relative_gap": 0.005427670066943165,
+      "gradient_inf": 1.5364209232978535e-10,
+      "outer_iterations": 500,
+      "exact_steps": 4,
+      "operator_products": 300004,
+      "primal_seconds": 306.36921206791885,
+      "dual_seconds": 64.37186781398486,
+      "interior_minimum": 0.0016171791485048636,
+      "wall_seconds": 370.7450280080084
+    },
+    {
+      "gtol_normalized": 1e-06,
+      "gamma_max": 16000000000000.0,
+      "capped": true,
+      "gradient_normalized": 8.903785936632677e-05,
+      "metric": "DIFFUSIVE",
+      "case": "diffuse",
+      "M": 63,
+      "N": 1024,
+      "h": 0.0009765625,
+      "lower_bound": 6.138861509431827e-05,
+      "upper_bound": 6.321372877936783e-05,
+      "relative_gap": 0.028872109275813806,
+      "gradient_inf": 1.3801751513877537e-09,
+      "outer_iterations": 500,
+      "exact_steps": 2,
+      "operator_products": 299360,
+      "primal_seconds": 421.1936991439434,
+      "dual_seconds": 98.79864188400097,
+      "interior_minimum": 0.004655257108779152,
+      "wall_seconds": 519.9960133610293
+    }
+  ]
+}

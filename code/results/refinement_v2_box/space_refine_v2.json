@@ -1,0 +1,62 @@
+[
+ {
+  "M": 31,
+  "case": "creneau",
+  "upper": 0.001672632077309294,
+  "lower": 0.0016725666635672536,
+  "relative_gap": 3.910826710060931e-05,
+  "gradient_inf": 8.734942122586195e-09,
+  "outer": 500,
+  "exact_steps": 4,
+  "capped": true,
+  "interior_minimum": 1.7674156325053822e-06,
+  "primal_seconds": 165.29036474705208,
+  "dual_seconds": 19.96115342702251,
+  "wall_seconds": 185.9794569015503
+ },
+ {
+  "M": 63,
+  "case": "creneau",
+  "upper": 0.0016804460396513243,
+  "lower": 0.0016803486060016186,
+  "relative_gap": 5.798082616558676e-05,
+  "gradient_inf": 2.229216333809207e-09,
+  "outer": 500,
+  "exact_steps": 2,
+  "capped": true,
+  "interior_minimum": 5.726143726652225e-07,
+  "primal_seconds": 113.11166766402312,
+  "dual_seconds": 20.670781934051774,
+  "wall_seconds": 134.6232624053955
+ },
+ {
+  "M": 127,
+  "case": "creneau",
+  "upper": 0.0016955485802828546,
+  "lower": 0.001695458821067422,
+  "relative_gap": 5.2938156108583695e-05,
+  "gradient_inf": 2.0919694572581864e-09,
+  "outer": 500,
+  "exact_steps": 3,
+  "capped": true,
+  "interior_minimum": 1.3532772766536765e-06,
+  "primal_seconds": 310.2008660599822,
+  "dual_seconds": 38.005321015953086,
+  "wall_seconds": 350.0679986476898
+ },
+ {
+  "M": 255,
+  "case": "creneau",
+  "upper": 0.0016875417389914944,
+  "lower": 0.001687464506962084,
+  "relative_gap": 4.576599655343468e-05,
+  "gradient_inf": 1.2433763584837893e-09,
+  "outer": 500,
+  "exact_steps": 0,
+  "capped": true,
+  "interior_minimum": 1.9143484489420294e-06,
+  "primal_seconds": 191.93223680509254,
+  "dual_seconds": 49.58157061203383,
+  "wall_seconds": 243.3232798576355
+ }
+]

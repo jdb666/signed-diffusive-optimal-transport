@@ -1,0 +1,218 @@
+[
+  {
+    "case": "peaked",
+    "M": 15,
+    "N": 16,
+    "beta": 10000.0,
+    "b": 1.0,
+    "legacy": false,
+    "iterations": 3933,
+    "seconds": 2.0401153169805184,
+    "residual": 9.95736489950352e-13,
+    "action": 0.0015339870998748353,
+    "zeros": 4,
+    "prox_checks": {
+      "calls": 3952,
+      "max_iterations": 9,
+      "max_scalar_residual": 1.8804532583849287e-13,
+      "max_scalar_residual_norm": 3.916027627895247e-13,
+      "max_tolerance_ratio": 0.9995886350196321,
+      "failures": 0
+    },
+    "rho_analytic": 0.9941444462606261,
+    "fixed_dimensions": [
+      0,
+      0,
+      0
+    ],
+    "fixed_residual": 0.0,
+    "observed_fits": [
+      0.9940811687745178,
+      0.9940807305978916,
+      0.9940783336355952
+    ],
+    "finite_differences": [
+      {
+        "epsilon": 1e-05,
+        "relative_frobenius_error": 1.8008665203050112e-11,
+        "rho_quotient": 0.9941444462598769
+      },
+      {
+        "epsilon": 1e-07,
+        "relative_frobenius_error": 1.222514766083785e-09,
+        "rho_quotient": 0.9941444456702675
+      },
+      {
+        "epsilon": 1e-09,
+        "relative_frobenius_error": 1.0835912403756635e-07,
+        "rho_quotient": 0.9941445185180746
+      }
+    ],
+    "minimum_nodal_input_margin": 0.0037401053708478573,
+    "minimum_action_branch_margin": 0.021805562683252525,
+    "projector_defect": 9.244775160277751e-14,
+    "eigenvalues_removed_by_old_cutoff": 0
+  },
+  {
+    "case": "peaked",
+    "M": 15,
+    "N": 16,
+    "beta": 10000.0,
+    "b": 10.0,
+    "legacy": false,
+    "iterations": 2793,
+    "seconds": 1.5615076359827071,
+    "residual": 9.926270599169495e-13,
+    "action": 0.0015339870998748357,
+    "zeros": 4,
+    "prox_checks": {
+      "calls": 2812,
+      "max_iterations": 8,
+      "max_scalar_residual": 1.415586398101354e-13,
+      "max_scalar_residual_norm": 2.866647363448602e-13,
+      "max_tolerance_ratio": 0.9967869281816998,
+      "failures": 0
+    },
+    "rho_analytic": 0.9919838296996952,
+    "fixed_dimensions": [
+      0,
+      0,
+      0
+    ],
+    "fixed_residual": 0.0,
+    "observed_fits": [
+      0.9919759240972901,
+      0.9919739459963118,
+      0.9919739271722968
+    ],
+    "finite_differences": [
+      {
+        "epsilon": 1e-05,
+        "relative_frobenius_error": 1.663441270417345e-11,
+        "rho_quotient": 0.99198382969956
+      },
+      {
+        "epsilon": 1e-07,
+        "relative_frobenius_error": 1.6867035995359913e-09,
+        "rho_quotient": 0.991983829707469
+      },
+      {
+        "epsilon": 1e-09,
+        "relative_frobenius_error": 1.3951331828784578e-07,
+        "rho_quotient": 0.9919838302945658
+      }
+    ],
+    "minimum_nodal_input_margin": 0.03144686837043575,
+    "minimum_action_branch_margin": 0.021777090700180968,
+    "projector_defect": 9.244775160277751e-14,
+    "eigenvalues_removed_by_old_cutoff": 0
+  },
+  {
+    "case": "peaked",
+    "M": 15,
+    "N": 16,
+    "beta": 1000000.0,
+    "b": 0.1,
+    "legacy": false,
+    "iterations": 1289,
+    "seconds": 0.8428601720370352,
+    "residual": 9.97069120945768e-13,
+    "action": 0.001533987099874835,
+    "zeros": 4,
+    "prox_checks": {
+      "calls": 1308,
+      "max_iterations": 11,
+      "max_scalar_residual": 3.4103275758923246e-13,
+      "max_scalar_residual_norm": 5.614734284008039e-13,
+      "max_tolerance_ratio": 0.9995243574213691,
+      "failures": 0
+    },
+    "rho_analytic": 0.9818061746815429,
+    "fixed_dimensions": [
+      0,
+      0,
+      0
+    ],
+    "fixed_residual": 0.0,
+    "observed_fits": [
+      0.9811644953521991,
+      0.9811644953521991,
+      0.9811644953521991
+    ],
+    "finite_differences": [
+      {
+        "epsilon": 1e-05,
+        "relative_frobenius_error": 8.99476830925534e-11,
+        "rho_quotient": 0.981806174655127
+      },
+      {
+        "epsilon": 1e-07,
+        "relative_frobenius_error": 3.6151605120239978e-09,
+        "rho_quotient": 0.981806172769658
+      },
+      {
+        "epsilon": 1e-09,
+        "relative_frobenius_error": 2.9204439458762944e-07,
+        "rho_quotient": 0.9818062066198022
+      }
+    ],
+    "minimum_nodal_input_margin": 0.031446868371404216,
+    "minimum_action_branch_margin": 0.07157241920153924,
+    "projector_defect": 9.490572532259267e-13,
+    "eigenvalues_removed_by_old_cutoff": 0
+  },
+  {
+    "case": "peaked",
+    "M": 15,
+    "N": 16,
+    "beta": 1000000.0,
+    "b": 1.0,
+    "legacy": false,
+    "iterations": 5746,
+    "seconds": 4.031542206997983,
+    "residual": 9.99322222563011e-13,
+    "action": 0.0015339870998748437,
+    "zeros": 4,
+    "prox_checks": {
+      "calls": 5765,
+      "max_iterations": 11,
+      "max_scalar_residual": 3.730349362740526e-13,
+      "max_scalar_residual_norm": 6.832366615348251e-13,
+      "max_tolerance_ratio": 0.9997250862717271,
+      "failures": 0
+    },
+    "rho_analytic": 0.9962664419779343,
+    "fixed_dimensions": [
+      0,
+      0,
+      0
+    ],
+    "fixed_residual": 0.0,
+    "observed_fits": [
+      0.9962637819541296,
+      0.9962624536783846,
+      0.9962550803414224
+    ],
+    "finite_differences": [
+      {
+        "epsilon": 1e-05,
+        "relative_frobenius_error": 5.141032044177032e-11,
+        "rho_quotient": 0.9962664419778962
+      },
+      {
+        "epsilon": 1e-07,
+        "relative_frobenius_error": 4.988187753461965e-09,
+        "rho_quotient": 0.9962664419714073
+      },
+      {
+        "epsilon": 1e-09,
+        "relative_frobenius_error": 3.8874194624304747e-07,
+        "rho_quotient": 0.9962664390605264
+      }
+    ],
+    "minimum_nodal_input_margin": 0.03144686837053848,
+    "minimum_action_branch_margin": 0.06967119944603209,
+    "projector_defect": 9.490572532259267e-13,
+    "eigenvalues_removed_by_old_cutoff": 0
+  }
+]

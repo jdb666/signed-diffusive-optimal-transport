@@ -1,0 +1,18 @@
+{
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "numpy": "2.2.6",
+  "scipy": "1.15.3",
+  "clarabel": "0.11.1",
+  "mpmath": "1.3.0",
+  "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35",
+  "processor": "x86_64",
+  "argv": [
+    "merged-evidence/run_geodesic_refinement.py"
+  ],
+  "kernels": {
+    "geodesic_clarabel.py": "f16429f558d79bf38deafe76818cb577519c12bdf9c9d1e31c8f4bf4ebaf481f",
+    "geodesic_interval.py": "73ee72c442bb43efd642d8b0a86f8b0ce02f3106b488d772300da9df9e7ce8c9"
+  },
+  "operator": "Paper L has symbol -(2*pi*k)^2. Conic code uses inverse of -L; interval evaluation uses exact pi.",
+  "endpoints": "Binary64 analytic samples, subsequently interpreted with exact unit-mean normalization."
+}

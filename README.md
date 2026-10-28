@@ -1,53 +1,62 @@
-# Signed Diffusive Optimal Transport: Discrete Geodesics and Gradient Flows
+# Signed diffusive optimal transport: geodesics and entropic evolution
 
 Aymeric Baradat, Jean-David Benamou, François-Xavier Vialard.
 
-The manuscript and the code that produces every number and figure in it.
-
-The metric is the diffusive transport distance of Matthes, Rott and Schlichting:
-the continuity equation is `d_t rho = d_xx m`, the flux is `-d_x m`, and with
-`m = rho kappa` the field `kappa` is a signed diffusion coefficient. The paper
-discretizes the corresponding action in time and space, proves Γ-convergence of
-the time-discrete functional, and solves the discrete problems with a
-global–local Newton–Krylov method in exponential coordinates, each run bracketed
-by a dual certificate.
+The manuscript *Metric applications of signed diffusive transport distance: geodesics and entropic
+evolution* (26 October 2026), its numerical evidence, the two interactive notebooks and the solver
+code. Everything needed to build the manuscript, run the notebooks and rerun the evidence scripts is
+in this directory.
 
 ## Layout
 
-| | |
+| path | content |
 |---|---|
-| `paper/` | the LaTeX sources, the figures and `Main.pdf` |
-| `paper/v2/` | the self-contained v2 draft (`V2.tex`, `V2.pdf`), its round-1 review, and two notes: `dr_note/` (why Douglas–Rachford is slow on diffusive geodesics) and `jko_ipm_note/` (the JKO steps with an interior-point method, Clarabel) |
-| `code/` | the solver, the drivers and the two notebooks |
+| `paper/merged.tex`, `paper/merged.pdf` | the manuscript |
+| `paper/dr-ipm-evidence/` | evidence of Part A (Douglas–Rachford and interior-point solvers): scripts, figures, data, verification records |
+| `paper/merged-evidence/` | evidence of Part C (time refinement of geodesics and of modified JKO flows) and the proof sources of Part B |
+| `paper/numerical_part_dr_ipm.*`, `paper/numerical_part_rewrite.*` | the earlier numerical reports: DR and IPM (65 pages); with Newton–Krylov (61 pages) |
+| `paper/PUBLIC` | a link to `code/`, used by the evidence scripts |
+| `notebooks/` | the interactive notebooks `OT-GEODESIC.ipynb` (geodesics) and `OT-JKO.ipynb` (entropic JKO steps) |
+| `code/notebook/` | DR and Newton–Krylov solvers, drivers, `paper_notebook_tools.py` (panel, plots, movies), the earlier study notebooks |
+| `code/ipm_clarabel/` | the conic interior-point solvers (Clarabel) and their independent checks |
+| `code/results/`, `code/ipm_clarabel/results/` | saved runs, read by the notebooks and by the evidence scripts |
+| `code/CONVENTIONS.md` | the grid, mass, action and Fourier conventions of the code |
+| `AGENTS.md`, `CLAUDE.md` | instructions for AI assistants (Codex reads `AGENTS.md`, Claude Code reads `CLAUDE.md`) |
+| `RESEARCH_CONTEXT.md` | the dated record of the research decisions, runs and checks |
+| `writing-rules.md` | the author's writing rules |
 
-## The paper
+## Build the manuscript
 
 ```bash
 cd paper
-latexmk -pdf Main.tex
+latexmk -pdf -interaction=nonstopmode merged.tex
 ```
 
-`Main.pdf` is committed, so the build is only needed after an edit.
+pdfLaTeX with standard packages; the bibliography is in the source. The manuscript reads six figures
+from the two evidence folders; all other plots are drawn by pgfplots from coordinates in the source.
 
-## The code
+## Run the notebooks
 
 ```bash
-cd code
-python3 -m pip install -r requirements.txt
-jupyter notebook OT-GEODESIC.ipynb     # the six geodesic problems, about 3 min
-jupyter notebook OT-JKO.ipynb          # the four DLSS flows, about 5 min
+python3 -m pip install -r code/notebook/requirements.txt
+cd notebooks
+python3 -m jupyter lab OT-GEODESIC.ipynb OT-JKO.ipynb
 ```
 
-The same computations without a notebook:
+Run All. Each notebook displays a saved run and starts no solve; its panel computes new solves and
+writes movies of the density, its logarithm and the signed diffusivity. `notebooks/README.md`
+describes the panel. mp4 movies need the `ffmpeg` program.
 
-```bash
-python3 run_newton_benchmark_suite.py --M 63 --N 64
-python3 run_jko_sweep.py
-```
+## Rerun the evidence
 
-Both notebooks write their paths, flows and figures to `results/`. Appendix A of
-the paper says which table or figure comes from which cell or command, what the
-options change, and how to read a run. `code/README.md` lists the files.
+`paper/dr-ipm-evidence/README.txt` and `paper/merged-evidence/README.txt` give the commands, the
+software versions and the checks of each study. The scripts find the solver code through the link
+`paper/PUBLIC`.
 
-Requirements: Python 3.10, PyTorch (CPU is enough), NumPy, Matplotlib, Jupyter.
-The reported runs use four threads and double precision throughout.
+## Origin
+
+Assembled on 28 October 2026 from the working folders `antidiffusive-paper/numerical-rewrite`
+(manuscript and evidence) and `antidiffusive-optimal-transport/PUBLIC` (code, notebooks, saved runs).
+The v2 draft, the executed copies of the earlier certified notebooks and the compilation bundle
+`merged-bundle.zip` are not included. Earlier commits of this repository hold the September
+versions of the paper (`paper/Main.tex`) and of the v2 draft.

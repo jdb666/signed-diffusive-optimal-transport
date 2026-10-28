@@ -1,0 +1,52 @@
+{
+ "machine": "i9-13950HX (8 P-cores = cpus 0-15 with HT, 16 E-cores = cpus 16-31), governor powersave; two other verification jobs running during these checks",
+ "pinning_test_diffusive_peaked_M63_N64_qdldl1": {
+  "P_core_cpu4": [
+   0.97,
+   0.961,
+   0.969
+  ],
+  "P_core_cpu14": [
+   1.012,
+   1.009,
+   1.004
+  ],
+  "E_core_cpu20": [
+   1.758,
+   1.764,
+   1.756
+  ],
+  "agent_stored": [
+   0.792,
+   0.791
+  ]
+ },
+ "nk_rerun_diffusive_peaked_M63_N64_4threads": {
+  "primal_seconds": 13.98,
+  "dual_seconds": 5.18,
+  "bracket": [
+   0.00153371295,
+   0.00153385053
+  ],
+  "stored_primal": 12.66,
+  "stored_dual": 4.89,
+  "note": "run_newton_benchmark_suite.py --metrics DIFFUSIVE --cases peaked --threads 4 --proximal-maxit 0; the JSON write failed afterwards (Tensor not serializable with proximal-maxit 0), numbers from the log"
+ },
+ "M1023": {
+  "status": "Solved",
+  "iterations": 21,
+  "wall": 326.90844954099157,
+  "setup": 40.313656799000455,
+  "cpu": 1429.041382121,
+  "build": 4.468018441984896,
+  "peak_rss_mb_time_v": 16289.8984375,
+  "nnzL": 291403910,
+  "J": 0.0015341246541015303,
+  "D": 0.00153412464092564,
+  "bracket": 8.588539561052726e-09,
+  "change_511_to_1023": [
+   4.421365894062557e-09,
+   4.439842278113754e-09
+  ]
+ }
+}

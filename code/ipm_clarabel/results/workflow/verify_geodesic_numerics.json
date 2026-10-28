@@ -1,0 +1,143 @@
+{
+ "lens": "NUMERICAL CLAIMS AND ROBUSTNESS (Clarabel IPM for the grid geodesic problem)",
+ "claims_checked": [
+  {
+   "claim": "The six M=63, N=64 problems reach status Solved at tol 1e-10 in 18, 19, 20, 14, 17 and 13 iterations (qdldl, 1 thread).",
+   "verdict": "confirmed",
+   "evidence": "Reran all six with verify_geodesic_numerics.py six, two solves per problem, the first as warm-up. Statuses, iteration counts, J and D came out bit-identical to results/geodesic_runs/*_qdldl1_C.json (relative differences exactly 0.0). Output in results/verify_geodesic_six.json."
+  },
+  {
+   "claim": "Wall times 0.79, 0.82, 0.83, 0.61, 0.72, 0.59 s on one thread.",
+   "verdict": "uncertain",
+   "evidence": "Unpinned reruns took 1.02, 1.05, 1.08, 0.81, 0.96 and 0.74 s, which is 25-35% slower. process_time equals wall time, so the solve really is single-threaded. The CPU is a hybrid i9-13950HX (P-cores are cpus 0-15, E-cores 16-31, governor powersave). Pinned with taskset, diffusive peaked took 0.97 and 1.01 s on two P-cores and 1.76 s on an E-core (results/verify_geodesic_pin_cpu*.json). Two other heavy verification jobs were running. Sub-second times therefore vary by up to 2.2x depending on core placement, and the quoted two-digit times are not reproducible as stated. The order of magnitude is."
+  },
+  {
+   "claim": "Clarabel values J = 1.5338466089e-3, 1.6804447685e-3, 6.3211324886e-5, 8.5959395432e-2, 6.5036421766e-2, 3.5312976378e-3, with relative brackets 3.2e-9, 5.1e-9, 1.6e-8, 1.6e-10, 2.0e-10, 9.6e-10.",
+   "verdict": "confirmed",
+   "evidence": "Reproduced exactly. I also wrote my own long-double code for J (dense C, optimal constant per cell, no clamping) and for D (my own Lagrangian derivation, chi = C^T psi). It agrees with the reference float64 J to <= 2.2e-16 relative and D to <= 1.8e-14 relative. The long-double brackets are 3.19e-9, 5.06e-9, 1.65e-8, 1.57e-10, 2.03e-10, 9.55e-10."
+  },
+  {
+   "claim": "The reported lower bound D is rigorous: weak duality holds for any multiplier, so neither cone multipliers nor exact dual feasibility are needed. Clarabel's obj_val_dual is not used as the bound.",
+   "verdict": "confirmed",
+   "evidence": "I derived it myself. Minimizing over m gives -(dx h/2)<omega, psi^2>, with the same value 0 when omega = 0 (perspective). Minimizing over nu >= 0 of unit mass gives min_i r_i. This is exactly proximal_dr_scaled.certify with an empty schedule, and it bounds G_* for every mean-free psi. The 'lower_bound' fields equal D_hard, not obj_dual. Perturbing the seed (psi*(1+1e-3 noise)) always lowers D, for example 1.4958e-3 against 1.5338e-3. The largest term entering D is <= 1.7x the value, so there is no cancellation, and the long double confirms rounding <= 2e-14. It is not interval arithmetic, but the rounding is 4 orders below the smallest reported bracket."
+  },
+  {
+   "claim": "Clarabel's obj_val_dual at tol 1e-10 lies below the rigorous D of the 1e-12 run.",
+   "verdict": "confirmed",
+   "evidence": "Diffusive peaked: obj_dual = 1.5338466060e-3, against D(1e-12) = 1.533846608712e-3, below by 1.7e-9 relative. The agent correctly calls this a coincidence and does not use it as a bound."
+  },
+  {
+   "claim": "With the default Ruiz equilibration, diffusive peaked/box/diffuse end AlmostSolved with brackets 2.1e-4, 1.2e-4, 3.9e-4.",
+   "verdict": "confirmed",
+   "evidence": "Rerun: AlmostSolved after 14, 14 and 15 iterations, brackets 2.07e-4, 1.15e-4, 3.91e-4, min nu still 2.3e-4, 5.1e-5, 8.6e-4. The -d_x cases are Solved. Output in results/verify_geodesic_six_equil.json."
+  },
+  {
+   "claim": "At tol 1e-12, five problems are Solved and -d_x peaked is AlmostSolved. Brackets 2.0e-11, 5.4e-11, 3.2e-10, 1.2e-12, 4.0e-12, 3.6e-11.",
+   "verdict": "confirmed",
+   "evidence": "Bit-identical rerun (20, 21, 21, 17, 18, 14 iterations). The long-double brackets are the same to the digits shown (results/verify_geodesic_six_tol1e-12.json)."
+  },
+  {
+   "claim": "Clarabel's [D, J] lies inside the paper's bracket in all six cases. NK is above the Clarabel value by 2.55e-6, 3.75e-6, 9.05e-5, 3.3e-9, 2.29e-4, 2.0e-8. The brackets are 2.8e4 to 5.5e7 times smaller.",
+   "verdict": "confirmed",
+   "evidence": "inside_paper_bracket is true in all six cases against newton_suite/summary.json, which equals tab:newton in s7_numerics.tex. nk_minus_J_rel = 2.554e-6, 3.754e-6, 9.054e-5, 3.34e-9, 2.290e-4, 2.04e-8. The bracket ratios recomputed to 2.8e4, 7.9e4, 1.5e5, 1.5e5, 5.4e7, 6.7e4."
+  },
+  {
+   "claim": "The paper's certificate and the Clarabel bound are compared fairly.",
+   "verdict": "confirmed",
+   "evidence": "Both evaluate the same hard dual function D for the same discrete problem (same symbol, endpoints and cushion). J reproduces the stored NK values exactly on the NK paths. Only the seed differs: L-BFGS on smoothed duals from the NK momenta, against the IPM equality multipliers. Both are rigorous brackets of the same G_*."
+  },
+  {
+   "claim": "Scaling points: M=127, N=64 takes 5.18 s; M=63, N=256 takes 3.51 s (peaked) and 4.13 s (diffuse). The values are as reported.",
+   "verdict": "confirmed",
+   "evidence": "Rerun times 5.36/5.35 s, 4.07/4.08 s and 4.91 s, within 4-19%. J, D, iterations (18, 18, 22), nnzL (3.69e6, 3.81e6) and peak RSS (702, 739 MB) all match. The certified change for N 128->256, [1.7629, 1.7710]e-8, is recomputed from the rerun D and J."
+  },
+  {
+   "claim": "The iteration count does not grow with the grid.",
+   "verdict": "confirmed",
+   "evidence": "Stress runs: N=512 Solved in 19 iterations (9.3 s, 1.05 GB), N=1024 Solved in 20 iterations (19.6 s, 1.6 GB), M=1023 Solved in 21 iterations. At fixed tol 1e-10 the bracket does grow with N: 3.2e-9 at N=64, 4.7e-8 at 256, 5.6e-8 at 512, 6.2e-8 at 1024."
+  },
+  {
+   "claim": "M=1023 would take about 30 min with qdldl and about 15 GB (extrapolation, not run).",
+   "verdict": "uncertain",
+   "evidence": "I ran M=1023, N=64, diffusive peaked with faer on 12 threads. Solved in 21 iterations, wall 327 s (setup 40 s, build 4.5 s), CPU 1429 s (only 4.3 cores used on average), peak RSS 16.7 GB, nnzL 2.91e8, bracket 8.6e-9. The memory estimate holds within 11%. The qdldl time was not checked. The certified change from M=511 to 1023 is [4.421, 4.440]e-9, so the successive ratio is 4.7 (results/verify_geodesic_stress_M1023_faer12.json, verify_geodesic_summary.json)."
+  },
+  {
+   "claim": "The NK reference times (tab:newton, 4 threads) are a fair basis of comparison.",
+   "verdict": "confirmed",
+   "evidence": "I reran run_newton_benchmark_suite.py on diffusive peaked with 4 threads during this session. Primal 13.98 s and certificate 5.18 s, against 12.66 and 4.89 stored. The bracket is identical, [1.53371295e-3, 1.53385053e-3]. Same machine, about 10% drift. Against today's Clarabel time (about 1.0 s) the speed-up is about 19x, consistent with the claim. The thread counts differ (NK 4 or 8, Clarabel 1), which favours NK."
+  },
+  {
+   "claim": "At M=63 Clarabel is faster than both NK and DR-S.",
+   "verdict": "uncertain",
+   "evidence": "This holds at matched accuracy or with certificates included. It does not hold for reaching the NK value: dr_vs_nk.json gives DR-S times to the NK value of 0.23, 0.45, 0.22 and 0.15 s in four cases, below Clarabel's 0.6-0.8 s (1.0 s today). The agent lists these numbers, but its summary sentence overstates the result."
+  },
+  {
+   "claim": "Dropping nu >= 0 gives negative densities down to -4.6e-2, and the value is lower by 1.5e-4 (-d_x box) and 6.3e-7 (d_xx box).",
+   "verdict": "confirmed",
+   "evidence": "Rerun: w2 creneau min nu -4.622e-2, (J-G_relaxed)/J = 1.51e-4. Diffusive creneau min nu -1.689e-2, 6.29e-7. G_relaxed matches the stored value exactly."
+  },
+  {
+   "claim": "Every Clarabel path, clipped at 0 and rescaled, is a feasible path whose reference J is a rigorous upper bound. The clip changes it by less than 1e-15.",
+   "verdict": "refuted",
+   "evidence": "This holds for the six reported cases, which have no negative densities (min nu 1.5e-11 to 3.9e-2, clip change 6e-15). It breaks under more vacuum: -d_x box with cushion 1e-4, 1e-6 or 0. Clarabel's x then has negative densities (-2.9e-10, -5.3e-11, -1.0e-7). The clip creates 18, 42 and 74 midpoints with omega = 0 and nonzero momentum, so the true value of the clipped path is +inf. reduced_action clamps omega at 1e-14 and returns a finite number that is not the value of any feasible pair. The brackets become 6.2e-8, 4.7e-8 and 0.90, against 3.6e-9, 7.8e-10 and 3.1e-5 with a strictly positive path built from Clarabel's slack (results/verify_geodesic_vacuum.json)."
+  },
+  {
+   "claim": "Tighter tolerances still give tight brackets.",
+   "verdict": "confirmed",
+   "evidence": "Stress at tol 1e-13 and 1e-14 on d_xx diffuse, d_xx box and -d_x box. Status AlmostSolved in all cases but one (d_xx diffuse at 1e-13 is Solved), in 19-23 iterations. The rigorous brackets are still 4.4e-11, 1.4e-12 and 4.0e-12, so it degrades gracefully. The d_xx cases also stay Solved with exact vacuum (cushion 0), brackets 1.3e-9 and 5.9e-9."
+  },
+  {
+   "claim": "At a KKT point the equality multipliers are z = -kappa = -mu/omega.",
+   "verdict": "uncertain",
+   "evidence": "Numerically this holds only approximately: max|psi + kappa| (centered) is 2.1e-3 of max|psi| = 0.15 for d_xx peaked, and 4.1e-2 of 0.78 for -d_x box, the error sitting in the near-vacuum points. It is irrelevant to the validity of D, which holds for any psi."
+  },
+  {
+   "claim": "CVXPY cross-check: values agree to 7.8e-14 to 5.0e-9 on 12 small instances.",
+   "verdict": "uncertain",
+   "evidence": "Not rerun. crosscheck_cvxpy.py hands the CVXPY model to Clarabel again (cp.CLARABEL), so it checks the formulation but not the solver. My long-double J and D are a solver-independent check of the M=63 values."
+  }
+ ],
+ "issues": [
+  {
+   "severity": "major",
+   "description": "The rigorous upper bound is not robust to vacuum. gc.feasible_path clips Clarabel's x at 0, but Clarabel's x can have small negative densities, because nu >= 0 holds only through the slack s up to the primal residual. Clipping then creates midpoints with omega = 0 and nonzero momentum, where the true value is +inf. proximal_dr_scaled.reduced_action hides this by clamping omega at 1e-14. On -d_x box with cushion 1e-4 or 1e-6 the 'rigorous' J is the value of no feasible pair, and the bracket is 6.2e-8 or 4.7e-8 instead of 3.6e-9 or 7.8e-10. With cushion 0 the bracket is 0.90. The six reported cases are not affected (no negative densities).",
+   "fix": "Build the upper-bound path from Clarabel's slack of the cone nu >= 0. It lies strictly inside the cone, so it is strictly positive; rescale it to unit mass (verify_geodesic_numerics.slack_path). Evaluate J without the clamp, and assert min omega > 0, or report J = +inf. A fallback is to mix with the uniform density, (1-eps) max(nu,0) + eps for eps in 1e-12..1e-8, and keep the smallest J. With the slack path the brackets are 3.6e-9, 7.8e-10 and 3.1e-5."
+  },
+  {
+   "severity": "minor",
+   "description": "Extreme vacuum degrades the IPM itself on -d_x box. With cushion 0 (exact zeros in the endpoints) Clarabel ends AlmostSolved after 30 iterations, with x densities down to -1.0e-7. The best certified bracket is 3.1e-5, against 2e-10 at cushion 1e-2. The diffusive pairs stay Solved with exact vacuum. The summary says nothing about this regime.",
+   "fix": "Add this case to the caveats. Report the bracket from the slack path, and try static regularization or a smaller tol_feas for this case before claiming robustness to vacuum."
+  },
+  {
+   "severity": "minor",
+   "description": "The timings are not controlled on a hybrid CPU (i9-13950HX, 8 P-cores and 16 E-cores, governor powersave). Single-thread times vary by 2.2x with core placement (0.97 s on a P-core, 1.76 s on an E-core). Unpinned reruns were 25-35% slower than the reported 0.59-0.83 s. The '12 threads' faer runs mix P- and E-cores, and at M=1023 they used only 4.3 cores on average.",
+   "fix": "Pin runs with taskset to P-cores, for example -c 0,2,4,... for physical cores. Report the median of at least 3 runs and the core type. Quote sub-second times with about +-30%. Report the CPU-time to wall-time ratio for the multithreaded runs."
+  },
+  {
+   "severity": "minor",
+   "description": "The reference times for NK and DR-S come from earlier sessions, with 4 or 8 torch threads, while Clarabel runs on 1 thread, under different load. My NK rerun is within 10% (13.98+5.18 s against 12.66+4.89 s), so the factor-15-20 conclusions hold. The near-ties do not: M=255, where DR-S plus its certificate takes 42 s against 37 s for Clarabel, and the faer/qdldl crossover.",
+   "fix": "Rerun the references in the same session with matched thread counts, pinned, before stating near-tie comparisons. Otherwise present the M=255 comparison as 'comparable'."
+  },
+  {
+   "severity": "minor",
+   "description": "'At this size Clarabel is faster than both' overstates the result. DR-S reaches the NK value in 0.15-0.45 s in four of the six cases, faster than Clarabel's 0.6-1.1 s. Clarabel is faster only at matched accuracy, or when certificates are included.",
+   "fix": "Rephrase: 'Clarabel reaches a 1e-9 certified bracket faster than NK or DR-S reach their 1e-5 to 1e-2 certified brackets. DR-S reaches the (less accurate) NK value sooner in four cases.'"
+  },
+  {
+   "severity": "minor",
+   "description": "The CVXPY cross-check runs Clarabel again as its backend, so it does not test the solver independently, only the formulation.",
+   "fix": "Cross-check with a different conic solver (SCS at high accuracy, ECOS or MOSEK), or say explicitly that the independent evidence is the bracket [D, J]. The bracket is self-certifying, and verify_geodesic_numerics.py recomputes it in long double."
+  },
+  {
+   "severity": "minor",
+   "description": "The bracket at fixed tol 1e-10 grows with N: 3.2e-9 at N=64, 4.7e-8 at 256, 6.2e-8 at 1024. The refinement intervals at large N are therefore wider than the M=63, N=64 brackets suggest.",
+   "fix": "Scale the tolerance with the problem size (for example tol 1e-10 * 64/N), or report the bracket next to each refinement interval, which the refinement JSON already allows."
+  },
+  {
+   "severity": "minor",
+   "description": "The 'rigorous' bound uses float64 without interval arithmetic. My long-double recomputation bounds the rounding at <= 2e-14 relative, so every reported bracket stands, including 1.2e-12. The summary does not quantify the rounding error.",
+   "fix": "State the long-double check (D and J agree to <= 2e-14) or a forward error bound next to the claim of rigour."
+  }
+ ],
+ "overall": "The numerical claims reproduce. All six M=63, N=64 problems reran bit-identically: status, iterations, J and D. The 1e-12 runs, the runs with equilibration and the scaling points reproduce too. My own long-double J and D, derived independently, agree with the reference float64 values to <= 2e-14 relative.\n\nThe lower bound is mathematically valid. It is the exact Lagrangian dual function, evaluated at the IPM multipliers, not Clarabel's obj_val_dual. It is compared fairly with the paper's certificate: the same function D, the same problem, only a better seed. The NK reference reran today within 10%.\n\nStress tests:\n- N=1024: Solved in 20 iterations, 19.6 s, 1.6 GB.\n- tol 1e-13/1e-14: mostly AlmostSolved, but the brackets are still 1e-12 to 4e-11.\n- M=1023: Solved in 21 iterations, 327 s with faer, 16.7 GB, bracket 8.6e-9.\n\nWeak points:\n1. The claimed sub-second times are only reproducible within 25-35% on this hybrid CPU, and up to 2.2x with core placement.\n2. 'Faster than both' holds only at matched accuracy.\n3. The upper-bound pipeline (clip at 0, then the reference J with its omega clamp) is not rigorous when Clarabel returns slightly negative densities. This happens with more vacuum (-d_x box, cushion <= 1e-4): it gives non-feasible 'upper bounds' and brackets up to 0.90. With exact vacuum the -d_x box solve ends AlmostSolved with negative densities. A path built from Clarabel's slack fixes the bound (brackets 3.6e-9, 7.8e-10, 3.1e-5).\n\nThe six reported numbers are unaffected by point 3.\n\nScript: /home/benamou/BBD/antidiffusive-optimal-transport/PUBLIC/ipm_clarabel/verify_geodesic_numerics.py (subcommands six, one, vacuum).\nOutputs: /home/benamou/BBD/antidiffusive-optimal-transport/PUBLIC/ipm_clarabel/results/verify_geodesic_*.json and .npz, mainly verify_geodesic_six.json, verify_geodesic_six_tol1e-12.json, verify_geodesic_six_equil.json, verify_geodesic_vacuum.json, verify_geodesic_stress_*.json and verify_geodesic_summary.json."
+}

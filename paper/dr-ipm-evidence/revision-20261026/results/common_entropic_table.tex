@@ -1,0 +1,23 @@
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}rrrlrrrr@{}}
+\toprule
+$M$ & $p$ & $\varepsilon$ & Solver ($f$) & Iter. & Solve (s) & Total (s) & Gap bound\\
+\midrule
+32 & 4 & $1\cdot10^{-3}$ & DR (0.3) & 775 & 0.179 & 0.207 & $8.1\cdot10^{-10}$\\
+32 & 4 & $1\cdot10^{-3}$ & DR (1) & 300 & 0.071 & 0.082 & $9.5\cdot10^{-10}$\\
+32 & 4 & $1\cdot10^{-3}$ & DR (3) & 900 & 0.201 & 0.213 & $7.4\cdot10^{-10}$\\
+32 & 4 & $1\cdot10^{-3}$ & IPM & 11 & 0.001 & 0.011 & $6.3\cdot10^{-10}$\\
+64 & 16 & $1\cdot10^{-3}$ & DR (0.3) & 725 & 0.172 & 0.223 & $8.3\cdot10^{-10}$\\
+64 & 16 & $1\cdot10^{-3}$ & DR (1) & 350 & 0.085 & 0.118 & $8.0\cdot10^{-10}$\\
+64 & 16 & $1\cdot10^{-3}$ & DR (3) & 1025 & 0.233 & 0.267 & $9.7\cdot10^{-10}$\\
+64 & 16 & $1\cdot10^{-3}$ & IPM & 31 & 0.008 & 0.072 & $3.9\cdot10^{-11}$\\
+64 & 16 & $1\cdot10^{-6}$ & DR (0.3) & 21750 & 4.659 & 4.769 & $1.0\cdot10^{-9}$\\
+64 & 16 & $1\cdot10^{-6}$ & DR (1) & 6750 & 1.494 & 1.550 & $9.6\cdot10^{-10}$\\
+64 & 16 & $1\cdot10^{-6}$ & DR (3) & 18900 & 3.824 & 3.923 & $1.0\cdot10^{-9}$\\
+64 & 16 & $1\cdot10^{-6}$ & IPM & 30 & 0.008 & 0.072 & $7.5\cdot10^{-11}$\\
+\bottomrule
+\end{tabular}
+\caption{Common-input entropic comparison for \eqref{eq:flowdata} at $\tau=10^{-6}$. Displayed gap bounds are rounded upward. Every row has an interval optimization-gap bound at most $10^{-9}$, with mass corrections from \cref{app:mass} and the binary64 Fourier symbol specified in the archive. DR uses $\beta=1/\tau$ and $\omega=f\sqrt{\min\nu^{\rm old}\max\nu^{\rm old}}$, with all three tested factors reported. DR checks the gap every 25 updates. Solve time records its iteration loop, or the sum of IPM solver times over all attempts. Total time also includes initialization, assembly, candidate normalization, floating-point screening, interval validation, and candidate recording. IPM tries tolerances $10^{-7},10^{-9},10^{-11}$ until acceptance; all attempted iterations and times are counted. Times are single local executions on logical CPU 0 with one thread, not medians. The separate analytic spectral diagnostics are excluded.}
+\label{tab:common-entropic}
+\end{table}

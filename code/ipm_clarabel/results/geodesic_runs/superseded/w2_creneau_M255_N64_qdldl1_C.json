@@ -1,0 +1,85 @@
+{
+ "metric": "w2",
+ "case": "creneau",
+ "M": 255,
+ "N": 64,
+ "cushion": 0.01,
+ "form": "C",
+ "nonneg": true,
+ "tol": 1e-10,
+ "method": "qdldl",
+ "equilibrate": false,
+ "threads": 1,
+ "n_variables": 48769,
+ "n_rows": 81408,
+ "nnzA": 8371140,
+ "build_seconds": 0.24242984200827777,
+ "runs": [
+  {
+   "status": "Solved",
+   "iterations": 18,
+   "setup_seconds": 1.4040941419953015,
+   "solve_seconds": 34.69980990400654,
+   "wall_seconds": 36.103904046001844,
+   "clarabel_solve_time": 35.592705082
+  }
+ ],
+ "status": "Solved",
+ "iterations": 18,
+ "clarabel": {
+  "obj_primal": 1071.4395119051237,
+  "obj_dual": 1071.439511904566,
+  "r_prim": 5.556652662137355e-12,
+  "r_dual": 1.6956159344516483e-12,
+  "gap_abs": 5.577476258622482e-10,
+  "gap_rel": 5.205591353176896e-13,
+  "mu": 9.268700458353825e-11,
+  "res_primal": 5.556652662137355e-12,
+  "res_dual": 1.6956159344516483e-12,
+  "linsolver": "qdldl",
+  "threads": 1,
+  "nnzA": 8550277,
+  "nnzL": 14612875
+ },
+ "analysis": {
+  "G_clarabel": 0.06565193087653944,
+  "G_clarabel_dual": 0.06565193087650527,
+  "G_own": 0.06565193088663779,
+  "J_reference": 0.06565193088663711,
+  "D_hard": 0.06565193087376045,
+  "dual_eval_seconds": 0.0007336499984376132,
+  "bracket_rel": 1.9613525298107362e-10,
+  "eq_inf": 1.7662815654517772e-12,
+  "mass_dev": 3.5083047578154947e-14,
+  "min_nu": 2.9883762479731887e-10,
+  "smallest_densities": [
+   2.9883762479731887e-10,
+   2.98837624858372e-10,
+   6.399179995068317e-10,
+   6.399179997550165e-10,
+   6.816920326691943e-10,
+   6.816920330357645e-10,
+   7.143166434842334e-10,
+   7.143166437758897e-10
+  ],
+  "count_below": {
+   "1e-04": 14,
+   "1e-06": 14,
+   "1e-08": 14,
+   "1e-10": 0
+  },
+  "count_midpoint_below": {
+   "1e-06": 0,
+   "1e-08": 0,
+   "1e-10": 0
+  },
+  "kappa_mean_defect": 8.205575851038657e-08
+ },
+ "memory_mb": {
+  "start": 57.1484375,
+  "after_imports": 419.79296875,
+  "after_build": 1039.01953125,
+  "peak": 1429.984375
+ },
+ "references": {}
+}

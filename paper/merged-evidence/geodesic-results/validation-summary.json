@@ -1,0 +1,102 @@
+[
+  {
+    "case": "diffuse",
+    "M": 63,
+    "N": 512,
+    "action_upper": 6.321154683660867e-05,
+    "max_relative_gap": 5.561351583025296e-10,
+    "max_gap": 3.5154157688142846e-14,
+    "max_correction": 2.1289194873407597e-15,
+    "repeat_path_difference": 7.760351706221112e-08,
+    "min_raw": 6.523873675855214e-11,
+    "statuses": [
+      "Solved"
+    ],
+    "candidates": [
+      "clip",
+      "mix_uniform",
+      "mix_uniform",
+      "clip",
+      "clip",
+      "clip",
+      "clip"
+    ],
+    "fallback_count": 0,
+    "minimum_action_increases_certified": true
+  },
+  {
+    "case": "diffuse",
+    "M": 127,
+    "N": 512,
+    "action_upper": 6.323438862477834e-05,
+    "max_relative_gap": 9.61323791163898e-10,
+    "max_gap": 6.078872214626553e-14,
+    "max_correction": 1.3133632414340311e-15,
+    "repeat_path_difference": 9.585866550713305e-08,
+    "min_raw": 5.5905291529953926e-11,
+    "statuses": [
+      "Solved"
+    ],
+    "candidates": [
+      "mix_uniform",
+      "clip",
+      "mix_linear",
+      "clip",
+      "mix_uniform",
+      "mix_uniform",
+      "mix_uniform"
+    ],
+    "fallback_count": 0,
+    "minimum_action_increases_certified": true
+  },
+  {
+    "case": "peaked",
+    "M": 63,
+    "N": 512,
+    "action_upper": 0.0015339424191770019,
+    "max_relative_gap": 1.4896481838089348e-10,
+    "max_gap": 2.2850016150044455e-13,
+    "max_correction": 1.0749227786586156e-15,
+    "repeat_path_difference": 0.0,
+    "min_raw": 4.065676175625169e-12,
+    "statuses": [
+      "Solved"
+    ],
+    "candidates": [
+      "mix_uniform",
+      "mix_uniform",
+      "clip",
+      "clip",
+      "clip",
+      "clip",
+      "clip"
+    ],
+    "fallback_count": 0,
+    "minimum_action_increases_certified": true
+  },
+  {
+    "case": "peaked",
+    "M": 127,
+    "N": 512,
+    "action_upper": 0.0015341425992785912,
+    "max_relative_gap": 5.39852813145609e-10,
+    "max_gap": 8.282111975399521e-13,
+    "max_correction": 4.805757716534425e-15,
+    "repeat_path_difference": 9.286465698587303e-08,
+    "min_raw": 1.3729288940750255e-11,
+    "statuses": [
+      "Solved"
+    ],
+    "candidates": [
+      "mix_linear",
+      "mix_uniform",
+      "mix_uniform",
+      "mix_linear",
+      "mix_uniform",
+      "mix_uniform",
+      "mix_uniform"
+    ],
+    "fallback_count": 0,
+    "minimum_action_increases_certified": true
+  }
+]

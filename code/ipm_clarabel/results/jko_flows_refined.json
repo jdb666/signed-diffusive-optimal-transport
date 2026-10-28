@@ -1,0 +1,24 @@
+{
+ "M256": {
+  "M": 256,
+  "wall_time": 15.372182839026209,
+  "solve_time_sum": 13.891636812,
+  "iterations_mean": 48.041666666666664,
+  "iterations_max": 86,
+  "fallbacks": 0,
+  "second_looks": 1,
+  "uncertified": 0,
+  "almost_solved": 0,
+  "solves": 49,
+  "chain": "VARIANTS (scaled first variant, second look)",
+  "gap64_max": 8.443585995420225e-16,
+  "final_max_abs_diff_vs_drs": 3.495257194785495e-09,
+  "at_min_max_abs_diff_vs_drs": 4.662061847682253e-10,
+  "min_curve_max_abs_diff": 1.8070992480190284e-09,
+  "entropy_curve_max_abs_diff": 8.494871472919385e-11,
+  "smallest_min": 0.0028533953273618008,
+  "smallest_min_drs": 0.002853395327878092,
+  "drs_total_seconds": 4.324854436097667,
+  "drs_gap_max": 1.3322676295501878e-15
+ }
+}

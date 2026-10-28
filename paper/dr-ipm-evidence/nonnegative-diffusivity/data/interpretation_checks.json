@@ -1,0 +1,11 @@
+{
+  "grid": 63,
+  "minimum_off_diagonal_L": -1981.1986586616702,
+  "maximum_off_diagonal_L": 7934.707267325621,
+  "is_Markov_generator": false,
+  "convex_endpoint_moments": [
+    0.03737322343227374,
+    0.012814803754910072
+  ],
+  "independent_solver_comparison": "data/comparison.json"
+}

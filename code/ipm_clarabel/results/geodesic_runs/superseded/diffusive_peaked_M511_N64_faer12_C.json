@@ -1,0 +1,85 @@
+{
+ "metric": "diffusive",
+ "case": "peaked",
+ "M": 511,
+ "N": 64,
+ "cushion": 0.01,
+ "form": "C",
+ "nonneg": true,
+ "tol": 1e-10,
+ "method": "faer",
+ "equilibrate": false,
+ "threads": 12,
+ "n_variables": 97665,
+ "n_rows": 163072,
+ "nnzA": 33257924,
+ "build_seconds": 0.9345178579969797,
+ "runs": [
+  {
+   "status": "Solved",
+   "iterations": 21,
+   "setup_seconds": 7.034648425003979,
+   "solve_seconds": 85.42479467799421,
+   "wall_seconds": 92.4594431029982,
+   "clarabel_solve_time": 90.541713439
+  }
+ ],
+ "status": "Solved",
+ "iterations": 21,
+ "clarabel": {
+  "obj_primal": 50.171867561692224,
+  "obj_dual": 50.171867560273036,
+  "r_prim": 3.831188894722683e-12,
+  "r_dual": 3.0892440157941787e-12,
+  "gap_abs": 1.419188322415721e-09,
+  "gap_rel": 2.828653569075948e-11,
+  "mu": 3.6270156820573986e-11,
+  "res_primal": 3.831188894722683e-12,
+  "res_dual": 3.0892440157941787e-12,
+  "linsolver": "faer",
+  "threads": 12,
+  "nnzA": 33616773,
+  "nnzL": 73029334
+ },
+ "analysis": {
+  "G_clarabel": 0.0015341202165390234,
+  "G_clarabel_dual": 0.0015341202164956284,
+  "G_own": 0.001534120219559746,
+  "J_reference": 0.001534120219559746,
+  "D_hard": 0.0015341202142592522,
+  "dual_eval_seconds": 0.0006401680002454668,
+  "bracket_rel": 3.4550706654402815e-09,
+  "eq_inf": 1.3197776205231548e-14,
+  "mass_dev": 1.3322676295501878e-15,
+  "min_nu": 4.107615042967878e-09,
+  "smallest_densities": [
+   4.107615042967878e-09,
+   4.107615043296824e-09,
+   5.813264221119569e-09,
+   5.813264221202573e-09,
+   6.087886096457701e-09,
+   6.087886096491842e-09,
+   6.580497925692169e-09,
+   6.580497925754733e-09
+  ],
+  "count_below": {
+   "1e-04": 160,
+   "1e-06": 134,
+   "1e-08": 18,
+   "1e-10": 0
+  },
+  "count_midpoint_below": {
+   "1e-06": 56,
+   "1e-08": 10,
+   "1e-10": 0
+  },
+  "kappa_mean_defect": 8.440373316116629e-08
+ },
+ "memory_mb": {
+  "start": 57.0,
+  "after_imports": 420.26953125,
+  "after_build": 2848.64453125,
+  "peak": 4449.41796875
+ },
+ "references": {}
+}

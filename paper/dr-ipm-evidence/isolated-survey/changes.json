@@ -1,0 +1,45 @@
+{
+  "scope": "Section 6.3: restore the omitted table of initial-minimum experiments",
+  "selected_runs": 36,
+  "new_solver_runs": 0,
+  "new_tables": 1,
+  "preserved_blocks": {
+    "figure": 18,
+    "equation": 42,
+    "proposition": 6,
+    "lemma": 1,
+    "tikzpicture": 23,
+    "unchanged_tables": 21
+  },
+  "fitted_exponents": {
+    "4": 0.9853723404255319,
+    "8": 0.4867021276595749,
+    "16": 0.27526595744680826
+  },
+  "changed_page_bodies": [
+    2,
+    3,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    64
+  ],
+  "source_sha256": "a38880bb57304f933852836652fb95951ddd13ece57c1972009da6ba2d69912a",
+  "pdf_sha256": "7d4d4425949b9de5329891f791c9855f03b274275f884d74a7382e098f4a1d96",
+  "audit_record": "dr-ipm-evidence/isolated-survey/data-audit.json"
+}

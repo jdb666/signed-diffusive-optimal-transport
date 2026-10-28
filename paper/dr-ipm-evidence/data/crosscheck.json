@@ -1,0 +1,26 @@
+{
+  "peaked": {
+    "max_L1": 1.275211327414659e-07,
+    "max_abs": 2.6546758764567358e-06,
+    "max_IPM_at_DR_zero": 1.4021256001194069e-09,
+    "DR_zero_count": 61,
+    "DR_source": "/home/benamou/BBD/antidiffusive-optimal-transport/PUBLIC/results/dr_conditioning/bsweep_DIFFUSIVE_peaked_b1.npz",
+    "sha256": "e15bcd8193b398ab9aa2c975924e5898e6afc3b24aa9b10f7c17ca4f7d1c8077"
+  },
+  "creneau": {
+    "max_L1": 1.4728689774952732e-07,
+    "max_abs": 4.316551254324175e-06,
+    "max_IPM_at_DR_zero": 7.788470452429359e-08,
+    "DR_zero_count": 59,
+    "DR_source": "/home/benamou/BBD/antidiffusive-optimal-transport/PUBLIC/results/dr_conditioning/bsweep_DIFFUSIVE_creneau_b1.npz",
+    "sha256": "09021121b57fb98a6b0f524d29e9941af30dc32f07d5199f54e5714ad83bb48d"
+  },
+  "diffuse": {
+    "max_L1": 1.218064037074505e-07,
+    "max_abs": 1.5614008150310887e-06,
+    "max_IPM_at_DR_zero": 3.5998227227286333e-09,
+    "DR_zero_count": 26,
+    "DR_source": "/home/benamou/BBD/antidiffusive-optimal-transport/PUBLIC/results/dr_conditioning/bsweep_DIFFUSIVE_diffuse_b1.npz",
+    "sha256": "0b88ffda523508c40c24bf5ad8ade80d9388e7872253ecf14d150f3f14d4a4dc"
+  }
+}

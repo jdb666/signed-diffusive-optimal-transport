@@ -1,0 +1,143 @@
+{
+ "lens": "NUMERICAL CLAIMS AND ROBUSTNESS (Clarabel JKO step, M = 128 flows, scaling, certificate)",
+ "claims_checked": [
+  {
+   "claim": "Per step, from the stored Newton-Krylov inputs, all 192 steps are certified: gap in [-6.7e-16, 1.33e-15], L1 bound <= 5.2e-8, density diff <= 2.9e-8 (rel L1 <= 4.0e-9), iterations 20-88; statuses 48/46+2/47+1/48 Solved; J - J(stored) in [-4.4e-16, 8.9e-16]",
+   "verdict": "confirmed",
+   "evidence": "verify_jko_numerics.py perstep -> results/verify_jko_perstep.json. Statuses and iteration counts match the stored run on all 192 steps (48/48 per flow), and the gaps and density diffs are identical (max dnu 2.87e-8 at m=4, rel L1 3.99e-9, 0 fallbacks, 0 sign flips). The 48-step wall times are 2.48 / 2.45 / 2.56 / 2.40 s against 2.37 / 2.29 / 2.37 / 2.25 s claimed (single thread, after a warm-up)."
+  },
+  {
+   "claim": "First step tau = 1e-6 (contrast 1064): 35-55 iterations, about 0.04-0.06 s, m=16 value 1.6126170426768962 = J(stored)",
+   "verdict": "confirmed",
+   "evidence": "The k=0 rows give 41 / 35 / 42 / 55 iterations and 0.041-0.063 s. For m=16, upper = 1.6126170426768962 = J_ref. The m=4 first step ends AlmostSolved and is still certified."
+  },
+  {
+   "claim": "Full flows M=128: 2.34 / 2.36 / 2.80 / 2.61 s; statuses (48 S; 47 S+1 AS; 46+2; 46+2), no fallback; iterations 2121 / 2078 / 2340 / 2174; max gap 1.5e-15; diff to NK <= 1.5e-7 at any time, <= 4.1e-9 at t=1e-2; smallest minima match",
+   "verdict": "confirmed",
+   "evidence": "verify flows --repeat 2 -> results/verify_jko_flows.json. Statuses, fallback counts (0) and iteration totals are identical. Max gap is 1.53e-15 (m=2) with L1 5.54e-8. Diff to NK is 1.46e-8 / 1.49e-7 / 1.20e-7 / 3.24e-8, final 4.1e-9 / 2.4e-9 / 9.8e-10 / 3.2e-9. The minima and their times agree (2.8534e-3 at 3.40e-5, ...). Measured times are 2.44-2.46, 2.95-3.13, 2.73-3.20 and 2.43-2.54 s, with load average 1.5-4.5."
+  },
+  {
+   "claim": "At M=128 Clarabel is 1.2-1.7x faster than DR-S and 2.5-3.7x faster than Newton-Krylov (re-run timings, same load)",
+   "verdict": "confirmed",
+   "evidence": "Re-timed interleaved on the same machine, 2 repeats, torch 1 and 4 threads (Clarabel/qdldl 1 thread). Best times: DR-S 3.19 / 4.28 / 3.76 / 2.88 s, NK 5.31 / 8.08 / 7.88 / 8.63 s, Clarabel 2.44 / 2.95 / 2.73 / 2.43 s. That gives 1.19-1.45x against DR-S and 2.2-3.6x against NK; Clarabel includes building and the certificate, NK and DR-S exclude theirs. The DR-S margin is within run-to-run noise: the stored DR-S time for the same m=16, M=128 flow is 3.12 s in dlss_drs/flows_M128.npz but 5.15 s (step seconds) in drs_refine/dlss_m16_M128_S48.npz. Re-run NK matches stored NK bit for bit (agent's json: nk_vs_stored 0.0)."
+  },
+  {
+   "claim": "Clarabel's own dual objective is NOT a valid lower bound: it exceeds the feasible upper bound J on 187/192 steps, by up to 1.45e-12 (dual residual up to 1.1e-12)",
+   "verdict": "confirmed",
+   "evidence": "Reproduced in float64: 44+47+48+48 = 187 steps, max 1.449e-12, r_dual max 1.15e-12. Also confirmed with J evaluated in 40-digit arithmetic (verify hpcert --all -> results/verify_jko_hpcert.json): obj_dual > J_hp on 187/192 steps, max 1.449e-12. So this is not a rounding artifact of J."
+  },
+  {
+   "claim": "D_tau(chi) = <chi,nu0> - log<exp(chi + tau/2 (L chi)^2),1> at chi = z_eq/(sigma dx) is a valid lower bound for every chi, rigorous up to the rounding of D_tau; sign check never flipped",
+   "verdict": "confirmed",
+   "evidence": "Derived independently. Minimizing the Lagrangian over m and nu gives the plain dual <chi,nu0> + 1 - <e^s,1>, and the sup over constant shifts gives D_tau when mass(nu0) = 1 (the general mass m0 handled exactly in hp). Recomputed J(nu) (nu rescaled to the exact mass of nu0, optimal momentum feasible to 1e-39) and D_tau(chi) in 40-digit mpmath from the float64 data and the code's symbol, on all 192 steps. J_hp - D_hp lies in [1.6e-26, 5.0e-17], with 0 negative values. Sanity checks: perturbing nu scales the gap quadratically (1e-4 -> 1.17e-8, 1e-6 -> 1.17e-12), and random chi always gives D below J. 0 sign flips."
+  },
+  {
+   "claim": "Each step is certified 'at the paper's level' (absolute gap <= 1.5e-15, L1 bound <= 5.5e-8), i.e. a rigorous L1 bound of 5.2e-8 / 5.5e-8",
+   "verdict": "refuted",
+   "evidence": "The float64 numbers reproduce, and they sit at the same float64 floor as the paper's Table tab:jko (-8.9e-16 to 1.1e-15, 4.7e-8), so the comparison is fair. But they are rounding noise, not the certificate. The float64 rounding of J and of D_tau is up to 9.2e-16 and 1.0e-15, as large as the reported gaps, and 'gaps' as low as -6.7e-16 are clipped to 0. In exact arithmetic of the same data the gaps are <= 5.0e-17, so the rigorous L1 bound is <= 1.0e-8, five times better than claimed. The float64 figure is neither a rigorous bound nor the actual one. The paper's flows are also tighter than stated: stored NK densities against Clarabel's chi give hp gaps <= 3.9e-17 (L1 <= 8.8e-9)."
+  },
+  {
+   "claim": "Clarabel's multiplier is already a maximizer of D_tau to machine precision; L-BFGS certify_step agrees within 1.8e-15; 4.6 ms vs 2.5 s",
+   "verdict": "confirmed",
+   "evidence": "The hp gap J_hp - D_tau(chi_Clarabel) <= 5.0e-17, so chi is a maximizer to well below machine precision. I did not re-run the L-BFGS part, but the stored jko_certificate.json summary matches the claimed numbers (lbfgs - clarabel lower in [-1.33e-15, 1.78e-15], 0.0046 s vs 2.50 s)."
+  },
+  {
+   "claim": "With gamma = 1 (plain conic form) 106 of 192 steps fail (gap > 1e-13), max gap 7.3e-10, density errors up to 3e-4; gamma = sqrt(tau) is required",
+   "verdict": "confirmed",
+   "evidence": "verify misc -> results/verify_jko_misc.json: 51 Solved, 141 AlmostSolved, 106 steps with gap > 1e-13 (130 > 1e-14), gap max 7.27e-10, dnu max 3.00e-4."
+  },
+  {
+   "claim": "Reliability rests on the certificate-triggered fallback; (L, kl, sigma=M) needs no fallback on the 192 stored inputs; Clarabel's status is not a valid acceptance criterion",
+   "verdict": "confirmed",
+   "evidence": "The 'no fallback' result is in-sample: the primary variant was selected on these 192 inputs. On new inputs (the same 192 steps with the float64 operator, verify stress -> results/verify_jko_stress.json), the primary variant alone fails 2/192 (gap 8.5e-11, density error 3.8e-5). The robust chain certifies all 192 with 2 fallbacks. Status vs certificate: at tol 1e-10 all 192 are 'Solved' but 115 have gap > 1e-14 (max 1.1e-11); at tol 1e-14, 104 end AlmostSolved yet all are certified."
+  },
+  {
+   "claim": "Scaling: single first step 2.12 s (M=512, 39 it), 17.8 s (M=1024, 47 it), 313 s (M=2048, 69 it, 565 MB); ~M^3 per iteration from the dense spectral L block",
+   "verdict": "confirmed",
+   "evidence": "results/verify_jko_stress_single*.json. M=512: Solved, 39 it, 1.67 s. M=1024: Solved, 47 it, 16.7 s, 195 MB. M=2048: Solved, 69 it, 370 s (it ran next to my M=1024 flow), 567 MB, gap 2.2e-16, nnzA 4.21e6. Iteration counts and gaps are identical to the stored ones."
+  },
+  {
+   "claim": "Flow m=16 at M=256: 13.6 s, 1 fallback, gap <= 1.3e-15, final within 5.3e-9 of DR-S (4.32 s)",
+   "verdict": "confirmed",
+   "evidence": "verify misc --flow256: 15.2 s, 1 fallback, 47 Solved + 1 AlmostSolved, gap max 1.33e-15, final diff to DR-S 5.29e-9."
+  },
+  {
+   "claim": "At M=1024 a Clarabel flow would take about 15 min (estimate) against 7.05 s for DR-S",
+   "verdict": "confirmed",
+   "evidence": "Measured the whole flow (verify bigflow --M 1024 -> results/verify_jko_bigflow_M1024.json): 1040 s (17.3 min, partly next to the M=2048 job), 1 fallback (k=20), 46 Solved + 2 AlmostSolved, all certified (max float64 gap 7.2e-15), final density within 1.0e-8 of DR-S, 223 MB. The DR-S 7.05 s and 8.45 s at M=2048 are stored total_seconds (certificate included, torch default 4 threads) in results/drs_refine."
+  },
+  {
+   "claim": "The reference code uses float32 frequencies (torch.fft.rfftfreq default dtype), reproduced bit for bit",
+   "verdict": "confirmed",
+   "evidence": "torch 2.6 default dtype is float32 and rfftfreq returns float32; run_jko_sweep.build, experiment_jko_newton and jko_dr_scaled all cast to float64 only after the float32 product. The agent's operator check reports a replica defect of 0.0, and the per-step values reproduce J(stored) to 4e-16."
+  },
+  {
+   "claim": "With the float64 operator the first step moves by 6.9e-8 from the stored density, which is larger than the paper's certified per-step L1 bound of 4.7e-8",
+   "verdict": "refuted",
+   "evidence": "6.86e-8 is a sup-norm difference. In the paper's norm <|.|,1> (dx-weighted L1), the float32 vs float64 difference is 1.13e-8 < 4.7e-8 (verify misc, f32_vs_f64_step0). It is a perturbation of the problem, not a violation of a certificate. It is larger than the hp-tight bound for that step (about 1.2e-9)."
+  },
+  {
+   "claim": "Largest input contrast is 2787 (m=4, step 16), not 1064",
+   "verdict": "confirmed",
+   "evidence": "The stored NK densities give a max contrast of 2786.9 (m=4), 2086 (m=8), 1750 (m=2) and 1357 (m=16). This does not contradict the paper, whose 1064 refers only to nu_0."
+  },
+  {
+   "claim": "faer is slower than qdldl at every M and 12 threads make it slower still",
+   "verdict": "uncertain",
+   "evidence": "Not re-run. The stored jko_scaling.json rows agree with the text (for example M=1024: qdldl 17.8 s, faer 26.0 s on 1 thread and 27.2 s on 12)."
+  },
+  {
+   "claim": "Power entropy (power cone), g = 2, 3 Solved in 38-62 iterations, CVXPY agrees to 2.3e-7 / 4.6e-7",
+   "verdict": "uncertain",
+   "evidence": "Not re-run, and there is no certificate. In the stored jko_power.json, at tau = 1e-6 and 1e-4 the status is 'Solved' but the first-order residual is 0.17-0.25 (vacuum, min nu about 1e-12), so the status is the only evidence there. CVXPY (optimal_inaccurate) agrees on the density to 8e-8 / 4.6e-7."
+  }
+ ],
+ "issues": [
+  {
+   "severity": "major",
+   "description": "solve_step_robust silently returns an uncertified step when every variant fails, and flow() carries on with no flag. The C-form fallbacks themselves break at high contrast (NumericalError, gaps of 1e-5 up to 1e288). Stress test at contrast 1e8 (data (59), eps = 1e-8, m = 16, M = 128): 11 of 48 steps stay uncertified, with float64 gap up to 1.2e-6 (L1 bound 1.5e-3) and the primary variant hitting max_iter 400 (1000 does not help). The flow reaches min nu 1.35e-11 against 5.4e-9 for a certified flow. At contrast 1e7, 2 steps fail at gap 3.0e-14. (results/verify_jko_stress_contrast.json, verify_jko_contrastfix.json)",
+   "fix": "Insert {'form': 'L', 'ent': 'kl', 'sigma': 1.0, 'solver': 'qdldl'} as the second variant. Tested: it certifies all 48 steps at both contrast 1e7 and 1e8 (max gap 5.8e-15 and 5.3e-15, 7.6-9.0 s per flow), and alone it solves the contrast-1e8 first step in 65 iterations (gap -1.1e-15) where sigma = M takes 1000 iterations and stays at 1.3e-6. Also return a 'certified' boolean, warn or raise in flow() when it is False, and cap the primary's max_iter (about 150) so that a stall moves to the fallback sooner."
+  },
+  {
+   "severity": "major",
+   "description": "The reported certificate figures (absolute gap <= 1.5e-15, L1 bound <= 5.2e-8 / 5.5e-8) are float64 rounding noise, not a rigorous bound. Evaluating J and D_tau in float64 makes errors of up to 9.2e-16 and 1.0e-15, the size of the gaps themselves; 'gaps' as low as -6.7e-16 occur and are clipped to 0. In 40-digit arithmetic on the same float64 data, all 192 gaps are positive and <= 5.0e-17, which gives a rigorous L1 bound <= 1.0e-8. The same applies to the paper's Table tab:jko: the stored NK densities against Clarabel's chi give hp gaps <= 3.9e-17 (L1 <= 8.8e-9), not 4.7e-8.",
+   "fix": "Evaluate J(nu) and D_tau(chi) in extended precision: verify_jko_numerics.hp_tools, mpmath with 40 digits, about 0.04 s per step at M = 128, exact mass of nu0, exact inverse symbol. Alternatively, add an explicit floating-point error bound. Then report gap <= 5e-17 and L1 <= 1.0e-8 as the certificate, and call the float64 figures the evaluation floor. The paper's table could be updated the same way."
+  },
+  {
+   "severity": "minor",
+   "description": "The M=128 speed advantage over DR-S (1.2-1.7x claimed) is the same size as DR-S's own run-to-run timing variation. Two stored timings of the identical m=16, M=128 DR-S flow differ: 3.12 s (dlss_drs/flows_M128.npz) and 5.15 s (drs_refine/dlss_m16_M128_S48.npz). My interleaved re-timing gives 1.19-1.45x (m=2 only 1.19x). The NK comparison (2.2-3.6x) is robust.",
+   "fix": "Report 'comparable to DR-S, 1.2-1.5x' from repeated interleaved runs (min or median of at least 3), with thread counts stated for each solver: Clarabel/qdldl 1 thread, torch 1 and 4 threads. Do not mix stored and re-run reference times in one ratio."
+  },
+  {
+   "severity": "minor",
+   "description": "The float32-operator caveat compares a sup-norm change (6.9e-8) with the paper's L1 bound (4.7e-8) and concludes the change is larger. In the paper's dx-weighted L1 norm the change is 1.13e-8, which is below 4.7e-8.",
+   "fix": "Report the L1 change (1.13e-8) next to the sup change. State that it perturbs the grid problem (relative symbol error 1.5e-7), not the certificate. Recommend float64 rfftfreq (dtype=torch.float64) in the reference code anyway."
+  },
+  {
+   "severity": "minor",
+   "description": "'48 Solved, no fallback' at M = 128 is an in-sample result: the primary variant (L, kl, sigma = M) was chosen because it had 0 failures on exactly these 192 inputs. Out of sample, fallbacks are needed: float64 operator 2/192 (primary alone: gap 8.5e-11, density error 3.8e-5), M=256 1, M=512 3, M=1024 1, contrast 1e7 2, contrast 1e8 10-12.",
+   "fix": "Present the fallback chain as required. Report the out-of-sample fallback counts above instead of 'no fallback' as a property of the method."
+  },
+  {
+   "severity": "minor",
+   "description": "A positive robustness result is missing from the summary. At contrast 1e5-1e6 (eps = 1e-5, 1e-6), Clarabel certifies all 48 steps (gap <= 1.8e-15) in 2.4-2.7 s with no fallback. Newton-Krylov fails on every step: 60 Newton iterations (its maxit), relative gaps 5.6e-4 to 0.84, density collapsing to 2.5e-13. DR-S certifies but needs 24.3 s (138k iterations). Clarabel and DR-S agree to 1.2e-8 (relative sup 8.9e-9).",
+   "fix": "Add this case to the comparison. At large contrast Clarabel is about 10x faster than DR-S and succeeds where NK fails; contrast is the difficulty Appendix C identifies for both reference methods."
+  },
+  {
+   "severity": "minor",
+   "description": "The acceptance threshold accept = 1e-14 sits on a float64 floor that grows with M: the max float64 gap is 1.5e-15 at M=128 but 7.2e-15 at M=1024. At M = 2048 or larger, steps that are certified may be rejected spuriously and trigger useless fallbacks.",
+   "fix": "Accept on the hp gap, or scale the threshold with the rounding estimate (for example 10 eps * (|J| + |<chi,nu0>| + log Z) * sqrt(M))."
+  },
+  {
+   "severity": "minor",
+   "description": "Documentation inconsistencies. The VARIANTS comment in jko_clarabel.py says each variant 'fails on 0 to 5 of the 192 steps', the json shows 0 / 0 / 2 / 1 for the four chosen variants, and the caveat says '0 to 13' (all sqrt/auto variants). The caveat also gives stall gaps of '1e-11 to 6e-10', but the auto-gamma variant reaches 3.0e-8. The per-step 'reference_lower_bound' is the DR-S lower bound computed from DR-S inputs, which differ from the NK inputs by up to 1.1e-8.",
+   "fix": "Make the numbers consistent with results/jko_variants.json. Label the reference lower bound as coming from DR-S inputs, or recompute D_tau on the NK inputs."
+  },
+  {
+   "severity": "minor",
+   "description": "'The method does not scale' is broader than the evidence. The M^3 cost per iteration comes from the dense spectral L (or dense Cop in the C form) inside a direct KKT factorization (qdldl or faer), not from the interior-point method itself.",
+   "fix": "Say 'with the spectral d_xx and Clarabel's direct KKT solvers, each IPM iteration costs about M^3 (0.36 s at M=1024, 4.5-5.4 s at M=2048)'. Note that a sparse finite-difference L would keep the KKT banded."
+  }
+ ],
+ "overall": "Clarabel can compute the paper's JKO step. Most of the agent's numbers reproduce exactly, some of its claims need correcting, and one robustness gap needs fixing.\n\n**What reproduces.** I reran the 192 per-step solves and the four M = 128 flows. Statuses, iteration counts, gaps and density differences are bit-identical to the stored run, and times are within about 10-30%. The scaling points also reproduce: M = 512 / 1024 / 2048 take 39 / 47 / 69 iterations, 1.7 / 16.7 / 370 s and 567 MB at M = 2048. The M = 256 flow (1 fallback) reproduces, and the M = 1024 flow, which the agent only estimated, measured 17 min against 7 s for DR-S.\n\n**Certificate.** Clarabel's own dual objective is not a lower bound. In 40-digit arithmetic it still exceeds the exact upper value J on 187 of 192 steps. The paper's dual D_tau at Clarabel's multiplier is a valid bound: in 40 digits all 192 gaps are positive. But the float64 figures (gap up to 1.5e-15, L1 bound 5.5e-8) are rounding noise. The real gaps are at most 5e-17, so the rigorous L1 bound is about 1e-8, both for Clarabel and for the paper's own stored flows.\n\n**Speed.** I re-timed all three methods interleaved, same machine and threads. Clarabel is 1.2-1.45x faster than DR-S, which is within DR-S's own timing noise, and 2.2-3.6x faster than Newton-Krylov.\n\n**Corrections.**\n- The float32-operator caveat is wrong as stated. Its 6.9e-8 is a sup-norm; in the paper's L1 norm the change is 1.1e-8, below the 4.7e-8 bound.\n- \"No fallback at M = 128\" holds only on the 192 inputs used to pick the primary variant. On new inputs the fallback is needed: with the float64 operator the primary alone fails 2 of 192 steps.\n\n**Stress tests.**\n- The first step at tau = 1e-8 and 1e-10 is certified.\n- At contrast 1e5-1e6 Clarabel certifies every step in about 2.5 s. Newton-Krylov fails on every step there, and DR-S needs 24 s. The agent did not report this.\n- At contrast 1e7-1e8 the fallback chain breaks and returns uncertified steps silently (gaps up to 1.2e-6). Adding (L, kl, sigma = 1) as the second variant certifies those flows completely.\n\n**Files.** All checks are in /home/benamou/BBD/antidiffusive-optimal-transport/PUBLIC/ipm_clarabel/verify_jko_numerics.py (subcommands perstep, flows, hpcert, stress, bigflow, misc, contrastfix). The results are in that directory's results/ folder: verify_jko_perstep.json, verify_jko_flows.json, verify_jko_hpcert.json, verify_jko_stress.json, verify_jko_stress_contrast.json, verify_jko_stress_single.json, verify_jko_stress_single2048.json, verify_jko_bigflow_M1024.json, verify_jko_misc.json, verify_jko_contrastfix.json and verify_drs_eps1e-05_nus.npy. The DR-S run at contrast 1e5 was made with a scratchpad script; its densities are in verify_drs_eps1e-05_nus.npy."
+}

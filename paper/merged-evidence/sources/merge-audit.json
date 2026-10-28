@@ -1,0 +1,8 @@
+{
+  "source_sha256": "2fb1151c01f55d77558636a12cc89af0788183dd666bdc6f430afd8214b87c73",
+  "geodesic_sha256": "3642354d4ba07566acaa6a3315a3416dc616cb8500238c1472d4008644a9da15",
+  "jko_sha256": "9f8c56ef5de3bd63441a4c8865b46dd8cec29c80fc7187aa472d48f92d365ca7",
+  "labels": 300,
+  "title": "Metric applications of signed diffusive transport distance: geodesics and entropic evolution",
+  "new_source": "/home/benamou/BBD/antidiffusive-paper/numerical-rewrite/merged.tex"
+}

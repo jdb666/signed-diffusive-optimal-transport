@@ -1,0 +1,133 @@
+{
+ "lens": "FORMULATION CORRECTNESS of the Clarabel JKO step (case (b) of def:grid-problem, scheme eq:scheme, section 7 data and time grid)",
+ "claims_checked": [
+  {
+   "claim": "The problem solved is case (b): N=1, theta=1, h=tau, nu^0 = previous density. G(nu,m) = (1/tau) dx sum m_i^2/(2 nu_i) + dx sum f(nu_i), with f(r) = r log r - r + 1, subject to L m = nu - nu^0 and nu >= 0. L = d_xx is spectral with Nyquist symbol -(pi M)^2.",
+   "verdict": "confirmed",
+   "evidence": "Derived from the paper alone. s4_space.tex l.47-93: weight omega^0 = theta nu^1 = arrival density, h = tau, E = <f(nu^1),1> with V=W=0. The factor is (1/tau)A = (1/(2tau)) Acal, and A = dx sum a(omega,m). s2 l.299 gives eq:scheme; s2 l.290 gives f; s4 l.24-29 gives the even-M Nyquist symbol. Unit mass is implied by 1'L = 0 and the unit mass of nu^0. In jko_clarabel.build, the SOC uses the free nu (the arrival density, not nu^0 or a midpoint), the exp cone uses nu, and the zero cone is gamma L m' - nu = -nu^0. All match."
+  },
+  {
+   "claim": "Action cones: (nu_i + t'_i, nu_i - t'_i, sqrt2 m'_i) in SOC_3 means 2 nu_i t'_i >= m'_i^2, and this forces nu >= 0.",
+   "verdict": "confirmed",
+   "evidence": "Clarabel's orientation was tested directly. min s0 with (s0,3,4) in SOC gives 5. The rotated form with nu=2, m=3 gives t = 2.25 = m^2/(2nu). With A x + s = b and b = 0, the A entries (-1,-1 | -1,+1 | -sqrt2) in build() give s = (nu+t', nu-t', sqrt2 m'). nu t' >= m'^2/2 together with nu + t' >= 0 gives nu, t' >= 0, and nu = 0 forces m = 0, which is a(0,0)=0 and a(0,m\u22600)=+inf. In my own build, the slack t - w^2/(2nu) at the optimum is at most 3.9e-12."
+  },
+  {
+   "claim": "Entropy cones: (-u_i, nu_i, z_i) in K_exp with Clarabel's convention y exp(x/y) <= z, so u_i >= nu_i log(nu_i/z_i). 'kl' uses z = nu^0 with linear term dx(log nu^0 - 1) nu. 'abs' uses z = 1 with -dx nu. The constant is 1.",
+   "verdict": "confirmed",
+   "evidence": "Direct test: min z with (1,1,z) in K_exp gives 2.71828 = e, and (-2,3,z) gives 3 exp(-2/3). The A rows (u:+1 | nu:-1 | 0) with b = (0,0,z) give s = (-u, nu, z). The algebra: dx sum(u + nu log nu^0 - nu) + 1 = E. In my build the slack u - nu log(nu/z) is at most 8.2e-12."
+  },
+  {
+   "claim": "Objective 'sigma[dx sum t' + dx sum u + dx sum (log nu^0 - 1) nu] + 1, with sigma = M' equals G exactly; gamma = sqrt(tau) gives t' and u the same weight dx.",
+   "verdict": "confirmed",
+   "evidence": "The code is right: q_t = sigma dx gamma^2/tau, and obj_primal = obj_val/sigma + 1. The unreduced G, evaluated independently at Clarabel's raw (nu, m = gamma m'), differs from obj_primal by at most 2.8e-12 over the 192 steps. The summary's sentence is literally wrong, though: for sigma = M, sigma[...] + 1 is not G (see issues)."
+  },
+  {
+   "claim": "Transport constraint: zero cone of M dense rows, sqrt(tau) L m' - nu = -nu^0. The block [-I, sqrt(tau)L] has full row rank M; the sum of the rows is the mass constraint; the kernel of L is only the free direction m' + c1, which the strictly convex action fixes.",
+   "verdict": "confirmed",
+   "evidence": "My own dense L, built from the torch reference symbol, has rank 127 and max|1'L| = 2.3e-11. The equality block has rank 128 (trivially, because of the -I block). Raw mass error is at most 1.0e-12 and the raw constraint residual ||L m_raw - (nu_raw - nu^0)||_inf is at most 5.1e-12 over the 192 steps. A null direction of A_eq is not a rank defect, so the KKT system is regular."
+  },
+  {
+   "claim": "Multiplier chi = z_eq/(sigma dx) in the L form (and Cop z/(sigma dx) in the C form), and D_tau(chi) is a rigorous lower bound. The sign check never triggered.",
+   "verdict": "confirmed",
+   "evidence": "Derivation: the Clarabel Lagrangian is sigma G + z'(Lm - nu + nu^0), which equals sigma[G + dx (z/(sigma dx))'(...)], so chi = z/(sigma dx). For the C form, stationarity in m gives L chi = z/(sigma dx). I evaluated the REFERENCE dual (closure source extracted from run_jko_sweep.flow) at psi = -L chi, so that C psi = chi - mean. jc.lower minus the reference dual is at most 1.3e-15. The gap J_ref - D_ref lies in [-5.6e-16, 1.22e-15] on all 192 steps, and the stored NK density is also certified by Clarabel's chi (gap at most 1.33e-15). My direct C-form runs (30 steps, kl/abs, faer/qdldl) all give gaps <= 9.2e-16 with no sign flip. jko_certificate.json reports sign_flips = 0."
+  },
+  {
+   "claim": "Operator reproduces the reference float32 frequencies bit for bit; the code's C equals -Cop; the float32 symbol has relative error up to 1.5e-7.",
+   "verdict": "confirmed",
+   "evidence": "torch.fft.rfftfreq returns float32, and 2*math.pi*tensor stays float32. |jc.frequencies - code freq| = 0. The reference C symbol is +1/freq^2 = -1/p, and C(L f) = -(f - mean f) to 5.8e-14. The relative error is 1.52e-7. The sign flip is harmless: J depends on m^2, and the reference dual is D_tau at chi = C psi."
+  },
+  {
+   "claim": "Data (59), time grid, and equality with the reference flows: initial data, t_0 = 0, t_1..t_48 log-spaced from 1e-6 to 1e-2.",
+   "verdict": "confirmed",
+   "evidence": "jko.initial_datum matches the stored nus[0] with difference 0.0 for all four exponents, and the contrast is 1064.2. jko.log_edges matches the stored t with difference 0.0. The first tau is 1e-6 and the last is 1.78e-3. The reference objective source is identical in run_jko_sweep.flow and experiment_jko_newton.flow_newton, which produced the stored jko_m*.npz (OT-JKO.ipynb cell 3)."
+  },
+  {
+   "claim": "Per step from the stored NK inputs: all 192 steps are certified, gap in [-6.7e-16, 1.33e-15], L1 bound <= 5.2e-8, density diff <= 2.9e-8, relative L1 <= 4.0e-9, mean 45.3 iterations (20-88), values equal to J(stored) within [-4.4e-16, 8.9e-16].",
+   "verdict": "confirmed",
+   "evidence": "Re-run with verify_jko_formulation.py. 189 Solved, 3 AlmostSolved, 0 fallbacks. Reference-function gap max 1.22e-15 (jc's own numbers: 1.33e-15). L1 bound max 4.9e-8. Max |nu - nu_NK| = 2.87e-8 and dx sum |diff| <= 4.0e-9. Iterations mean 45.3, min 20, max 88; first steps took 41/35/42/55 iterations. Reference primal at Clarabel minus at NK lies in [-4.4e-16, 6.7e-16]. For the first step of m=16 the reference primal is 1.6126170426768964 against 1.6126170426768962 for NK."
+  },
+  {
+   "claim": "An independent formulation gives the same answer.",
+   "verdict": "confirmed",
+   "evidence": "My own conic build shares no code with jc.build: variables (w, nu, t, u), cone (t+nu, t-nu, sqrt2 w), L built from the torch symbol, abs and kl forms. On 48 sampled steps (k = 0,1,5,16,30,47 x 4 flows x 2 forms): all Solved, reference gap in [-4.4e-16, 1.33e-15], max |nu - nu_NK| = 1.1e-8, |obj - G_raw| <= 2.1e-12."
+  },
+  {
+   "claim": "Full flows: max diff to NK 1.5e-8 / 1.5e-7 / 1.2e-7 / 3.2e-8 (m=16/8/4/2), final diff <= 4.1e-9, entropy diff <= 3.6e-10, the smallest minima and their times match, status counts 48 / 47+1 / 46+2 / 46+2, no fallback.",
+   "verdict": "confirmed",
+   "evidence": "jc.flow re-run, with the entropy evaluated by the reference function. Max diffs: 1.46e-8, 1.49e-7, 1.20e-7, 3.24e-8. Final diffs: 4.1e-9, 2.4e-9, 9.8e-10, 3.2e-9. E abs diff max 3.6e-10, and E is monotone. Minima: 2.853e-3 at 3.40e-5, 1.828e-3 at 2.80e-5, 1.379e-3 at 1.89e-5, 1.984e-3 at 5.83e-6, the same as NK. E(t_48) = 1.0220e-9, 1.0165e-9, 9.921e-10, 9.1555e-10. Status counts identical, attempts > 1: 0."
+  },
+  {
+   "claim": "Clarabel's own dual objective is not a valid lower bound: it exceeds the upper bound J on 187 of 192 steps, by up to 1.45e-12.",
+   "verdict": "confirmed",
+   "evidence": "The count of obj_dual > reference J(nu) is 187, with maximum excess 1.449e-12."
+  },
+  {
+   "claim": "gamma = 1 makes many steps stall (106 of 192, gaps up to 7.3e-10, density errors up to 3e-4); gamma = sqrt(tau) is required.",
+   "verdict": "confirmed",
+   "evidence": "Spot check of 10 steps (m=16 and m=4; k = 0,3,16,30,47) with L, abs, gamma=1, sigma=1: 9 AlmostSolved. Reference gaps of 1.9e-10, 3.7e-10, 2.5e-11, 1.4e-10, 1.7e-10 and 4.4e-10, with density errors up to 1.9e-4. Full count not re-run; jko_variants.json gives 106."
+  },
+  {
+   "claim": "With the float64 operator the first step moves by 6.9e-8, which is larger than the paper's certified per-step L1 bound of 4.7e-8.",
+   "verdict": "refuted",
+   "evidence": "6.86e-8 is the SUP norm. The paper's bound (cor:step-l1) is in L1, <|.|,1> = dx sum. In L1 the first-step move is 1.13e-8, below 4.7e-8. Over the whole m=16 flow the float64 and float32 flows differ by at most 4.1e-8 in L1 (1.8e-7 sup), which is comparable to the bound. The underlying point stands (the certificate certifies the float32-perturbed operator), but the evidence as stated compares mismatched norms."
+  },
+  {
+   "claim": "Certified steps end AlmostSolved (5 of 192 per step).",
+   "verdict": "refuted",
+   "evidence": "Per step from the stored inputs, the count is 3 of 192 (189 Solved). That agrees with the summary's own per-step rows (0+2+1+0) and with jko_variants.json (almost 3). The 5 is the count along the four computed flows (0+1+2+2)."
+  },
+  {
+   "claim": "Flow wall times 2.3-2.8 s, faster than DR-S (3.2-4.0 s re-run) and NK; scaling ~M^3 (18 s at M=1024, 313 s at M=2048).",
+   "verdict": "uncertain",
+   "evidence": "Not a formulation claim. My re-run gave 3.0-3.5 s per flow (4 OMP threads, load average 6.6). The ranking against DR-S is within this noise. The M^3 argument is consistent with the dense M x M block in A (nnzA about M^2). Large-M timings not re-run."
+  },
+  {
+   "claim": "Power entropy (power cone (u,1,nu) with alpha = 1/g) solves f = r^g; CVXPY agrees to 2.3e-7 / 4.6e-7.",
+   "verdict": "uncertain",
+   "evidence": "The cone is correct: the direct test (x,1,2) in PowerConeT(1/3) gives x = 8, so u >= |nu|^g. But jko_power.json shows first-order residuals of 0.17-0.25 at tau = 1e-6 and 1e-4, where min nu is about 1e-12 (vacuum). The CVXPY cross-check uses the same Clarabel solver and ends optimal_inaccurate. Only the tau = 1e-3 case (residual 2.9e-9) is validated."
+  }
+ ],
+ "issues": [
+  {
+   "severity": "minor",
+   "description": "Wrong-norm comparison in the caveat on the float32 operator. The 6.9e-8 per-step move is a sup norm; the paper's certified bound of 4.7e-8 is an L1 (dx sum) bound. In L1 the first step moves by 1.1e-8. Only over a whole flow does the float32/float64 difference reach 4.1e-8 in L1.",
+   "fix": "Restate the caveat as: 'first step: sup 6.9e-8, L1 1.1e-8; over the m=16 flow, up to 4.1e-8 in L1 (1.8e-7 sup), comparable to the per-step certified bound'. Separately, fix the reference code: torch.fft.rfftfreq(points, d=dx, dtype=torch.float64) in run_jko_sweep.build and experiment_jko_newton.flow_newton, then rerun the stored flows, or state in the paper that the certified problem uses the float32-rounded symbol."
+  },
+  {
+   "severity": "minor",
+   "description": "The summary writes the objective as 'sigma[...] + 1 ... equals G'. For sigma = M this expression is M(G-1)+1, not G. The code is correct: Clarabel minimizes sigma[...], and obj_primal = obj_val/sigma + 1.",
+   "fix": "Write: 'Clarabel minimizes sigma[...]; G = obj/sigma + 1'."
+  },
+  {
+   "severity": "minor",
+   "description": "Inconsistent AlmostSolved count: '5 of 192 per step' contradicts the per-step results (3 of 192). 5 is the count along the four computed flows.",
+   "fix": "Say 3 of 192 per step (from stored inputs) and 5 of 192 along the Clarabel flows."
+  },
+  {
+   "severity": "minor",
+   "description": "The C form is described with the mass row 'dx sum nu = 1', but the code uses dx sum nu^0 (rounding-level difference). The jko_operator_check.py docstring quotes a float32 symbol error of 7.6e-8; the measured value (and its own JSON) is 1.52e-7.",
+   "fix": "Update the description to 'dx sum nu = dx sum nu^0' and correct the docstring to 1.5e-7."
+  },
+  {
+   "severity": "minor",
+   "description": "Time-grid wording: '48 steps equally spaced in log t from 1e-6 to 1e-2' is imprecise. The 48 nodes t_1..t_48 are log-spaced, t_0 = 0, and the first step runs from 0 to 1e-6. The code (log_edges) is correct and equal to the stored grid.",
+   "fix": "Write 't_0 = 0 and t_1 = 1e-6, ..., t_48 = 1e-2 equally spaced in log t (first tau = 1e-6, last tau = 1.78e-3)'."
+  },
+  {
+   "severity": "minor",
+   "description": "Paper text inconsistency (s7_numerics.tex l.356-359): 'where m in {1,2,8,16}' immediately precedes eq:matthes-datum, which states m in {2,4,8,16}. All code and stored flows use {2,4,8,16}.",
+   "fix": "Remove or clarify the first set (if it is the exponent set of [MRSSdlss, Fig. 1], say so explicitly)."
+  },
+  {
+   "severity": "minor",
+   "description": "The power-entropy results at small tau are not validated. The density reaches about 1e-12 (vacuum), the first-order residual is 0.17-0.25, and the CVXPY cross-check uses the same Clarabel solver and ends optimal_inaccurate. 'Solved' status alone is not evidence.",
+   "fix": "Report the power-entropy case as validated only at tau = 1e-3. At vacuum, use a KKT residual restricted to the support (complementarity on nu = 0), or a dual certificate for f = r^g."
+  },
+  {
+   "severity": "minor",
+   "description": "Reliability rests on one tuned variant (L, kl, sigma=M, qdldl), which had 0 failures on the stored inputs. Neighbouring settings fail on 2-11 of 192 steps (gaps up to 5.9e-10, density errors up to 2.4e-4). At M=128 the fallback chain never fired, so it was tested only by my direct C-form runs, which passed on 30 steps. The certificate makes acceptance rigorous, but 'works' depends on it.",
+   "fix": "Keep certificate-based acceptance mandatory in any use. Report the per-variant failure counts next to the verdict."
+  }
+ ],
+ "overall": "The formulation is correct. I derived the step from the paper alone and found that jko_clarabel.build implements it exactly: case (b), arrival-density weight, factor 1/tau, f(r) = r log r - r + 1, the spectral d_xx with the Nyquist mode, and mass implied by 1'L = 0. I tested Clarabel's cone conventions directly (SOC, K_exp as y exp(x/y) <= z, power cone), and they agree with the code's A x + s = b signs. The kernel of L and nu >= 0 are handled correctly, and the multiplier mapping chi = z/(sigma dx) is right.\n\nMy script verify_jko_formulation.py takes the objective and dual from the reference source itself (run_jko_sweep.flow, identical to flow_newton). It also builds a second conic program independently. Under these checks:\n- all 192 steps are certified at rounding level (gap within [-5.6e-16, 1.22e-15]);\n- the Clarabel densities match the stored Newton-Krylov densities to 2.9e-8 (sup) per step;\n- the four flows match to at most 1.5e-7, with the same minima and times;\n- the unreduced G at the raw Clarabel point equals Clarabel's objective to 2.8e-12, with constraint residual at most 5e-12;\n- Clarabel's own dual objective exceeds J on 187 of 192 steps (the summary's claim reproduced).\n\nOnly two claims are refuted. The float32-operator caveat compares a sup-norm move with an L1 bound (in L1 the first step moves 1.1e-8 < 4.7e-8). The AlmostSolved count per step is 3, not 5. The remaining issues are wording, a docstring number, a paper-text inconsistency in s7, and the unvalidated power-entropy case at small tau. Timing claims are not reproducible under the current machine load and are irrelevant to correctness.\n\nFiles: /home/benamou/BBD/antidiffusive-optimal-transport/PUBLIC/ipm_clarabel/verify_jko_formulation.py, /home/benamou/BBD/antidiffusive-optimal-transport/PUBLIC/ipm_clarabel/results/verify_jko_formulation.json"
+}

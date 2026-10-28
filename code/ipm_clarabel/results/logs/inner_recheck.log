@@ -1,0 +1,9 @@
+done q8_L4_M128_r94_t1e-06        c=0.0038 T=8.633e-05  26 s
+done q6_L4_M128_r94_t1e-06        c=0.1051 T=1.673e-04  40 s
+/home/benamou/BBD/antidiffusive-optimal-transport/PUBLIC/ipm_clarabel/jko_clarabel.py:330: RuntimeWarning: overflow encountered in multiply
+  r = fp - v * v / (2 * tau) - chi
+/home/benamou/BBD/antidiffusive-optimal-transport/PUBLIC/ipm_clarabel/jko_clarabel.py:331: RuntimeWarning: invalid value encountered in subtract
+  return float(np.abs(r - r.mean()).max() / max(1.0, np.abs(fp).max()))
+done q4_L16_M256_r94_t1e-06       c=0.2722 T=2.938e-04  122 s
+done q6_L8_M256_r94_t1e-06        c=0.0132 T=1.342e-04  205 s
+batch wall 205 s

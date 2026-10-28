@@ -1,0 +1,9 @@
+{
+  "steps": 2480,
+  "runs": 25,
+  "fallbacks": 11,
+  "second_looks": 37,
+  "min_raw": 0.0019193260870862135,
+  "max_mass_error": 4.440892098500626e-16,
+  "max_entropy_increase": -5.8150236411258494e-05
+}
