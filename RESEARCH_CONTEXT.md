@@ -1426,3 +1426,14 @@ of the panel in a Jupyter kernel and by edge-case tests of the movie writer.
 
 The appendix *Interactive notebooks and implementation algorithms* of merged.tex still describes
 the previous panel; it was not edited.
+
+
+### 28 October 2026 — movies of the simulations
+
+At the user's request, `code/notebook/make_movies.py` wrote 19 movies to `movies/` (13 MB, ignored by git), with
+a still per simulation and `movies/README.md`. Each frame shows the density, its log10 and the signed diffusivity
+(conventions of `paper_notebook_tools.movie_fields`). Simulations: the six saved runs (four DR geodesics, the DR
+and IPM JKO flows with p=16 at M=1024) and seven new IPM solves, archived in `movies/runs/`: the peaked, box and
+diffuse geodesics at M=255, N=128 (status Solved, 68-75 s each) and the four DLSS flows p=2,4,8,16 at M=512 with
+96 steps on [1e-6,1e-2] (96 of 96 steps accepted, 212-243 s each, one thread). Each JKO flow also has a movie with
+a per-frame diffusivity axis. The runs are not used by the manuscript.

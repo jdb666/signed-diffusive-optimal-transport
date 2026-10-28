@@ -1,8 +1,9 @@
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
-# Movies written by the notebooks, and executed copies of the batch driver
-movies/
+# Movies written by the notebooks and by write_movie, and executed copies of the batch driver
+notebooks/movies/
+code/results/interactive/movies/
 code/notebook/results/
 # LaTeX build files of the manuscripts
 paper/*.aux

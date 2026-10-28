@@ -17,6 +17,7 @@ in this directory.
 | `paper/numerical_part_dr_ipm.*`, `paper/numerical_part_rewrite.*` | the earlier numerical reports: DR and IPM (65 pages); with Newton–Krylov (61 pages) |
 | `paper/PUBLIC` | a link to `code/`, used by the evidence scripts |
 | `notebooks/` | the interactive notebooks `OT-GEODESIC.ipynb` (geodesics) and `OT-JKO.ipynb` (entropic JKO steps) |
+| `movies/` | movies of the simulations (density, $\log_{10}$ density, signed diffusivity), with stills, the runs of the new solves and a README; made by `code/notebook/make_movies.py` |
 | `code/notebook/` | DR and Newton–Krylov solvers, drivers, `paper_notebook_tools.py` (panel, plots, movies), the earlier study notebooks |
 | `code/ipm_clarabel/` | the conic interior-point solvers (Clarabel) and their independent checks |
 | `code/results/`, `code/ipm_clarabel/results/` | saved runs, read by the notebooks and by the evidence scripts |
