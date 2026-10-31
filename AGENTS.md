@@ -8,7 +8,7 @@ Before substantive work, read `RESEARCH_CONTEXT.md` in this directory. It record
 
 - The user wants a numerical section rewritten from scratch, with precise mathematics and a clear logical progression. Explain the mathematical obstruction, the construction addressing it, its justified properties, and its consequences.
 - Introduce notation and observables before using them. State assumptions in propositions. Distinguish proofs, heuristic models, numerical observations, and open questions.
-- Use original wording. The reference to Jean-Marie Mirebeau concerns clarity, accuracy, and organization of mathematical exposition.
+- Use original wording.
 - The current report version contains Douglas--Rachford and conic IPM only. Keep DR parameter geometry and geodesic vacuum, IPM geodesic validation and profiles, and entropic minimum-density studies central. Do not reintroduce Newton--Krylov into this version; the earlier report is preserved separately.
 - Separate optimization error, discretization error, and pointwise density accuracy. Do not infer continuum vacuum, path convergence, or a uniform positive lower bound from small objective gaps or finite-grid plots.
 - Attach numerical claims to the relevant stored run, operator convention, stopping rule, precision, and validation method. Do not silently combine results from different runs or call a floating-point gap an interval certificate.
@@ -29,11 +29,12 @@ Apply these requirements to every future exposition edit. They consolidate the u
 
 
 - Report experimental numerical comparisons in tables with clear, self-contained captions. Keep the nearby text to the question, essential definitions and settings, and short conclusions supported by the tables. Do not narrate table rows, repeat lists of numbers in prose, or add speculative numerical extrapolations without a clear need. Preserve the distinction between solver agreement, optimization bounds, and discretization evidence.
+- Check every passage that you write or edit against `writing-rules.md` and the requirements above before you report the work as done. Check in particular that each new or changed symbol is not already used for another object in the whole manuscript (search the source), that each object keeps one term, that no sentence uses vague wording or contradicts the nearby text, and that every label and reference still resolves. Report the result of this check with the work. When the manuscript is merged from several sources, or has not been checked against the current `writing-rules.md`, propose a full review against these rules to the user; do not start it without the user's agreement.
 
 ## Files and continuity
 
 - Preserve existing local edits and untracked research material. Inspect status before editing; do not reset, clean, or discard work.
-- Layout of this repository: `paper/merged.tex` is the manuscript (build it in `paper/`); `paper/dr-ipm-evidence/` and `paper/merged-evidence/` hold the scripts, figures and data of its numerical evidence, and `paper/PUBLIC` is a link to `code/` that these scripts use. `paper/numerical_part_dr_ipm.tex` and `paper/numerical_part_rewrite.tex` are earlier reports, kept for reference. `notebooks/` holds the two interactive notebooks; `code/` holds the solvers, the drivers and the saved runs, with `code/CONVENTIONS.md`. `writing-rules.md` holds the author's writing rules.
+- Layout of this repository: `paper/merged.tex` is the manuscript (build it in `paper/`); `paper/dr-ipm-evidence/` and `paper/merged-evidence/` hold the scripts, figures and data of its numerical evidence, and `paper/PUBLIC` is a link to `code/` that these scripts use. `paper/notes/` holds the two companion implementation notes. `paper/numerical_part_dr_ipm.tex` and `paper/numerical_part_rewrite.tex` are earlier reports, kept for reference. `notebooks/` holds the two interactive notebooks; `code/` holds the solvers, the drivers and the saved runs, with `code/CONVENTIONS.md`. `writing-rules.md` holds the author's writing rules.
 - Do not commit or push unless the author asks.
 - When the user has a LaTeX source open, edit that file in place within the requested scope. Keep its editor open and use the built-in compilation check. Follow the user's current instructions about PDF export and tabs; a previously generated PDF may be stale.
 - Update `RESEARCH_CONTEXT.md` when substantial research decisions, source locations, or task status change. Keep this instruction file short; put detailed evidence and temporary issues in the context note.

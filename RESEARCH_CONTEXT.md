@@ -1437,3 +1437,54 @@ and IPM JKO flows with p=16 at M=1024) and seven new IPM solves, archived in `mo
 diffuse geodesics at M=255, N=128 (status Solved, 68-75 s each) and the four DLSS flows p=2,4,8,16 at M=512 with
 96 steps on [1e-6,1e-2] (96 of 96 steps accepted, 212-243 s each, one thread). Each JKO flow also has a movie with
 a per-frame diffusivity axis. The runs are not used by the manuscript.
+
+### 29 October 2026 — notebook appendix updated
+
+At the user's request, the appendix *Interactive notebooks and implementation algorithms* of `paper/merged.tex`
+now describes the current panel (saved results, new solve with progress bar, interrupt and solver log, view,
+movie; the Newton--Krylov entry of the panel is mentioned as not used in the paper), the runtime remark (ffmpeg,
+batch driver), and a new subsection `app:notebook-movies` (frame content, diffusivity of `eq:kappa` and
+m^k/(tau_k nu^k), vacuum threshold 1e-10 with the 0.08-0.35% share of the saved DR geodesics, rechecked, axis rules).
+Paths follow the paper's `PUBLIC/...` convention. The rest of the manuscript still names the code repository
+`antidiffusive-optimal-transport` (Section on source arrays); in this repository `PUBLIC` is `code/`.
+117 pages, clean build. Not committed.
+
+### 29 October 2026 — repository made self-contained and coherent
+
+At the user's request ("tout cohérent et tout le code nécessaire dans le directory"): every path in `paper/merged.tex`
+is now relative to the root of this repository (`code/`, `paper/`, `notebooks/`); the reproduction package is
+`paper/dr-ipm-evidence/revision-20261026/` (the zip and its manifest sentence removed); the two companion notes were
+copied from `antidiffusive-paper/v2` to `paper/notes/dr_geodesics/` and `paper/notes/jko_clarabel/` (one code path
+updated in the JKO note; both build: 18 and 22 pages). Path breaks after hyphens allowed (`\UrlBreaks`). Code:
+`code/results/refinement/heat_bench.py` and `space_refine.py` wrote to an old session scratch folder, now beside
+themselves; `paper/dr-ipm-evidence/evidence_paths.py` falls back to `code/` instead of the old repository. Run hints
+`PYTHONPATH=/home/benamou/.cache/pylib-clarabel` in docstrings were left unchanged: several of these files are hashed
+in evidence manifests (geodesic_clarabel.py, jko_clarabel.py, jko_vacuum_survey.py, run_newton_benchmark_suite.py
+still match). READMEs, AGENTS.md and .gitignore updated. Checked in a clean copy of the tracked and new files:
+merged.tex 117 pages, no error, no undefined reference, no overfull box; `validate_saved.py` validated 14 entropic
+candidates, 3 geodesic comparisons, 4 spectra; `run_experiments.py --experiment all` executed both notebooks.
+Not committed.
+
+
+### 30 October 2026 — style review of merged.tex
+
+At the user's request ("Relire merged.tex avec writing-rules.md et signaler les passages à corriger, sans modifier le
+texte"), a multi-agent review (14 section readers, 3 cross-cutting audits, a completeness critic; each finding checked by
+an adversarial verifier) produced `paper/relecture-writing-rules-2026-10-30.md`: 628 points (107 major, 521 minor),
+with PDF line numbers, quotes, problems and proposed corrections; 92 of 845 raw findings were rejected. merged.tex was not
+modified. Main recurring issues: symbol collisions (e, rho, eta, epsilon, D_tau, E_{M,N}/G_{M,N}), objects used before
+definition (the IPM candidate, V_up/D_lo, J_g), proof gaps to check (Prop. B.2 one direction, (G3) => Thm B1.2 without
+(G1),(G2), quantifier order in (P), test functions up to t=0 in K.6), editorial history in the main text, numerical
+sections without conclusions, incomplete captions. The report file is not committed.
+
+### 31 October 2026 — accepted review corrections applied to merged.tex
+
+The author accepted all 628 points of `paper/relecture-writing-rules-2026-10-30.md` ("tout accepter"). Original kept as
+`paper/merged-avant-relecture.tex` (and `.pdf`). Procedure: one notation plan (86 symbol renames, 42 unified terms, macros
+`\tfin`, `\spr`, `\gaprel`, `\ind`), then exact text replacements proposed part by part and applied by code (806
+replacements, none failed), then a verification of every modified part against the original and the findings plus a
+global rename check (107 further fixes applied; 3 were already covered). `paper/merged.tex` builds: 134 pages, no error,
+no undefined reference, no overfull box. Difference PDF `paper/merged-diff.pdf` (latexdiff -t COLOR, tables, figures and
+algorithms shown whole). 76 corrections were not applied or only in part; they are listed with reasons in
+`paper/corrections-non-appliquees-2026-10-31.md` (moves across parts, data or citations not in the repository). The
+Overleaf updated on 31 October (commit faed10d of the Overleaf project). Committed to GitHub the same day.

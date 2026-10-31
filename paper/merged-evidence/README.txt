@@ -1,6 +1,6 @@
 MERGED MANUSCRIPT — 26 October 2026
 
-Document: ../merged.tex (compile from the numerical-rewrite directory).
+Document: ../merged.tex (compile in paper/).
 Title: Metric applications of signed diffusive transport distance: geodesics
 and entropic evolution.
 

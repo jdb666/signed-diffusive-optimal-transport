@@ -14,6 +14,7 @@ in this directory.
 | `paper/merged.tex`, `paper/merged.pdf` | the manuscript |
 | `paper/dr-ipm-evidence/` | evidence of Part A (Douglas–Rachford and interior-point solvers): scripts, figures, data, verification records |
 | `paper/merged-evidence/` | evidence of Part C (time refinement of geodesics and of modified JKO flows) and the proof sources of Part B |
+| `paper/notes/` | the two companion implementation notes: DR geodesics (`dr_geodesics/`) and the conic JKO solver (`jko_clarabel/`) |
 | `paper/numerical_part_dr_ipm.*`, `paper/numerical_part_rewrite.*` | the earlier numerical reports: DR and IPM (65 pages); with Newton–Krylov (61 pages) |
 | `paper/PUBLIC` | a link to `code/`, used by the evidence scripts |
 | `notebooks/` | the interactive notebooks `OT-GEODESIC.ipynb` (geodesics) and `OT-JKO.ipynb` (entropic JKO steps) |
@@ -57,7 +58,10 @@ software versions and the checks of each study. The scripts find the solver code
 ## Origin
 
 Assembled on 28 October 2026 from the working folders `antidiffusive-paper/numerical-rewrite`
-(manuscript and evidence) and `antidiffusive-optimal-transport/PUBLIC` (code, notebooks, saved runs).
-The v2 draft, the executed copies of the earlier certified notebooks and the compilation bundle
+(manuscript and evidence) and `antidiffusive-optimal-transport/PUBLIC` (code, notebooks, saved runs),
+and on 29 October 2026 from `antidiffusive-paper/v2` (the two companion notes). Since 29 October 2026 this
+repository is the working copy: the manuscript gives every path relative to its root, and the folders
+above are no longer updated.
+The rest of the v2 draft, the executed copies of the earlier certified notebooks and the compilation bundle
 `merged-bundle.zip` are not included. Earlier commits of this repository hold the September
 versions of the paper (`paper/Main.tex`) and of the v2 draft.

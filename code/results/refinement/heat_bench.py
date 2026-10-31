@@ -39,4 +39,4 @@ for points in (31, 63, 127, 255):
         print("M=%3d N=%3d  J=%.10e  (J-exact)/exact=%+.3e  %.0fs"
               % (points, slabs, r["upper_bound"], rows[-1]["rel"], time.time() - start),
               flush=True)
-        json.dump(rows, open("/tmp/claude-1001/-home-benamou-BBD-martingale-calibration-Z/afd97b45-3cc2-40d4-a179-3f4b046063fe/scratchpad/heat_bench_%g.json" % ALPHA, "w"), indent=1)
+        json.dump(rows, open(Path(__file__).resolve().parent / ("heat_bench_%g.json" % ALPHA), "w"), indent=1)

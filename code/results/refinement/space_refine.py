@@ -20,4 +20,4 @@ for points in (31, 63, 127, 255):
         print("M=%3d %-8s J=%.10e  |g|=%.1e  outer=%d  %.0fs"
               % (points, case, r["upper_bound"], r["gradient_inf"],
                  r["outer_iterations"], time.time() - start), flush=True)
-        json.dump(out, open("/tmp/claude-1001/-home-benamou-BBD-martingale-calibration-Z/afd97b45-3cc2-40d4-a179-3f4b046063fe/scratchpad/space_refine.json", "w"), indent=1)
+        json.dump(out, open(Path(__file__).resolve().parent / "space_refine.json", "w"), indent=1)
