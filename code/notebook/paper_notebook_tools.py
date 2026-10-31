@@ -30,7 +30,7 @@ SOLVERS = ('DR', 'IPM', 'NK')
 GEO_DEFAULTS = dict(M=63, N=64, case='peaked', cushion=1e-2,
                     dr_maxit=20000, dr_tol=1e-10, beta0=1e6, b=3.0,
                     nk_maxit=160, cg_maxit=400, gradient_tol=1e-8,
-                    ipm_maxit=400, ipm_tol=1e-10, dual_maxit=500, threads=1)
+                    ipm_maxit=400, ipm_tol=1e-10, dual_maxit=500, threads=1, diffusivity='signed')
 # gradient_tol is the NK acceptance test of a JKO step. At M=128, p=16 the gradient
 # stagnates at 2.3e-11 near the density dip, so 1e-11 stopped the default chain at step 5;
 # with 1e-10 all 48 steps complete with floating-point gaps below 2e-15 (2026-10-27).
@@ -41,7 +41,7 @@ JKO_DEFAULTS = dict(M=128, steps=48, exponent=16, epsilon=1e-3,
                     interval=False, threads=1)
 # Parameters that each solver reads; the panel shows only the group of the selected solver.
 SOLVER_PARAMETERS = {
-    'geodesic': dict(DR=('dr_maxit', 'dr_tol', 'beta0', 'b'), IPM=('ipm_maxit', 'ipm_tol'),
+    'geodesic': dict(DR=('diffusivity', 'dr_maxit', 'dr_tol', 'beta0', 'b'), IPM=('diffusivity', 'ipm_maxit', 'ipm_tol'),
                      NK=('nk_maxit', 'cg_maxit', 'gradient_tol', 'dual_maxit')),
     'jko': dict(DR=('dr_maxit', 'dr_tol', 'dual_maxit'), IPM=('ipm_tol', 'gap_accept'),
                 NK=('nk_maxit', 'cg_maxit', 'gradient_tol', 'dual_maxit')),
@@ -59,6 +59,8 @@ PARAMETER_HELP = dict(
     gradient_tol='NK stops when the infinity norm of the logit gradient is at most this value.',
     dual_maxit='Iterations of the dual lower-bound evaluation.',
     threads='Number of Torch and Clarabel threads.',
+    diffusivity=('signed: the momentum m and the diffusivity kappa = m/(h q) take any sign (the problem of the paper). '
+                 'nonnegative: adds the constraint m >= 0, that is kappa >= 0 (Section A4.9 of the paper); DR and IPM only.'),
 )
 # The curated saved runs; archives written by save_solution are added by saved_solutions().
 CURATED = {
@@ -114,8 +116,14 @@ def _check(parameters, kind, solver):
         if isinstance(value, bool) or int(value) != value or value < (3 if key == 'M' else 1):
             raise ValueError(f'{key} must be a positive integer (M >= 3).')
     if kind == 'geodesic':
-        if parameters['N'] < 2 or parameters['case'] not in ('peaked', 'creneau', 'diffuse'):
-            raise ValueError('Use N >= 2 and one of peaked, creneau, diffuse.')
+        if parameters['N'] < 2 or parameters['case'] not in ('peaked', 'creneau', 'diffuse', 'convex'):
+            raise ValueError('Use N >= 2 and one of peaked, creneau, diffuse, convex.')
+        if parameters['case'] == 'convex' and solver == 'NK':
+            raise ValueError('The convex-order data are implemented for DR and IPM only.')
+        if parameters['diffusivity'] not in ('signed', 'nonnegative'):
+            raise ValueError("diffusivity must be 'signed' or 'nonnegative'.")
+        if parameters['diffusivity'] == 'nonnegative' and solver == 'NK':
+            raise ValueError('The nonnegative diffusivity constraint is implemented for DR and IPM only.')
         if solver == 'IPM' and parameters['M'] % 2 == 0:
             raise ValueError(f'The IPM geodesic needs an odd M (geodesic_clarabel.build); use M = {parameters["M"] + 1}.')
         keys = ('cushion', 'dr_tol', 'beta0', 'b', 'gradient_tol', 'ipm_tol')
@@ -154,6 +162,52 @@ def _momentum(path, symbol, weights):
     return -code_momentum
 
 
+def _momentum_nonnegative(path, symbol):
+    """Least-action momentum under m >= 0 for a positive path (Section A4.9): in each cell,
+    m^j = v^j - min_i v^j_i with v^j the mean-zero solution of L v^j = nu^{j+1} - nu^j."""
+    raw = np.fft.irfft(np.fft.rfft(np.diff(path, axis=0), axis=1) * symbol, n=path.shape[1], axis=1)
+    v = -(raw - raw.mean(axis=1, keepdims=True))       # paper sign: the code symbol is the positive inverse
+    return v - v.min(axis=1, keepdims=True)
+
+
+def _convex_endpoints(M, cushion):
+    """Endpoints in convex order: Gaussians of standard deviations 0.10 (nu^0) and 0.20 (nu^N), as the diffuse
+    data in reverse order, both centred at the centre (M-1)/(2M) of the grid x_i = i/M, plus the cushion,
+    normalized to mean one. Both are symmetric about the same node or midpoint, so they have the same first
+    moment on [0, 1), and nu^0 is smaller than nu^N in convex order (checked on the grid by the test below)."""
+    x = np.arange(M)/M
+    centre = (M-1)/(2*M)
+    def gaussian(sigma):
+        values = cushion+np.exp(-0.5*((x-centre)/sigma)**2)
+        return values/values.mean()
+    first, last = gaussian(0.10), gaussian(0.20)
+    calls = lambda nu: np.array([np.mean(np.maximum(x-k, 0)*nu) for k in x])
+    if np.min(calls(last)-calls(first)) < -1e-12:
+        raise RuntimeError('The convex-order endpoints fail the call-function test on this grid.')
+    return first, last
+
+
+def _paper_c(M):
+    """Fourier symbol of C = L^{-1} on mean-zero arrays, L = d_xx (paper sign), on the rfft frequencies."""
+    k = np.arange(M//2+1, dtype=float)
+    c = np.zeros_like(k)
+    c[1:] = -1/(4*np.pi**2*k[1:]**2)
+    return c
+
+
+def _dual_nonnegative(psi, path):
+    """Dual lower bound of the geodesic problem with m >= 0 at the IPM seed psi (Appendix F.6),
+    as in paper/dr-ipm-evidence/nonnegative-diffusivity/experiment.py."""
+    N, M = psi.shape
+    h = 1/N
+    psi = psi - psi.mean(axis=1, keepdims=True)
+    chi = -np.fft.irfft(np.fft.rfft(psi, axis=1)*_paper_c(M), n=M, axis=1)
+    square = np.maximum(psi, 0)**2
+    theta = chi[1:]-chi[:-1]-h/4*(square[1:]+square[:-1])
+    return float(np.mean((chi[0]-h/4*square[0])*path[0]) - np.mean((chi[-1]+h/4*square[-1])*path[-1])
+                 + theta.min(axis=1).sum())
+
+
 def _finish(result):
     nu = np.asarray(result['nu'], dtype=float)
     t = np.asarray(result['t'], dtype=float)
@@ -187,11 +241,18 @@ def run_geodesic(solver='DR', progress=None, **kwargs):
     if solver == 'DR':
         dr = _backend('proximal_dr_scaled')
         x = torch.arange(M, dtype=torch.float64)/M
-        first, last = suite.endpoints(p['case'], x, 1/M, p['cushion'])
+        if p['case'] == 'convex':     # nu^0 smaller than nu^N in convex order (_convex_endpoints)
+            first, last = (torch.from_numpy(a) for a in _convex_endpoints(M, p['cushion']))
+        else:
+            first, last = suite.endpoints(p['case'], x, 1/M, p['cushion'])
         ts = torch.linspace(0, 1, N+1, dtype=torch.float64)[:, None]
         initial = (1-ts)*first+ts*last
         beta = p['beta0']*(N/64)**2
         op = dr.ScaledDouglasRachford(initial, symbol, 1/N, 1/M, beta, p['b'], clip=True)
+        nonneg = p['diffusivity'] == 'nonnegative'
+        # With m >= 0, the proximal map of the action plus the constraint is the action's proximal map at
+        # the momentum input projected on m >= 0. The stored code momentum has the opposite sign, hence <= 0.
+        prox = (lambda zm_, zq_: op._perspective_prox(zm_.clamp_max(0), zq_)) if nonneg else op._perspective_prox
         znu = initial[1:-1].clone()
         zq = (initial[:-1]+initial[1:])/2
         zm = op._apply_c(initial[1:]-initial[:-1])
@@ -200,7 +261,7 @@ def run_geodesic(solver='DR', progress=None, **kwargs):
         try:
             for k in range(1, p['dr_maxit']+1):
                 xn = znu.clamp_min(0)
-                xm, xq = op._perspective_prox(zm, zq)
+                xm, xq = prox(zm, zq)
                 yn, ym, yq = op._affine_projection(2*xn-znu, 2*xm-zm, 2*xq-zq)
                 dn, dm, dq = yn-xn, ym-xm, yq-xq
                 residual = math.sqrt(float(dn.square().sum()+dm.square().sum()+dq.square().sum()))
@@ -220,14 +281,16 @@ def run_geodesic(solver='DR', progress=None, **kwargs):
         # Proximal output and affine projection of the final auxiliary point; recomputed once,
         # so that both belong to the same point also after an interrupt.
         xn = znu.clamp_min(0)
-        xm, xq = op._perspective_prox(zm, zq)
+        xm, xq = prox(zm, zq)
         yn, _, _ = op._affine_projection(2*xn-znu, 2*xm-zm, 2*xq-zq)
         nu = torch.cat([first[None], xn, last[None]]).numpy()
         feasible = op._feasible_path(yn).numpy()
         seed = -(zm-xm)/(p['b']*math.sqrt(beta)/N)
-        # Evaluate a hard dual at the DR seed; no smoothing or dual optimization.
-        lower, _ = dr.certify(torch.from_numpy(feasible), symbol, 'DIFFUSIVE', 1/N, 1/M,
-                              gamma_schedule=(), seed=seed)
+        # Evaluate a hard dual at the DR seed; no smoothing or dual optimization. The dual of the
+        # problem with m >= 0 is not implemented for DR: no lower bound in that case.
+        lower = (float('nan') if nonneg else
+                 dr.certify(torch.from_numpy(feasible), symbol, 'DIFFUSIVE', 1/N, 1/M,
+                            gamma_schedule=(), seed=seed)[0])
         extra = dict(q=xq.numpy(), proximal_momentum=-xm.numpy()/math.sqrt(beta))
         converged = bool(relative <= p['dr_tol'])
         status = ('Interrupted by the user' if interrupted else
@@ -238,15 +301,59 @@ def run_geodesic(solver='DR', progress=None, **kwargs):
                     proximal_checks=dict(op.prox_diagnostics))
     elif solver == 'IPM':
         ipm = _backend('geodesic_clarabel')
-        prob = ipm.build('DIFFUSIVE', p['case'], M, N, cushion=p['cushion'], form='C')
-        raw = ipm.solve(prob, tol=p['ipm_tol'], max_iter=p['ipm_maxit'], threads=p['threads'])
-        analysis, unpacked, feasible = ipm.analyse(prob, raw, precision_check=False)
-        nu = feasible.copy()
+        if p['case'] == 'convex':     # nu^0 smaller than nu^N in convex order (_convex_endpoints)
+            prob = ipm.build('DIFFUSIVE', 'diffuse', M, N, cushion=p['cushion'], form='C',
+                             endpoints=_convex_endpoints(M, p['cushion']))
+        else:
+            prob = ipm.build('DIFFUSIVE', p['case'], M, N, cushion=p['cushion'], form='C')
         history = np.empty((0, 3))
-        meta = dict(status=raw['status'], converged=raw['status']=='Solved', iterations=raw['iterations'],
-                    representation='Positive feasible reconstruction of the IPM output; not a vacuum active set.',
-                    lower=analysis['D_hard'], reconstruction=analysis,
-                    history_quantity='No intermediate IPM history recorded')
+        if p['diffusivity'] == 'nonnegative':
+            import clarabel
+            import scipy.sparse as sp
+            # m >= 0: the code momentum mu has the opposite sign, so add mu + s = 0 with s >= 0.
+            rows = np.arange(N*M)
+            prob['A'] = sp.vstack([prob['A'], sp.csc_matrix((np.ones(N*M), (rows, prob['off']['mu']+rows)),
+                                                            shape=(N*M, prob['n']))], format='csc')
+            prob['b'] = np.concatenate([prob['b'], np.zeros(N*M)])
+            prob['cones'] = prob['cones'] + [clarabel.NonnegativeConeT(N*M)]
+            raw = ipm.solve(prob, tol=p['ipm_tol'], max_iter=p['ipm_maxit'], threads=p['threads'],
+                            equilibrate=True, static_regularization_constant=1e-7,
+                            iterative_refinement_reltol=1e-14, iterative_refinement_abstol=1e-14,
+                            iterative_refinement_max_iter=50)
+            unpacked = ipm.unpack(prob, raw['x'], raw['z'], raw['s'])
+            # Positive candidate as in the evidence script: clip and renormalize the interior rows, then mix
+            # with the uniform density with the weight of least nonnegative action.
+            clipped = unpacked['path'].copy()
+            clipped[1:-1] = np.maximum(clipped[1:-1], 0)
+            clipped[1:-1] /= clipped[1:-1].mean(axis=1, keepdims=True)
+            best = None
+            for weight in (0, 1e-14, 1e-12, 1e-10, 1e-8):
+                trial = clipped.copy()
+                trial[1:-1] = (1-weight)*trial[1:-1]+weight
+                qt = (trial[1:]+trial[:-1])/2
+                if qt.min() <= 0:
+                    continue
+                mt = _momentum_nonnegative(trial, symbol.numpy())
+                value = float(N*np.mean(mt*mt/(2*qt), axis=1).sum())
+                if best is None or value < best[1]:
+                    best = (trial, value, weight)
+            if best is None:
+                raise RuntimeError('No positive candidate path from the IPM output.')
+            feasible, _, weight = best
+            nu = feasible.copy()
+            meta = dict(status=raw['status'], converged=raw['status']=='Solved', iterations=raw['iterations'],
+                        representation=('Positive candidate from the IPM output under m >= 0: clipped, renormalized, '
+                                        f'mixed with the uniform density with weight {weight:g}.'),
+                        lower=_dual_nonnegative(unpacked['psi'], feasible),
+                        history_quantity='No intermediate IPM history recorded')
+        else:
+            raw = ipm.solve(prob, tol=p['ipm_tol'], max_iter=p['ipm_maxit'], threads=p['threads'])
+            analysis, unpacked, feasible = ipm.analyse(prob, raw, precision_check=False)
+            nu = feasible.copy()
+            meta = dict(status=raw['status'], converged=raw['status']=='Solved', iterations=raw['iterations'],
+                        representation='Positive feasible reconstruction of the IPM output; not a vacuum active set.',
+                        lower=analysis['D_hard'], reconstruction=analysis,
+                        history_quantity='No intermediate IPM history recorded')
         extra['raw_density'] = unpacked['path']
     else:
         args = SimpleNamespace(M=M, N=N, cushion=p['cushion'], newton_maxit=p['nk_maxit'],
@@ -267,7 +374,11 @@ def run_geodesic(solver='DR', progress=None, **kwargs):
                     lower=raw['lower_bound'], history_quantity='Euclidean logit-gradient infinity norm',
                     internal_floor_active=bool(np.min((nu[1:]+nu[:-1])/2) < 1e-14))
     q = (feasible[1:]+feasible[:-1])/2
-    m = _momentum(feasible, symbol.numpy(), q)
+    if p['diffusivity'] == 'nonnegative':
+        m = _momentum_nonnegative(feasible, symbol.numpy())
+        meta['constraint'] = 'm >= 0 (nonnegative diffusivity kappa = m/(h q) >= 0)'
+    else:
+        m = _momentum(feasible, symbol.numpy(), q)
     upper = float(N*np.mean(m*m/(2*q), axis=1).sum())
     meta.update(kind='geodesic', solver=solver, parameters=p, elapsed_seconds=time.perf_counter()-start,
                 upper=upper, gap=upper-meta['lower'],
@@ -495,6 +606,8 @@ def describe(result):
     nu, t = result['nu'], result['t']
     if meta['kind'] == 'geodesic':
         size = f"M={nu.shape[1]}, N={len(t)-1}, {meta.get('case', p.get('case', ''))}"
+        if p.get('diffusivity') == 'nonnegative':
+            size += ', kappa >= 0'
     else:
         size = f"M={nu.shape[1]}, {len(t)-1} of {p.get('steps', len(t)-1)} steps, p={p.get('exponent', '?')}"
     origin = f"saved archive {Path(meta['source']).name}" if meta.get('source') else 'new solve, not saved'
@@ -831,6 +944,8 @@ def write_movie(result, path=None, *, directory=None, fmt='auto', fps=12, every=
     if path is None:
         meta = result['metadata']
         stem = Path(meta['source']).stem if meta.get('source') else f"{meta['kind']}_{meta['solver'].lower()}"
+        if meta.get('parameters', {}).get('diffusivity') == 'nonnegative' and not meta.get('source'):
+            stem += '_kappa-nonneg'
         stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
         directory = Path(directory) if directory else ROOT/'results/interactive/movies'
         path = directory/f'{stem}_movie_{stamp}_{uuid.uuid4().hex[:8]}.{fmt}'
@@ -910,7 +1025,8 @@ class NotebookApp:
         self.refresh_button = w.Button(description='Refresh list', tooltip='Rescan results/interactive for saved archives.')
         # New solve.
         self.solver = w.Dropdown(options=SOLVERS, value='DR' if geo else 'IPM', description='Solver', style=wide)
-        self.family = w.Dropdown(options=[('Peaked', 'peaked'), ('Box', 'creneau'), ('Diffuse', 'diffuse')] if geo else [2, 4, 8, 16],
+        self.family = w.Dropdown(options=[('Peaked', 'peaked'), ('Box', 'creneau'), ('Diffuse', 'diffuse'),
+                                          ('Convex order (narrow to wide)', 'convex')] if geo else [2, 4, 8, 16],
                                  value='peaked' if geo else 16, description='Data' if geo else 'Exponent p', style=wide)
         self.M = w.BoundedIntText(value=63 if geo else 128, min=8, max=4096, description='Space M', style=wide)
         self.count = w.BoundedIntText(value=64 if geo else 48, min=2, max=4096,
@@ -924,6 +1040,12 @@ class NotebookApp:
         self.fields = {}
         for key in sorted({k for group in SOLVER_PARAMETERS[kind].values() for k in group} | {'threads'}):
             value = defaults[key]
+            if key == 'diffusivity':
+                self.fields[key] = w.Dropdown(options=[('signed (paper problem)', 'signed'),
+                                                       ('nonnegative: m >= 0, kappa >= 0', 'nonnegative')],
+                                              value=value, description=key, tooltip=PARAMETER_HELP[key],
+                                              style={'description_width': '120px'})
+                continue
             make = w.IntText if isinstance(value, int) else w.FloatText
             self.fields[key] = make(value=value, description=key, tooltip=PARAMETER_HELP[key],
                                     style={'description_width': '120px'})

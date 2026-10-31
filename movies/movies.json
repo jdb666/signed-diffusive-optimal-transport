@@ -186,5 +186,75 @@
    "jko_p16_M512_S96_IPM.mp4",
    "jko_p16_M512_S96_IPM_kappa-per-frame.mp4"
   ]
+ },
+ {
+  "name": "geodesic_peaked_M255_N128_IPM_kappa-nonneg",
+  "description": "Geodesic, IPM, M=255, N=128, peaked, kappa >= 0: AlmostSolved (saved archive geodesic_peaked_M255_N128_IPM_kappa-nonneg.npz)",
+  "origin": "new solve",
+  "solve_seconds": 100.9,
+  "frames": 128,
+  "masked": 0,
+  "poster_frame": "slab 65 of 128, t = (j+1/2)/N = 0.5039",
+  "kind": "geodesic",
+  "status": "AlmostSolved",
+  "variants": [
+   "geodesic_peaked_M255_N128_IPM_kappa-nonneg.mp4"
+  ]
+ },
+ {
+  "name": "geodesic_box_M255_N128_IPM_kappa-nonneg",
+  "description": "Geodesic, IPM, M=255, N=128, creneau, kappa >= 0: AlmostSolved (saved archive geodesic_box_M255_N128_IPM_kappa-nonneg.npz)",
+  "origin": "new solve",
+  "solve_seconds": 118.7,
+  "frames": 128,
+  "masked": 0,
+  "poster_frame": "slab 65 of 128, t = (j+1/2)/N = 0.5039",
+  "kind": "geodesic",
+  "status": "AlmostSolved",
+  "variants": [
+   "geodesic_box_M255_N128_IPM_kappa-nonneg.mp4"
+  ]
+ },
+ {
+  "name": "geodesic_diffuse_M255_N128_IPM_kappa-nonneg",
+  "description": "Geodesic, IPM, M=255, N=128, diffuse, kappa >= 0: AlmostSolved (saved archive geodesic_diffuse_M255_N128_IPM_kappa-nonneg.npz)",
+  "origin": "new solve",
+  "solve_seconds": 121.4,
+  "frames": 128,
+  "masked": 0,
+  "poster_frame": "slab 65 of 128, t = (j+1/2)/N = 0.5039",
+  "kind": "geodesic",
+  "status": "AlmostSolved",
+  "variants": [
+   "geodesic_diffuse_M255_N128_IPM_kappa-nonneg.mp4"
+  ]
+ },
+ {
+  "name": "geodesic_convex_M255_N128_IPM",
+  "description": "Geodesic, IPM, M=255, N=128, convex: Solved (saved archive geodesic_convex_M255_N128_IPM.npz)",
+  "origin": "new solve",
+  "solve_seconds": 81.7,
+  "frames": 128,
+  "masked": 0,
+  "poster_frame": "slab 65 of 128, t = (j+1/2)/N = 0.5039",
+  "kind": "geodesic",
+  "status": "Solved",
+  "variants": [
+   "geodesic_convex_M255_N128_IPM.mp4"
+  ]
+ },
+ {
+  "name": "geodesic_convex_M255_N128_IPM_kappa-nonneg",
+  "description": "Geodesic, IPM, M=255, N=128, convex, kappa >= 0: AlmostSolved (saved archive geodesic_convex_M255_N128_IPM_kappa-nonneg.npz)",
+  "origin": "new solve",
+  "solve_seconds": 72.7,
+  "frames": 128,
+  "masked": 0,
+  "poster_frame": "slab 65 of 128, t = (j+1/2)/N = 0.5039",
+  "kind": "geodesic",
+  "status": "AlmostSolved",
+  "variants": [
+   "geodesic_convex_M255_N128_IPM_kappa-nonneg.mp4"
+  ]
  }
 ]

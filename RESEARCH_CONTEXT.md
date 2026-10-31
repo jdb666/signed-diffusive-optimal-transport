@@ -1488,3 +1488,23 @@ no undefined reference, no overfull box. Difference PDF `paper/merged-diff.pdf` 
 algorithms shown whole). 76 corrections were not applied or only in part; they are listed with reasons in
 `paper/corrections-non-appliquees-2026-10-31.md` (moves across parts, data or citations not in the repository). The
 Overleaf updated on 31 October (commit faed10d of the Overleaf project). Committed to GitHub the same day.
+
+### 31 October 2026 — geodesic notebook: nonnegative diffusivity option and movies
+
+At the user's request: `run_geodesic(..., diffusivity='nonnegative')` (DR and IPM; panel dropdown "diffusivity") solves the
+geodesic with m >= 0, that is kappa >= 0 (Section A4.9). IPM: rows mu_code + s = 0, s >= 0 (code momentum sign reversed),
+robust Clarabel settings, candidate path as in `paper/dr-ipm-evidence/nonnegative-diffusivity/experiment.py`, dual of
+Appendix F.6 at the IPM seed. DR: the proximal map is applied to the momentum input projected on m >= 0 (code sign: <= 0);
+no dual bound for DR (lower = NaN). Least-action momentum under m >= 0: m^j = v^j - min_i v^j_i. Checks: IPM M=63, N=64,
+diffuse reproduces the recorded action 0.0010994574527705 to 4e-13 (relative gap 3.7e-9); DR 20000 iterations within 2.3e-4;
+signed DR and IPM outputs bit-identical to the previous module. `OT-GEODESIC.ipynb`: new optional cell "Nonnegative
+diffusivity" (RUN_NONNEGATIVE), executed in a test copy. `make_movies.py`: three movies
+`movies/geodesic_{peaked,box,diffuse}_M255_N128_IPM_kappa-nonneg.mp4` (IPM AlmostSolved, relative gaps 6.3e-5, 1.1e-4,
+3.4e-4; actions 6.2, 5.6 and 17.4 times the signed ones). Appendix I of merged.tex does not mention the option.
+Same day: new geodesic data `case='convex'` (DR and IPM): profiles exp(-(x-x_c)^2/(2 s^2)) with s=0.10 (nu^0) and s=0.20
+(nu^N), cushion 1e-2, centred at the grid centre x_c=(M-1)/(2M), so that both laws on [0,1) have the same first moment;
+`_convex_endpoints` checks on each grid that the call functions satisfy C_{nu^N} >= C_{nu^0} (convex order). Movies
+`geodesic_convex_M255_N128_IPM{,_kappa-nonneg}.mp4`: signed geodesic Solved, action 6.3243e-5, kappa in [-0.053, 0.015]
+(anti-diffusion is used although the endpoints are in convex order); with kappa >= 0 AlmostSolved, action 7.7171e-5
+(1.22 times the signed action, against 17.4 times for the diffuse pair, which is in the reverse order), relative gap
+3.5e-4. Appendix I of merged.tex now mentions both options; the date of merged.tex is 31 October 2026.

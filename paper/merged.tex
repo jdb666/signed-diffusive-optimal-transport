@@ -94,7 +94,7 @@
   \small Institut Camille Jordan, UMR 5208, Villeurbanne, France\\[3pt]
   \small\textsuperscript{2}Inria Paris; CEREMADE, Universit\'e Paris Dauphine--PSL, CNRS, Paris, France\\[3pt]
   \small\textsuperscript{3}LIGM, Universit\'e Gustave Eiffel, Marne-la-Vall\'ee, France}
-\date{26 October 2026}
+\date{31 October 2026}
 % Common geodesic path-time colors: Section 4.9 plasma palette, sampled on [0.06,0.88].
 \definecolor{geotime0}{rgb}{0.18621300,0.01880300,0.58722800}
 \definecolor{geotime1}{rgb}{0.35635900,0.00379800,0.64781000}
@@ -6032,6 +6032,9 @@ The panel has four parts.
 \item \emph{Saved results.} The list contains the saved runs of the paper and the archives written by the panel.
 A selection loads an archive with its recorded method and parameters, independently of the settings for a new solve; no solve starts.
 \item \emph{New solve.} The user selects the solver, the grid and the data, and sets the parameters that the selected solver reads.
+For a geodesic computed by DR or IPM, the parameters also select the constraint $m^j\ge0$ of \cref{sec:nonnegative-diffusivity}, and the data also include a pair of endpoints in convex order.
+This pair uses the profiles $\mathfrak f(x)=\exp(-(x-x_c)^2/(2\cdot0.10^2))$ for $\nu^0$ and $\mathfrak f(x)=\exp(-(x-x_c)^2/(2\cdot0.20^2))$ for $\nu^N$, normalized as in \cref{sec:geodata}, with $x_c=(M-1)/(2M)$ the center of the grid $\{i/M\}$.
+Viewed as laws on $[0,1)$, the two endpoints then have the same first moment, and the code checks on each grid that $\nu^0$ is smaller than $\nu^N$ in convex order (\cref{rem:martingale}).
 A progress bar follows the DR iterations of a geodesic and the steps of an entropic trajectory.
 A Jupyter kernel interrupt stops a DR geodesic or an entropic trajectory and keeps the last iterate or the completed steps.
 The text printed by the solver goes to a separate solver log.

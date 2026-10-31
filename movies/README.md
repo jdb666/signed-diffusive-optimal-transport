@@ -9,6 +9,14 @@ density $\nu^0$, without $\kappa$. $\kappa$ is not drawn where the density is be
 frames of a movie share their axes; the $\kappa$ axis is $\pm1.05\max|\kappa|$ over the frames, except in the
 `_kappa-per-frame` movies, which scale it in each frame. 12 frames per second.
 
+The `_kappa-nonneg` geodesics solve the same problem with the constraint $m^j\ge0$, that is $\kappa\ge0$
+(Section A4.9 of the paper): their diffusivity panel is red only, and in each slab $\kappa$ vanishes at the
+node where the mean-zero solution $v^j$ of $Lv^j=\nu^{j+1}-\nu^j$ is smallest ($m^j=v^j-\min_iv_i^j$).
+
+The `convex` geodesics join two Gaussians with the same centre, of standard deviations $0.10$ ($\nu^0$) and
+$0.20$ ($\nu^N$): $\nu^0$ is smaller than $\nu^N$ in convex order (checked on the grid on the call functions).
+They are the diffuse data in reverse order, centred at the centre of the grid.
+
 Made by `code/notebook/make_movies.py` (the run of each new solve is in `runs/`). The still `<name>.png`
 shows the middle slab of a geodesic and the frame of the smallest density of a JKO flow.
 
@@ -23,6 +31,11 @@ shows the middle slab of a geodesic and the frame of the smallest density of a J
 | [`geodesic_peaked_M255_N128_IPM.mp4`](geodesic_peaked_M255_N128_IPM.mp4) | Geodesic, IPM, M=255, N=128, peaked: Solved (saved archive geodesic_peaked_M255_N128_IPM.npz); new solve in 68.3 s | 128 | [geodesic_peaked_M255_N128_IPM.png](geodesic_peaked_M255_N128_IPM.png): slab 65 of 128, t = (j+1/2)/N = 0.5039 |
 | [`geodesic_box_M255_N128_IPM.mp4`](geodesic_box_M255_N128_IPM.mp4) | Geodesic, IPM, M=255, N=128, creneau: Solved (saved archive geodesic_box_M255_N128_IPM.npz); new solve in 68.8 s | 128 | [geodesic_box_M255_N128_IPM.png](geodesic_box_M255_N128_IPM.png): slab 65 of 128, t = (j+1/2)/N = 0.5039 |
 | [`geodesic_diffuse_M255_N128_IPM.mp4`](geodesic_diffuse_M255_N128_IPM.mp4) | Geodesic, IPM, M=255, N=128, diffuse: Solved (saved archive geodesic_diffuse_M255_N128_IPM.npz); new solve in 75.1 s | 128 | [geodesic_diffuse_M255_N128_IPM.png](geodesic_diffuse_M255_N128_IPM.png): slab 65 of 128, t = (j+1/2)/N = 0.5039 |
+| [`geodesic_peaked_M255_N128_IPM_kappa-nonneg.mp4`](geodesic_peaked_M255_N128_IPM_kappa-nonneg.mp4) | Geodesic, IPM, M=255, N=128, peaked, kappa >= 0: AlmostSolved (saved archive geodesic_peaked_M255_N128_IPM_kappa-nonneg.npz); new solve in 100.9 s | 128 | [geodesic_peaked_M255_N128_IPM_kappa-nonneg.png](geodesic_peaked_M255_N128_IPM_kappa-nonneg.png): slab 65 of 128, t = (j+1/2)/N = 0.5039 |
+| [`geodesic_box_M255_N128_IPM_kappa-nonneg.mp4`](geodesic_box_M255_N128_IPM_kappa-nonneg.mp4) | Geodesic, IPM, M=255, N=128, creneau, kappa >= 0: AlmostSolved (saved archive geodesic_box_M255_N128_IPM_kappa-nonneg.npz); new solve in 118.7 s | 128 | [geodesic_box_M255_N128_IPM_kappa-nonneg.png](geodesic_box_M255_N128_IPM_kappa-nonneg.png): slab 65 of 128, t = (j+1/2)/N = 0.5039 |
+| [`geodesic_diffuse_M255_N128_IPM_kappa-nonneg.mp4`](geodesic_diffuse_M255_N128_IPM_kappa-nonneg.mp4) | Geodesic, IPM, M=255, N=128, diffuse, kappa >= 0: AlmostSolved (saved archive geodesic_diffuse_M255_N128_IPM_kappa-nonneg.npz); new solve in 121.4 s | 128 | [geodesic_diffuse_M255_N128_IPM_kappa-nonneg.png](geodesic_diffuse_M255_N128_IPM_kappa-nonneg.png): slab 65 of 128, t = (j+1/2)/N = 0.5039 |
+| [`geodesic_convex_M255_N128_IPM.mp4`](geodesic_convex_M255_N128_IPM.mp4) | Geodesic, IPM, M=255, N=128, convex: Solved (saved archive geodesic_convex_M255_N128_IPM.npz); new solve in 81.7 s | 128 | [geodesic_convex_M255_N128_IPM.png](geodesic_convex_M255_N128_IPM.png): slab 65 of 128, t = (j+1/2)/N = 0.5039 |
+| [`geodesic_convex_M255_N128_IPM_kappa-nonneg.mp4`](geodesic_convex_M255_N128_IPM_kappa-nonneg.mp4) | Geodesic, IPM, M=255, N=128, convex, kappa >= 0: AlmostSolved (saved archive geodesic_convex_M255_N128_IPM_kappa-nonneg.npz); new solve in 72.7 s | 128 | [geodesic_convex_M255_N128_IPM_kappa-nonneg.png](geodesic_convex_M255_N128_IPM_kappa-nonneg.png): slab 65 of 128, t = (j+1/2)/N = 0.5039 |
 | [`jko_p2_M512_S96_IPM.mp4`](jko_p2_M512_S96_IPM.mp4), [`jko_p2_M512_S96_IPM_kappa-per-frame.mp4`](jko_p2_M512_S96_IPM_kappa-per-frame.mp4) | JKO, IPM, M=512, 96 of 96 steps, p=2: Completed (saved archive jko_p2_M512_S96_IPM.npz); new solve in 213.9 s | 97 | [jko_p2_M512_S96_IPM.png](jko_p2_M512_S96_IPM.png): step 20 of 96, t = 6.31e-06, tau = 5.83e-07 |
 | [`jko_p4_M512_S96_IPM.mp4`](jko_p4_M512_S96_IPM.mp4), [`jko_p4_M512_S96_IPM_kappa-per-frame.mp4`](jko_p4_M512_S96_IPM_kappa-per-frame.mp4) | JKO, IPM, M=512, 96 of 96 steps, p=4: Completed (saved archive jko_p4_M512_S96_IPM.npz); new solve in 240.5 s | 97 | [jko_p4_M512_S96_IPM.png](jko_p4_M512_S96_IPM.png): step 32 of 96, t = 2.02e-05, tau = 1.87e-06 |
 | [`jko_p8_M512_S96_IPM.mp4`](jko_p8_M512_S96_IPM.mp4), [`jko_p8_M512_S96_IPM_kappa-per-frame.mp4`](jko_p8_M512_S96_IPM_kappa-per-frame.mp4) | JKO, IPM, M=512, 96 of 96 steps, p=8: Completed (saved archive jko_p8_M512_S96_IPM.npz); new solve in 242.9 s | 97 | [jko_p8_M512_S96_IPM.png](jko_p8_M512_S96_IPM.png): step 36 of 96, t = 2.976e-05, tau = 2.75e-06 |

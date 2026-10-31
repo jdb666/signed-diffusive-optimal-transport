@@ -27,7 +27,12 @@ movies are written as gif.
 - **Saved results**: the saved runs of `../code/results/` and `../code/ipm_clarabel/results/`, and every
   archive written by **Save this result**. A choice loads at once.
 - **New solve**: solver, grid, data, and the parameters that the selected solver reads, with a
-  description of each. A progress bar follows DR iterations (geodesic) and JKO steps. An interrupt of
+  description of each. For the geodesic with DR or IPM, **diffusivity** selects the problem: `signed` (the problem
+  of the paper) or `nonnegative`, which adds the constraint $m\ge0$, that is $\kappa\ge0$ (Section A4.9 of the
+  paper). The data include, besides the peaked, box and diffuse pairs of the paper, a pair in convex order:
+  Gaussian profiles of standard deviations 0.10 ($\nu^0$) and 0.20 ($\nu^N$) with the same center, checked on the
+  grid (`Convex order` in the Data list, `case='convex'`). `OT-GEODESIC.ipynb` also has an optional cell, *Nonnegative diffusivity*, that solves this problem
+  with IPM, compares its action with the signed geodesic and writes its movie. A progress bar follows DR iterations (geodesic) and JKO steps. An interrupt of
   the kernel stops a DR geodesic or a JKO chain and keeps the iterate or the completed steps. The
   output that a solver prints goes to **Solver log**.
 - **View**: a time slider; **Overview** (density profile, space–time density map, minimum over the
