@@ -2069,8 +2069,9 @@ Nonnegative & $10^7$ & \OrderConvexDRIterations & \OrderConvexIPMIterations & $\
 \end{table}
 
 For action evaluation, DR uses the simplex-projected density with a $10^{-12}$ uniform mixture.
-The IPM candidates are positive; after mass normalization, the driver adds the uniform mixture of least action among the weights of \cref{alg:positive-experiment}, which is $0$ for the diffuse pair and $\OrderConvexMixture$ for the convex-order pair with $m\ge0$ at $(M,N)=(63,64)$.
-Momentum is then recomputed by \eqref{eq:geovalue} or \eqref{eq:positive-momentum}.
+In this section, the IPM candidate, which is also the IPM action-evaluation path, is selected by \cref{alg:positive-experiment} instead of \cref{alg:geo-candidates}: each raw interior row is clipped at zero and normalized to unit mass; among the mixtures of this path with the uniform density, with mixture weights $0,10^{-14},10^{-12},10^{-10},10^{-8}$, those with positive midpoint weights are evaluated and the one of least action is kept.
+The selected mixture weight is $0$ for the diffuse pair and $\OrderConvexMixture$ for the convex-order pair with $m\ge0$ at $(M,N)=(63,64)$.
+The action of each path is evaluated with the momentum recomputed by \eqref{eq:geovalue} for signed momentum and by \eqref{eq:positive-momentum} for $m\ge0$.
 \Cref{tab:positive-agreement} quantifies the DR--IPM density differences with and without nonnegative momentum.
 \Cref{fig:positive-diffusivity} shows density profiles and space--time maps of the diffusivity.
 The IPM diffusivities of the signed solution satisfy $\max_{j,i}|\kappa_i^j|=0.0513$.
