@@ -42,6 +42,11 @@ Convex-order pair and reversed pair (Section A4.9, rows of tab:positive-cost):
     python3 validate.py ipm_positive_${P}_M127_N128_robust_noeq --positive
   done
   python3 convex_order.py
+  python3 experiment.py --method dr --positive --beta 1e7 --maxit 150000 --tol 1e-10 --tag beta10000000_b1 --endpoints convex
+  python3 analyse_plot.py
+analyse_plot.py draws the three rows of the figure (diffuse pair signed, diffuse pair m>=0, convex-order pair m>=0;
+density curves left, diffusivity map right, one value scale per row) and writes data/figure_macros.tex (DR-IPM
+agreement of the convex-order pair and its extreme diffusivities), whose macros are pasted in the preamble of merged.tex.
 The convex-order pair has the Gaussian profiles of standard deviations .10 (nu^0) and .20 (nu^N), centred at
 the node centre (M-1)/(2M), with the cushion 1e-2 of the diffuse data; the reversed pair exchanges them.
 The offsets (2i-M+1)/(2M) are exactly antisymmetric in binary64, so both arrays are exactly symmetric.

@@ -127,8 +127,8 @@ class PositiveDR(ScaledDouglasRachford):
         zero=(2*self.prox_scale*midpoint+v.square()<=0)
         return torch.where(zero,0.,m),torch.where(zero,0.,q)
 
-def run_dr(M,N,nonnegative,beta=1e6,b=1.,tol=1e-11,maxit=60000,tag=""):
-    nu0,nuN=gc.endpoint_data('diffuse',M)
+def run_dr(M,N,nonnegative,beta=1e6,b=1.,tol=1e-11,maxit=60000,tag="",pair='diffuse'):
+    nu0,nuN=gc.endpoint_data('diffuse',M) if pair=='diffuse' else endpoints(pair,M)
     t=np.linspace(0,1,N+1)[:,None];initial=(1-t)*nu0+t*nuN
     C,L=symbols(M)
     obj=PositiveDR(torch.from_numpy(initial),torch.from_numpy(C),1/N,1/M,beta=beta,prox_scale=b,clip=True,nonnegative=nonnegative)
@@ -151,13 +151,13 @@ def run_dr(M,N,nonnegative,beta=1e6,b=1.,tol=1e-11,maxit=60000,tag=""):
             if rel<=tol:break
     path=obj._feasible_path(yd).numpy();ev=evaluate(path,nonnegative)
     proximal=np.vstack([nu0,pd.numpy(),nuN]);prox_m=pm.numpy()/np.sqrt(beta);prox_q=pq.numpy()
-    result=dict(method='DR',M=M,N=N,nonnegative=nonnegative,beta=beta,b=b,tolerance=tol,max_iterations=maxit,
+    result=dict(method='DR',M=M,N=N,pair=pair,nonnegative=nonnegative,beta=beta,b=b,tolerance=tol,max_iterations=maxit,
         iterations=it,converged=rel<=tol,relative_residual=rel,seconds=time.perf_counter()-start,
         action=ev['action'],minimum_density=ev['minimum_density'],minimum_momentum=ev['minimum_momentum'],
         conservation=ev['conservation'],mass=ev['mass'],mixture=1e-12,
         raw_minimum_momentum=float(prox_m.min()),raw_conservation=float(np.max(np.abs(apply(prox_m,L)-np.diff(proximal,axis=0)))),
         raw_midpoint_defect=float(np.max(np.abs(prox_q-(proximal[:-1]+proximal[1:])/2))),trace=trace)
-    stem=f'dr_{"positive" if nonnegative else "signed"}_M{M}_N{N}'+('_'+tag if tag else '')
+    stem=f'dr_{"positive" if nonnegative else "signed"}'+('' if pair=='diffuse' else '_'+pair)+f'_M{M}_N{N}'+('_'+tag if tag else '')
     np.savez_compressed(OUT/(stem+'.npz'),path=path,m=ev['m'],q=ev['q'],kappa=ev['kappa'],proximal_path=proximal,proximal_m=prox_m,proximal_q=prox_q)
     (OUT/(stem+'.json')).write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps({k:v for k,v in result.items() if k!='trace'}),flush=True)
@@ -192,4 +192,4 @@ if __name__=='__main__':
     args=p.parse_args()
     if args.method=='check':checks()
     elif args.method=='ipm':run_ipm(args.M,args.N,args.positive,args.tol,args.robust,args.endpoints,not args.no_equilibrate)
-    else:run_dr(args.M,args.N,args.positive,beta=args.beta,b=args.b,tol=args.tol,maxit=args.maxit,tag=args.tag)
+    else:run_dr(args.M,args.N,args.positive,beta=args.beta,b=args.b,tol=args.tol,maxit=args.maxit,tag=args.tag,pair=args.endpoints)

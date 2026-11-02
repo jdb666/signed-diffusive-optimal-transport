@@ -123,6 +123,27 @@
       "ratio_upper": 17.428536958433874
     }
   ],
+  "convex_comparison": {
+    "ipm": "ipm_positive_convex_M63_N64_robust",
+    "dr": "dr_positive_convex_M63_N64_beta10000000_b1",
+    "ipm_action": 7.717743269245658e-05,
+    "dr_action": 7.717743269238656e-05,
+    "density_max_time_L1": 1.6472565643807547e-08,
+    "diffusivity_max_abs": 6.349904456632097e-08,
+    "dr_iterations": 18600,
+    "dr_residual": 7.263611570160756e-11,
+    "dr_converged": true,
+    "dr_beta": 10000000.0,
+    "dr_b": 1.0,
+    "ipm_iterations": 25,
+    "ipm_status": "Solved",
+    "positive_diffusivity_max": 0.01362327318644189,
+    "positive_diffusivity_argmax_cell_node": [
+      63,
+      31
+    ],
+    "signed_diffusivity_min": -0.05100656153856576
+  },
   "figure": {
     "density_indices": [
       0,
@@ -204,6 +225,11 @@
     "diffusivity_representation": "space-time maps, constant display-cell colors, no smoothing",
     "time_colormap": "plasma sampled on [0.06,0.88]",
     "diffusivity_colormap": "RdBu_r, positive half for the nonnegative map",
+    "rows": [
+      "diffuse signed",
+      "diffuse nonnegative",
+      "convex-order nonnegative"
+    ],
     "diffusivity_ranges": [
       [
         -0.06,
@@ -212,12 +238,16 @@
       [
         0,
         0.5
+      ],
+      [
+        0,
+        0.015
       ]
     ],
     "zero_contour": "signed IPM map, linearly interpolated between samples",
     "DR_marker_stride": 4,
     "periodic_closure": true,
     "smoothing": false,
-    "figure_sha256": "9d1001a3d2442018fb593cb66f66053ef93f44bf2d1cf416d5c05ab6bbddd593"
+    "figure_sha256": "fdd101efb2b43c85841c439b7e4cbd9562320195a6f583a1352d4d4ef1815d6c"
   }
 }

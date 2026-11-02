@@ -1528,3 +1528,9 @@ first use in Section A4.9 and used in Remark rem:martingale. The new passages we
 reviewers with adversarial checkers (20 of 26 findings confirmed and applied, including consistency fixes of the
 settings sentence of Appendix F.6 and of alg:positive-experiment). At the author's request, the numerical conclusions
 now give the two ratios in one sentence (reviewed by one reviewer and one checker; 4 of 5 findings applied).
+Same day, at the author's request: Figure fig:positive-diffusivity (Figure 12) has three rows (diffuse pair signed,
+diffuse pair m >= 0, convex-order pair m >= 0), each with the density curves and the diffusivity map, one value scale
+per row. New DR run for the convex-order pair with m >= 0 (beta=1e7, b=1, 18600 iterations, r_l=7.3e-11; DR-IPM density
+difference 1.6e-8); tab:positive-agreement has a row for it. The selected IPM candidate of this pair has a uniform
+mixture of weight 1e-10 (0 for the diffuse runs); the text now says so. Macros from analyse_plot.py
+(data/figure_macros.tex). Reviewed by one reviewer and one checker: 5 findings applied.
