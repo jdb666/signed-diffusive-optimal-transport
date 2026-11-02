@@ -10,6 +10,10 @@
   checks, nonnegative-diffusivity experiment, experiment tables). See its `README.txt`.
 - `merged-evidence/`: the evidence of Part C (scripts, conic and interval kernels, results, figures,
   verification records) and, in `sources/`, the proof sources of Part B. See its `README.txt`.
+- `overview/`: a four-page overview of the manuscript for applied mathematicians,
+  `signed-diffusive-overview.tex` and `.pdf`. `make_overview_data.py` draws its Figure 1 (`geodesic_maps.pdf`) and
+  writes `overview_macros.tex`; the other values come from the macro files of `dr-ipm-evidence/nonnegative-diffusivity/data/`.
+  Build in that folder with `latexmk -pdf signed-diffusive-overview.tex`.
 - `notes/`: the companion implementation notes `dr_geodesics/dr_geodesics.tex` (DR geodesics) and
   `jko_clarabel/jko_clarabel.tex` (the conic JKO solver), with their PDFs; build each in its folder.
 - `relecture-writing-rules-2026-10-30.md`: the review of `merged.tex` against the writing rules (628 points).

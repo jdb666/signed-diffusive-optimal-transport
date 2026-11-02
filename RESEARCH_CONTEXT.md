@@ -1534,3 +1534,14 @@ per row. New DR run for the convex-order pair with m >= 0 (beta=1e7, b=1, 18600 
 difference 1.6e-8); tab:positive-agreement has a row for it. The selected IPM candidate of this pair has a uniform
 mixture of weight 1e-10 (0 for the diffuse runs); the text now says so. Macros from analyse_plot.py
 (data/figure_macros.tex). Reviewed by one reviewer and one checker: 5 findings applied.
+
+### 2 November 2026 — four-page overview for applied mathematicians
+
+At the author's request: `paper/overview/signed-diffusive-overview.tex` (English, 4 pages), with emphasis on the free
+sign of the diffusivity. The independent review (49 findings, 41 confirmed and applied) found that the manuscript does
+not support "signed diffusivity only works in the periodic setting" ([MRSS] treats the real line); the overview states
+what the variational setting (kappa never prescribed) and the periodic setting (only the mass is conserved, G finite for
+all probability endpoints, constant shift making m >= 0 feasible) provide. Figure 1 is a readable redraw of panels (a),
+(b) of fig:geocolormaps (`make_overview_data.py`); Figure 2 is time_minima.pdf. Overleaf copy: `numerical part/overview/`
+(portable: macros inlined, figures copied).
+
