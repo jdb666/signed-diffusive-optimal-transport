@@ -136,8 +136,8 @@ For $d=1$, $V=W=0$ and $f(r)=r\log r-r+1$, this is the DLSS equation \eqref{eq:d
 \begin{itemize}[leftmargin=*]
 \item \textbf{Sign changes of the diffusivity near density minima.} On the grids $M=63,127,255$ (\cref{fig:geodesic} shows $M=255$), each of the 104 sign transitions per grid at times $0.1\le t\le0.9$ lies within $0.52/M$ of a discrete local minimum of the midpoint weight $q^j$ in the same cell. These observations are consistent with a limit density that vanishes at the transitions; they do not prove it.
 \item \textbf{Cost of a nonnegative diffusivity.} Imposing $m\ge0$, that is $\kappa\ge0$, keeps the geodesic problem convex. \Cref{tab:positive} gives the ratio of the minimum actions with and without this constraint for three pairs of endpoints. The ratio is $\OrderConvexRatioShort$ when $\nu^0\cx\nu^N$ and exceeds $17$ for the two pairs with $\nu^0\not\cx\nu^N$; three pairs do not establish a general relation. For the convex-order pair, the signed minimizer still has $\min_{j,i}\kappa_i^j=\OrderConvexSignedKappaMin$ at $M=63$, $N=64$: it uses a negative diffusivity although $\nu^0\cx\nu^N$.
-\item \textbf{Time refinement at a fixed spatial grid.} For geodesics at $M=127$, the differences of the minimum actions between $N$ and $2N$ time cells decrease at observed orders between $1.82$ and $2.42$. For the modified JKO scheme, the differences at the final time from the ODE reference, the solution of the spatially discretized DLSS equation, decrease at observed orders between $0.92$ and $1.01$. For the peaked initial density of \cref{fig:minimum}, the maximum difference along the trajectory decreases at observed orders between $0.51$ and $0.87$.
-\item \textbf{Decrease of the density minimum.} From the peaked initial density of \cref{fig:minimum}, the density minimum falls below its initial value; from the smooth initial density of the refinement study, it does not. This decrease does not contradict (P), but on these grids it excludes a lower bound obtained by preservation of the initial minimum.
+\item \textbf{Time refinement at a fixed spatial grid.} For geodesics at $M=127$, the differences of the minimum actions between $N$ and $2N$ time cells decrease at observed orders between $1.82$ and $2.42$. For the modified JKO scheme, the grid $L^1$ differences at the final time from the ODE reference, the solution of the spatially discretized DLSS equation, decrease at observed orders between $0.92$ and $1.01$. For the peaked initial density of \cref{fig:minimum}, the maximum difference along the trajectory decreases at observed orders between $0.51$ and $0.87$.
+\item \textbf{Decrease of the density minimum.} From the peaked initial density of \cref{fig:minimum}, the density minimum falls to between $\OverviewMinimumRatioLow$ and $\OverviewMinimumRatioHigh$ times its initial value, depending on the number $n$ of time steps (panel (b)); from the smooth initial density $1+\frac12\cos2\pi x_i$ of the refinement study, it does not. This decrease does not contradict (P), but on these grids it excludes a lower bound obtained by preservation of the initial minimum.
 \end{itemize}
 
 \begin{table}[!t]
@@ -157,15 +157,15 @@ Reversed pair & s.d.\ $0.20\to0.10$, center $\bar x$ & $\nu^N\cx\nu^0$, $\nu^0\n
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=.8\linewidth]{geodesic_maps.pdf}
-\caption{IPM geodesic between peaked endpoints (Gaussian profiles in the periodic distance, of standard deviation $0.025$, centered at $1/4$ and $3/4$, plus $10^{-2}$, normalized), at $M=255$, $N=64$, at cell midpoint times $t=(j+1/2)/N$. (a) Midpoint weight $q^j$, logarithmic colors. (b) Diffusivity $\kappa^j=m^j/(hq^j)$, with the curves $\kappa^j=0$ (black). The thin curves of small $q^j$ in (a) follow the curves $\kappa^j=0$ in (b). The relative optimization error of this computation is certified below $\OverviewPeakedGap$.}
+\includegraphics[width=\linewidth]{geodesic_maps.pdf}
+\caption{IPM geodesic between peaked endpoints (Gaussian profiles in the periodic distance, of standard deviation $0.025$, centered at $1/4$ and $3/4$, plus $10^{-2}$, normalized), at $M=255$, $N=64$. (a) Densities $\nu^j$ at $t=j/N$, $j=0,8,\ldots,64$; colors record $t$. (b) Midpoint weight $q^j$, logarithmic colors, and (c) diffusivity $\kappa^j=m^j/(hq^j)$ with the curves $\kappa^j=0$ (black), both at the cell midpoint times $t=(j+1/2)/N$. The thin curves of small $q^j$ in (b) follow the curves $\kappa^j=0$ in (c). The relative optimization error of this computation is certified below $\OverviewPeakedGap$.}
 \label{fig:geodesic}
 \end{figure}
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=.78\linewidth]{../merged-evidence/figures/time_minima.pdf}
-\caption{Modified JKO scheme from the peaked initial density $\nu_i^0\propto\bigl(\sqrt\varepsilon+[(1+\cos2\pi x_i)/2]^{16}\bigr)^2$, $\varepsilon=10^{-3}$, at $M=128$, with $n$ equal steps up to the final time $8\cdot10^{-5}$. Left: density minimum divided by its initial value; the dashed curve is the ODE reference $u_M$, the solution of the spatially discretized DLSS equation computed by a Radau IIA method. Right: $\|\nu(t_k)-u_M(t_k)\|_{1,M}=\frac1M\sum_i|\nu_i(t_k)-u_{M,i}(t_k)|$ at the step times $t_k$. Each entropic step is accepted only if its interval gap bound is at most $10^{-14}$.}
+\includegraphics[width=.92\linewidth]{jko_curves.pdf}
+\caption{Modified JKO scheme from the peaked initial density $\nu_i^0\propto\bigl(\sqrt\varepsilon+[(1+\cos2\pi x_i)/2]^{16}\bigr)^2$, $\varepsilon=10^{-3}$, at $M=128$, with $n$ equal steps up to the final time $8\cdot10^{-5}$. (a) Densities of the trajectory with $n=256$ at $t=(0,\,0.5,\,1,\,2,\,4,\,8)\cdot10^{-5}$, one color each, logarithmic vertical scale. (b) Density minimum divided by its initial value, for $n=16,\ldots,256$; the dashed curve is the ODE reference, the solution of the spatially discretized DLSS equation computed by a Radau IIA method. Each entropic step is accepted only if its interval gap bound is at most $10^{-14}$.}
 \label{fig:minimum}
 \end{figure}
 
