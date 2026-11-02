@@ -30,6 +30,27 @@ Commands (from this directory):
   python3 validate.py ipm_positive_M127_N128_robust --positive
   python3 analyse_plot.py
 
+Convex-order pair and reversed pair (Section A4.9, rows of tab:positive-cost):
+  for P in convex convex_reversed; do for G in "63 64" "127 128"; do set -- $G
+    python3 experiment.py --method ipm --M $1 --N $2 --robust --endpoints $P
+    python3 experiment.py --method ipm --M $1 --N $2 --robust --positive --endpoints $P
+    python3 validate.py ipm_signed_${P}_M$1_N$2_robust
+    python3 validate.py ipm_positive_${P}_M$1_N$2_robust --positive
+  done; done
+  for P in convex convex_reversed; do
+    python3 experiment.py --method ipm --M 127 --N 128 --robust --positive --no-equilibrate --endpoints $P
+    python3 validate.py ipm_positive_${P}_M127_N128_robust_noeq --positive
+  done
+  python3 convex_order.py
+The convex-order pair has the Gaussian profiles of standard deviations .10 (nu^0) and .20 (nu^N), centred at
+the node centre (M-1)/(2M), with the cushion 1e-2 of the diffuse data; the reversed pair exchanges them.
+The offsets (2i-M+1)/(2M) are exactly antisymmetric in binary64, so both arrays are exactly symmetric.
+With Clarabel equilibration, the two M=127 positive solves stop at AlmostSolved; without it ('_noeq') they
+reach Solved. Both records are kept; convex_order.py uses the narrower interval enclosure of each solve.
+convex_order.py checks the convex order in exact rational arithmetic (equal means, call functions at every
+node) and writes data/convex_order.json and data/convex_order_macros.tex, whose macros are pasted in the
+preamble of merged.tex.
+
 All parameter trials, including capped DR runs and the first AlmostSolved IPM
 attempt, remain in data/. The selected runs are recorded in comparison.json.
 Timings are descriptive: some independent runs were concurrent, so these are not
@@ -51,6 +72,6 @@ action upper bound. The upper ratio uses the other two endpoints. This certifies
 the fixed-grid action comparison, not density errors or a continuum limit.
 
 The constraint is feasible on the circle because constants belong to ker(L).
-It is not a discrete real-line martingale constraint: the endpoint laws on [0,1)
+It is not a discrete real-line martingale constraint: the diffuse endpoint laws on [0,1)
 fail convex order, and the Fourier Laplacian is not a Markov generator. The paper
 explains this distinction and cites Huesmann--Trevisan (2019).

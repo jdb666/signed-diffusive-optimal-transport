@@ -75,15 +75,31 @@ def dual_value(psi,path,nonnegative):
     theta=chi[1:]-chi[:-1]-h/4*(square[1:]+square[:-1])
     return float(np.mean((chi[0]-h/4*square[0])*path[0])-np.mean((chi[-1]+h/4*square[-1])*path[-1])+theta.min(axis=1).sum())
 
-def run_ipm(M,N,nonnegative,tol=1e-11,robust=False):
-    prob=gc.build('diffusive','diffuse',M,N)
+def convex_endpoints(M,cushion=1e-2):
+    # Gaussians of standard deviations .10 and .20 centred at the node centre (M-1)/(2M), with the cushion of
+    # the diffuse data. The offsets (2i-M+1)/(2M) are exactly antisymmetric in binary64, so both arrays are
+    # exactly symmetric about the centre; convex_order.py checks the convex order in exact arithmetic.
+    offset=(2*np.arange(M)-M+1)/(2*M)
+    def gaussian(sigma):
+        values=cushion+np.exp(-0.5*(offset/sigma)**2)
+        return values/values.mean()
+    return gaussian(.10),gaussian(.20)
+
+def endpoints(pair,M):
+    # 'convex': narrow to wide, in convex order on [0,1); 'convex_reversed': the same laws exchanged.
+    if pair=='diffuse':return None
+    narrow,wide=convex_endpoints(M)
+    return (narrow,wide) if pair=='convex' else (wide,narrow)
+
+def run_ipm(M,N,nonnegative,tol=1e-11,robust=False,pair='diffuse',equilibrate=True):
+    prob=gc.build('diffusive','diffuse',M,N,endpoints=endpoints(pair,M))
     if nonnegative:
         rows=np.arange(N*M);cols=prob['off']['mu']+rows
         extra=sp.csc_matrix((np.ones(N*M),(rows,cols)),shape=(N*M,prob['n']))
         prob['A']=sp.vstack([prob['A'],extra],format='csc')
         prob['b']=np.concatenate([prob['b'],np.zeros(N*M)])
         prob['cones']=prob['cones']+[clarabel.NonnegativeConeT(N*M)]
-    extra=dict(equilibrate=True,static_regularization_constant=1e-7,iterative_refinement_reltol=1e-14,iterative_refinement_abstol=1e-14,iterative_refinement_max_iter=50) if robust else {}
+    extra=dict(equilibrate=equilibrate,static_regularization_constant=1e-7,iterative_refinement_reltol=1e-14,iterative_refinement_abstol=1e-14,iterative_refinement_max_iter=50) if robust else {}
     sol=gc.solve(prob,tol=tol,max_iter=300,time_limit=180,verbose=False,threads=1,**extra)
     unpack=gc.unpack(prob,sol['x'],sol['z'],sol['s'])
     path,ev,eps=candidate(unpack['path'],nonnegative)
@@ -91,12 +107,12 @@ def run_ipm(M,N,nonnegative,tol=1e-11,robust=False):
     raw_m=-unpack['mu']/N
     C,L=symbols(M)
     result={k:v for k,v in sol.items() if k not in ['x','z','s']}
-    result.update(method='IPM',M=M,N=N,nonnegative=nonnegative,tolerance=tol,settings=extra,
+    result.update(method='IPM',M=M,N=N,pair=pair,nonnegative=nonnegative,tolerance=tol,settings=extra,
         action=ev['action'],dual=D,relative_gap=(ev['action']-D)/ev['action'],mixture=eps,
         minimum_density=ev['minimum_density'],minimum_momentum=ev['minimum_momentum'],
         conservation=ev['conservation'],mass=ev['mass'],raw_minimum_density=float(unpack['path'].min()),
         raw_minimum_momentum=float(raw_m.min()),raw_conservation=float(np.max(np.abs(apply(raw_m,L)-np.diff(unpack['path'],axis=0)))))
-    stem=f'ipm_{"positive" if nonnegative else "signed"}_M{M}_N{N}'+('_robust' if robust else '')
+    stem=f'ipm_{"positive" if nonnegative else "signed"}'+('' if pair=='diffuse' else '_'+pair)+f'_M{M}_N{N}'+('_robust' if robust else '')+('' if equilibrate else '_noeq')
     np.savez_compressed(OUT/(stem+'.npz'),path=path,m=ev['m'],q=ev['q'],kappa=ev['kappa'],raw_path=unpack['path'],raw_m=raw_m,psi=unpack['psi'])
     (OUT/(stem+'.json')).write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps(result),flush=True)
@@ -171,8 +187,9 @@ if __name__=='__main__':
     p.add_argument('--method',choices=['ipm','dr','check'],required=True);p.add_argument('--positive',action='store_true');p.add_argument('--robust',action='store_true')
     p.add_argument('--tol',type=float,default=1e-11);p.add_argument('--maxit',type=int,default=60000)
     p.add_argument('--beta',type=float,default=1e6);p.add_argument('--b',type=float,default=1.)
-    p.add_argument('--tag',default='')
+    p.add_argument('--tag',default='');p.add_argument('--endpoints',choices=['diffuse','convex','convex_reversed'],default='diffuse')
+    p.add_argument('--no-equilibrate',action='store_true',help='robust settings without Clarabel equilibration')
     args=p.parse_args()
     if args.method=='check':checks()
-    elif args.method=='ipm':run_ipm(args.M,args.N,args.positive,args.tol,args.robust)
+    elif args.method=='ipm':run_ipm(args.M,args.N,args.positive,args.tol,args.robust,args.endpoints,not args.no_equilibrate)
     else:run_dr(args.M,args.N,args.positive,beta=args.beta,b=args.b,tol=args.tol,maxit=args.maxit,tag=args.tag)

@@ -173,12 +173,14 @@ def _momentum_nonnegative(path, symbol):
 def _convex_endpoints(M, cushion):
     """Endpoints in convex order: Gaussians of standard deviations 0.10 (nu^0) and 0.20 (nu^N), as the diffuse
     data in reverse order, both centred at the centre (M-1)/(2M) of the grid x_i = i/M, plus the cushion,
-    normalized to mean one. Both are symmetric about the same node or midpoint, so they have the same first
-    moment on [0, 1), and nu^0 is smaller than nu^N in convex order (checked on the grid by the test below)."""
+    normalized to mean one. The offsets x_i - (M-1)/(2M) are computed as (2i-M+1)/(2M), whose binary64 values
+    are exactly antisymmetric, so both arrays are exactly symmetric about the centre and have the same first
+    moment on [0, 1). nu^0 is smaller than nu^N in convex order (checked on the grid by the test below, and in
+    exact arithmetic by paper/dr-ipm-evidence/nonnegative-diffusivity/convex_order.py)."""
     x = np.arange(M)/M
-    centre = (M-1)/(2*M)
+    offset = (2*np.arange(M)-M+1)/(2*M)
     def gaussian(sigma):
-        values = cushion+np.exp(-0.5*((x-centre)/sigma)**2)
+        values = cushion+np.exp(-0.5*(offset/sigma)**2)
         return values/values.mean()
     first, last = gaussian(0.10), gaussian(0.20)
     calls = lambda nu: np.array([np.mean(np.maximum(x-k, 0)*nu) for k in x])
@@ -316,8 +318,10 @@ def run_geodesic(solver='DR', progress=None, **kwargs):
                                                             shape=(N*M, prob['n']))], format='csc')
             prob['b'] = np.concatenate([prob['b'], np.zeros(N*M)])
             prob['cones'] = prob['cones'] + [clarabel.NonnegativeConeT(N*M)]
+            # Without equilibration, Clarabel reaches Solved on the M=255, N=128 runs, which stop at AlmostSolved
+            # with it (relative gaps 1e-9 to 1e-6 instead of 1e-4, 31 October 2026).
             raw = ipm.solve(prob, tol=p['ipm_tol'], max_iter=p['ipm_maxit'], threads=p['threads'],
-                            equilibrate=True, static_regularization_constant=1e-7,
+                            equilibrate=False, static_regularization_constant=1e-7,
                             iterative_refinement_reltol=1e-14, iterative_refinement_abstol=1e-14,
                             iterative_refinement_max_iter=50)
             unpacked = ipm.unpack(prob, raw['x'], raw['z'], raw['s'])

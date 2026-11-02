@@ -1508,3 +1508,23 @@ Same day: new geodesic data `case='convex'` (DR and IPM): profiles exp(-(x-x_c)^
 (anti-diffusion is used although the endpoints are in convex order); with kappa >= 0 AlmostSolved, action 7.7171e-5
 (1.22 times the signed action, against 17.4 times for the diffuse pair, which is in the reverse order), relative gap
 3.5e-4. Appendix I of merged.tex now mentions both options; the date of merged.tex is 31 October 2026.
+
+### 2 November 2026 — constrained geodesics Solved; convex-order pair in Section A4.9
+
+Notebook IPM with kappa >= 0: Clarabel equilibration is now disabled (`paper_notebook_tools.run_geodesic`). With it,
+the M=255, N=128 runs stopped at AlmostSolved; without it all four movies `geodesic_{peaked,box,diffuse,convex}_M255_N128_
+IPM_kappa-nonneg` are Solved (relative gaps 1.7e-8, 5.2e-9, about 1.1e-6, about 1.0e-7). M=63, N=64 diffuse: Solved,
+action within 5e-13 of the recorded value.
+Convex-order endpoints: the offsets x_i - (M-1)/(2M) are now computed as (2i-M+1)/(2M), whose binary64 values are
+exactly antisymmetric. Before, the arrays were not exactly symmetric and, in exact arithmetic, their means differed by
+about 2e-18 at M=63, so the pair was not exactly in convex order. Both convex movies were regenerated.
+Section A4.9 (at the user's request, "short, same rigor"): rows of `tab:positive-cost` for the convex-order pair and
+the reversed pair at (63,64) and (127,128), with interval enclosures (`paper/dr-ipm-evidence/nonnegative-diffusivity/
+convex_order.py`, which also checks the convex order in exact rational arithmetic and writes the LaTeX macros pasted in
+the preamble). E^+/E = [1.22022,1.22023] (convex order) and [17.43986,17.43987] (reversed) at (127,128); E is the same
+for both pairs (time reversal). The two M=127 nonnegative runs stop at AlmostSolved with equilibration and were repeated
+without it (Solved); the narrower enclosure is used. The convex order is now defined once (notation \le_{\rm cx}) at its
+first use in Section A4.9 and used in Remark rem:martingale. The new passages were reviewed by three independent
+reviewers with adversarial checkers (20 of 26 findings confirmed and applied, including consistency fixes of the
+settings sentence of Appendix F.6 and of alg:positive-experiment). Not done: the numerical conclusions still mention only
+the diffuse pair.
