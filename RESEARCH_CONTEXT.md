@@ -1526,5 +1526,5 @@ for both pairs (time reversal). The two M=127 nonnegative runs stop at AlmostSol
 without it (Solved); the narrower enclosure is used. The convex order is now defined once (notation \le_{\rm cx}) at its
 first use in Section A4.9 and used in Remark rem:martingale. The new passages were reviewed by three independent
 reviewers with adversarial checkers (20 of 26 findings confirmed and applied, including consistency fixes of the
-settings sentence of Appendix F.6 and of alg:positive-experiment). Not done: the numerical conclusions still mention only
-the diffuse pair.
+settings sentence of Appendix F.6 and of alg:positive-experiment). At the author's request, the numerical conclusions
+now give the two ratios in one sentence (reviewed by one reviewer and one checker; 4 of 5 findings applied).

@@ -3213,6 +3213,7 @@ The zero entries of the DR proximal outputs (\cref{tab:zeros}) and the diffusivi
 Whether the computed paths satisfy these hypotheses under joint space--time refinement, and whether the density profiles converge, remains open.
 
 Imposing nonnegative diffusivity increases the minimum grid action of the diffuse pair by the factor $E^+_{M,N}/E_{M,N}\in[17.39,17.43]$ on the two tested grids (\cref{tab:positive-cost}).
+For the convex-order pair of \cref{sec:nonnegative-diffusivity}, which satisfies $\nu^0\le_{\rm cx}\nu^N$, the factor $E^+_{M,N}/E_{M,N}$ is $\OrderConvexRatioShort$ at $(M,N)=(127,128)$; for the reversed pair, which satisfies $\nu^N\le_{\rm cx}\nu^0$, it is $\OrderReversedRatioShort$ (\cref{tab:positive-cost}).
 
 The interval gap bounds of \cref{tab:baseline-validation,tab:flowcontrast} certify the optimization accuracy of every accepted IPM step of the baseline and contrast-test trajectories at $M=128$, for the supplied old densities.
 In the trajectory timings of \cref{tab:timing}, the DR time is 1.8 to 2.2 times the IPM time under the stated stopping rules.
