@@ -1545,3 +1545,20 @@ all probability endpoints, constant shift making m >= 0 feasible) provide. Figur
 (b) of fig:geocolormaps (`make_overview_data.py`); Figure 2 is time_minima.pdf. Overleaf copy: `numerical part/overview/`
 (portable: macros inlined, figures copied).
 
+
+### 3 November 2026 — extended abstract in merged.tex
+
+At the author's request, the abstract of `paper/merged.tex` was replaced by an unnumbered section "Extended abstract"
+containing the overview `paper/overview/signed-diffusive-overview.tex` (five subsections, Table 1, Figures 1–2 loaded
+from `paper/overview/`, macros from `overview/overview_macros.tex`). Adaptations to the manuscript: 𝖦 → 𝖦_𝓛; V → V_ext
+(V is the action upper bound in Part A); (P) cited as `jko:eq:floor`; convex order defined in words (ψ^j are IPM
+multipliers); labels prefixed `ea:`; Theorems A/B renamed I/II (Part B numbers its results B1.2, B2.1); pointers to
+the body. Keywords/MSC moved before the extended abstract; the Declaration of AI assistance has its own heading. Line
+numbering now starts at the extended abstract (no reset at the Introduction). One reviewer and one checker: 17 findings,
+all confirmed; 16 applied to the extended abstract (certificate scope now lists the interval-certified computations and
+excludes tab:dip, tab:isolatedsurvey, tab:inner, tab:innertime; b = 1 instead of "unit proximal parameter"; Theorem I
+stated for the momentum-minimized functionals; ODE expanded; hypotheses on endpoints and ν^old). Not applied (outside
+the change, author's decision): the Introduction repeats the extended abstract and redefines JKO, DR, DLSS, IPM, and
+says "diffusion coefficient" once. Side observation of the checker: the certified lists at the end of Part A and in
+the conclusions omit tab:geo-time-validation and sec:merged-refinement. The overview file itself is unchanged, so it
+now differs from the extended abstract by these corrections.
