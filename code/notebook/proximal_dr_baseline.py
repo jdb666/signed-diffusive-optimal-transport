@@ -1,7 +1,8 @@
 """Douglas--Rachford baseline for the lifted dynamic transport problem.
 
-The nonsmooth perspective action is handled by a checked pointwise proximal
-solve, while the continuity and midpoint constraints are handled by an exact
+The nonsmooth perspective action is handled by a pointwise proximal solve
+selected by ``prox_solver`` (see ``PROX_SOLVERS``), while the continuity and
+midpoint constraints are handled by an exact
 FFT/DST affine projection.  Checkpoint densities are projected onto the
 probability simplex and their momentum is eliminated exactly, producing a
 feasible path whose action can be compared with any certified dual bound.
@@ -20,6 +21,12 @@ import torch
 
 
 Tensor = torch.Tensor
+
+# Scalar solvers of the pointwise perspective proximal map (Appendix I of the paper):
+#   "checked"  : Algorithm I.4, bracketed Newton steps with a residual test and explicit failures (default);
+#   "newton18" : Algorithm I.3, 18 Newton iterations on the cubic, clipped at zero, without residual test;
+#                the solver of the reported DR runs.
+PROX_SOLVERS = ("checked", "newton18")
 
 
 def _dst1(values: Tensor, time_intervals: int) -> Tensor:
@@ -56,7 +63,7 @@ class DouglasRachfordResult:
 
 
 class LiftedDouglasRachford:
-    """Two-proximal-map splitting with a residual-checked scalar solve."""
+    """Two-proximal-map splitting; ``prox_solver`` selects the scalar solve (``PROX_SOLVERS``)."""
 
     def __init__(
         self,
@@ -65,6 +72,7 @@ class LiftedDouglasRachford:
         h: float,
         dx: float,
         gamma: float,
+        prox_solver: str = "checked",
     ) -> None:
         if initial_path.ndim != 2 or initial_path.shape[0] < 3:
             raise ValueError("initial_path must have shape (N+1, M)")
@@ -73,6 +81,9 @@ class LiftedDouglasRachford:
         self.h = float(h)
         self.dx = float(dx)
         self.gamma = float(gamma)
+        if prox_solver not in PROX_SOLVERS:
+            raise ValueError(f"prox_solver must be one of {PROX_SOLVERS}")
+        self.prox_solver = prox_solver
         self.slabs = initial_path.shape[0] - 1
         self.points = initial_path.shape[1]
         self.frequencies = c_symbol.shape[0]
@@ -105,13 +116,19 @@ class LiftedDouglasRachford:
         )
 
     def _perspective_prox(self, momentum: Tensor, midpoint: Tensor) -> tuple[Tensor, Tensor]:
-        """Checked scalar solve; failures propagate to the calling iteration."""
+        """Pointwise perspective proximal map by the solver named in ``self.prox_solver``."""
+        if self.prox_solver == "newton18":
+            return self._perspective_prox_newton18(momentum, midpoint)
+        return self._perspective_prox_checked(momentum, midpoint)
+
+    def _perspective_prox_checked(self, momentum: Tensor, midpoint: Tensor) -> tuple[Tensor, Tensor]:
+        """Residual-checked scalar solve (Algorithm I.4); failures propagate to the calling iteration."""
         q, v, info = perspective_prox(midpoint, momentum, self.prox_scale)
         record_prox(self, info)
         return v, q
 
-    def _perspective_prox_legacy(self, momentum: Tensor, midpoint: Tensor) -> tuple[Tensor, Tensor]:
-        """Historical 18-step kernel, retained only to reproduce archived runs."""
+    def _perspective_prox_newton18(self, momentum: Tensor, midpoint: Tensor) -> tuple[Tensor, Tensor]:
+        """18 Newton iterations on the cubic, clipped at zero, without residual test (Algorithm I.3)."""
         b = self.prox_scale
         density = midpoint.clamp_min(1.0e-12) + (
             0.5 * b * momentum.square()

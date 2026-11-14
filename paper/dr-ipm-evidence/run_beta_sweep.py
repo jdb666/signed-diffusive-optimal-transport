@@ -6,11 +6,11 @@ import torch
 from evidence_paths import public_root
 ROOT=public_root()
 sys.path.insert(0,str(ROOT/'notebook'))
-from proximal_dr_scaled import ScaledDouglasRachford as CheckedDouglasRachford
-class ScaledDouglasRachford(CheckedDouglasRachford):
-    # This driver reproduces the archived fixed-18-step experiment.
-    def _perspective_prox(self, momentum, midpoint):
-        return self._perspective_prox_legacy(momentum, midpoint)
+from proximal_dr_scaled import ScaledDouglasRachford as BaseScaledDouglasRachford
+class ScaledDouglasRachford(BaseScaledDouglasRachford):
+    # Algorithm I.3 of the paper: 18 Newton iterations without residual test.
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, prox_solver="newton18", **kwargs)
 from run_newton_benchmark_suite import spatial_symbol
 OUT=Path(__file__).resolve().parent/'data'
 torch.set_num_threads(1)

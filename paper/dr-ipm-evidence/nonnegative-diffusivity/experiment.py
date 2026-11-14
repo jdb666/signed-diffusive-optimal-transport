@@ -120,10 +120,10 @@ def run_ipm(M,N,nonnegative,tol=1e-11,robust=False,pair='diffuse',equilibrate=Tr
 
 class PositiveDR(ScaledDouglasRachford):
     def __init__(self,*args,nonnegative=False,**kw):
-        super().__init__(*args,**kw);self.nonnegative=nonnegative
+        super().__init__(*args,prox_solver='newton18',**kw);self.nonnegative=nonnegative
     def _perspective_prox(self,momentum,midpoint):
         v=momentum.clamp_min(0) if self.nonnegative else momentum
-        m,q=super()._perspective_prox_legacy(v,midpoint)
+        m,q=super()._perspective_prox_newton18(v,midpoint)
         zero=(2*self.prox_scale*midpoint+v.square()<=0)
         return torch.where(zero,0.,m),torch.where(zero,0.,q)
 

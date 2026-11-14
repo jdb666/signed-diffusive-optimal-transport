@@ -61,8 +61,9 @@ class ScaledResult:
 
 class ScaledDouglasRachford(LiftedDouglasRachford):
     def __init__(self, initial_path: Tensor, c_symbol: Tensor, h: float, dx: float,
-                 beta: float = 1.0e6, prox_scale: float = 1.0, clip: bool = True) -> None:
-        super().__init__(initial_path, c_symbol * math.sqrt(beta), h, dx, gamma=1.0)
+                 beta: float = 1.0e6, prox_scale: float = 1.0, clip: bool = True,
+                 prox_solver: str = "checked") -> None:
+        super().__init__(initial_path, c_symbol * math.sqrt(beta), h, dx, gamma=1.0, prox_solver=prox_solver)
         self.beta = float(beta)
         self.clip = bool(clip)
         self.action_scale = self.dx / self.h / self.beta

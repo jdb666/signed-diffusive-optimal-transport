@@ -14,7 +14,9 @@ Methods (settings of the paper):
     Newton solve, dual_seconds the paper's certificate.
   * DR-S: proximal_dr_scaled.ScaledDouglasRachford(beta 1e6, prox_scale 1, clip), 3000 iterations,
     checkpoint every 100, from the linear interpolation of the endpoints (Appendix C.8 settings),
-    then proximal_dr_scaled.certify with the default schedule.
+    then proximal_dr_scaled.certify with the default schedule.  Option --prox-solver selects the scalar
+    proximal solver: newton18 (default; 18 Newton iterations, the solver of the reported runs, Algorithm I.3
+    of the paper) or checked (Algorithm I.4; the output file name then ends with _checked).
   * Clarabel: geodesic_clarabel with qdldl on one thread at tol 1e-4, 1e-6, 1e-8, 1e-10.
 
 Accuracy.  The accuracy of a value V is measured against D_star, the best rigorous lower bound
@@ -70,6 +72,8 @@ def main() -> None:
     ap.add_argument("--threads", type=int, default=1, help="torch threads for NK and DR-S")
     ap.add_argument("--repeat", type=int, default=3, help="repeats of each Clarabel solve")
     ap.add_argument("--skip-nk", action="store_true")
+    ap.add_argument("--prox-solver", choices=("newton18", "checked"), default="newton18",
+                    help="scalar proximal solver of DR-S: newton18 (reported runs) or checked")
     args = ap.parse_args()
     torch, rs, pds = gc._ref()
     torch.set_num_threads(args.threads)
@@ -103,12 +107,14 @@ def main() -> None:
     t = torch.linspace(0.0, 1.0, N + 1, dtype=rs.DTYPE)[1:N, None]
     init = torch.cat([nu_in[None], (1 - t) * nu_in + t * nu_fin, nu_fin[None]], dim=0)
     t0 = time.perf_counter()
-    drs = pds.ScaledDouglasRachford(init, symbol, h, dx, 1e6, 1.0, True).run(3000, checkpoint_every=100)
+    drs = pds.ScaledDouglasRachford(init, symbol, h, dx, 1e6, 1.0, True,
+                                    prox_solver=args.prox_solver).run(3000, checkpoint_every=100)
     drs_wall = time.perf_counter() - t0
     t0 = time.perf_counter()
     lb_drs, _ = pds.certify(drs.feasible_path, symbol, code, h, dx)
     drs_cert = time.perf_counter() - t0
-    rec["drs"] = dict(seconds_3000=drs.seconds, wall_3000=drs_wall, best_value=drs.best_action,
+    rec["drs"] = dict(prox_solver=args.prox_solver, seconds_3000=drs.seconds, wall_3000=drs_wall,
+                      best_value=drs.best_action,
                       certificate_seconds=drs_cert, lower_bound=lb_drs,
                       bracket_own=(drs.best_action - lb_drs) / drs.best_action,
                       trace=[dict(iteration=r["iteration"], elapsed=r["elapsed"], best_action=r["best_action"])
@@ -162,7 +168,8 @@ def main() -> None:
     rec["time_to_accuracy"] = acc
     rec["machine_end"] = machine_state()
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / f"{metric}_{case}_threads{args.threads}.json").write_text(json.dumps(rec, indent=1) + "\n")
+    suffix = "" if args.prox_solver == "newton18" else f"_{args.prox_solver}"
+    (OUT / f"{metric}_{case}_threads{args.threads}{suffix}.json").write_text(json.dumps(rec, indent=1) + "\n")
     print(json.dumps(acc), flush=True)
 
 

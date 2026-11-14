@@ -35,14 +35,15 @@ def endpoints(case: str, M: int, cushion: float = 1e-2):
 
 
 def geodesic_drs(case: str, M: int, N: int, beta0: float = 1e6, b: float = 1.0, tol: float = 1e-12,
-                 maxit: int = 40000, checkpoint: int = 100, metric: str = "DIFFUSIVE"):
+                 maxit: int = 40000, checkpoint: int = 100, metric: str = "DIFFUSIVE",
+                 prox_solver: str = "newton18"):
     dx, h = 1.0 / M, 1.0 / N
     symbol = suite.spatial_symbol(metric, M, dx)
     nu_in, nu_fin = endpoints(case, M)
     t = torch.linspace(0.0, 1.0, N + 1, dtype=DTYPE)[1:N, None]
     init = torch.cat([nu_in[None], (1 - t) * nu_in + t * nu_fin, nu_fin[None]], dim=0)
     beta = beta0 * (N / 64) ** 2
-    S = ScaledDouglasRachford(init, symbol, h, dx, beta, b, clip=True)
+    S = ScaledDouglasRachford(init, symbol, h, dx, beta, b, clip=True, prox_solver=prox_solver)
     density = init[1:-1].clone()
     midpoint = 0.5 * (init[1:] + init[:-1])
     momentum = S._apply_c(init[1:] - init[:-1])
@@ -75,7 +76,7 @@ def geodesic_drs(case: str, M: int, N: int, beta0: float = 1e6, b: float = 1.0, 
     # L* chi^j = -m^j/(h q^j) = -(z_m' - x_m')^j / (h b sqrt(beta)); at vacuum midpoints (x_q = x_m' = 0) it stays finite
     x_m, x_q = S._perspective_prox(momentum, midpoint)
     psi_dr = (-(momentum - x_m) / (h * b * math.sqrt(beta))).detach()
-    return dict(case=case, M=M, N=N, beta=beta, b=b, iterations=len(residual), seconds=seconds,
+    return dict(case=case, M=M, N=N, beta=beta, b=b, prox_solver=prox_solver, iterations=len(residual), seconds=seconds,
                 residual=np.array(residual), values=np.array(values), value=best_value, path=best_path,
                 symbol=symbol, h=h, dx=dx, psi_dr=psi_dr)
 

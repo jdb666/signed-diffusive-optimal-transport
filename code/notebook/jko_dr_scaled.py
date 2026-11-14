@@ -31,8 +31,21 @@ def c_symbol(points: int) -> torch.Tensor:
     return symbol
 
 
+# Scalar solvers of the entropic proximal map (Appendix I of the paper):
+#   "checked"     : Algorithm I.11, bracketed Newton steps in s = log q with a residual test and explicit failures
+#                   (default of JKOStepDR, used by the notebook);
+#   "newton_step" : Algorithm I.10, the same Newton steps, stopped when the Newton step is below 1e-13 or after
+#                   100 iterations, without failure flag; the solver of the reported DR trajectories (default of
+#                   flow_drs).
+PROX_SOLVERS = ("checked", "newton_step")
+
+
 class JKOStepDR:
-    def __init__(self, nu_prev: torch.Tensor, symbol: torch.Tensor, dx: float, tau: float, beta: float, e: float):
+    def __init__(self, nu_prev: torch.Tensor, symbol: torch.Tensor, dx: float, tau: float, beta: float, e: float,
+                 prox_solver: str = "checked"):
+        if prox_solver not in PROX_SOLVERS:
+            raise ValueError(f"prox_solver must be one of {PROX_SOLVERS}")
+        self.prox_solver = prox_solver
         self.dx, self.tau, self.beta, self.e = dx, tau, beta, e
         self.b = e / (tau * beta)
         self.M = nu_prev.shape[0]
@@ -42,13 +55,20 @@ class JKOStepDR:
         self.s = torch.log(nu_prev.clamp_min(1e-300))      # warm start of the scalar Newton iterations (s = log q)
 
     def prox(self, qt: torch.Tensor, mt: torch.Tensor):
+        """Pointwise proximal map by the solver named in ``self.prox_solver``."""
+        if self.prox_solver == "newton_step":
+            return self.prox_newton_step(qt, mt)
+        return self.prox_checked(qt, mt)
+
+    def prox_checked(self, qt: torch.Tensor, mt: torch.Tensor):
+        """Residual-checked scalar solve (Algorithm I.11); failures propagate to the calling iteration."""
         q, v, info = perspective_prox(qt, mt, self.b, self.e, self.s)
         self.s = torch.log(q)
         record_prox(self, info)
         return q, v
 
-    def prox_legacy(self, qt: torch.Tensor, mt: torch.Tensor):
-        """Pointwise minimizer of b a(q, m') + e f(q) + (q - qt)^2/2 + (m' - mt)^2/2.
+    def prox_newton_step(self, qt: torch.Tensor, mt: torch.Tensor):
+        """Algorithm I.10: pointwise minimizer of b a(q, m') + e f(q) + (q - qt)^2/2 + (m' - mt)^2/2.
         For fixed q, m' = mt q/(q + b); q solves g(s) = -b mt^2/(2(q+b)^2) + e s + q - qt = 0 with q = exp(s)."""
         b, e = self.b, self.e
         s_hi = torch.log(torch.maximum(torch.ones_like(qt), qt) + mt * mt / (2 * b))
@@ -124,18 +144,19 @@ def certify_step(m: torch.Tensor, inv: torch.Tensor, nuk: torch.Tensor, h: float
 
 def flow_drs(exponent: int, points: int = 128, steps: int = 48, t1: float = 1e-6, tend: float = 1e-2,
              eps: float = 1e-3, tol: float = 1e-13, maxit: int = 50000, certify: bool = True,
-             beta_times_tau: float = 1.0, e_rule: str = "sqrt(min max)"):
+             beta_times_tau: float = 1.0, e_rule: str = "sqrt(min max)", prox_solver: str = "newton_step"):
     dx, grid, C = jko.build(points)
     symbol = c_symbol(points)
     nu0 = jko.initial_datum(exponent, points, eps)
     edges = jko.log_edges(steps, t1, tend)
     out = {"t": edges, "nus": [nu0.numpy().copy()], "iterations": [], "seconds": [], "certificate_seconds": [],
            "values": [], "lower": [], "kappa": [], "e": [], "observed_rate": [], "predicted_rate": [], "proximal_checks": []}
+    out["prox_solver"] = prox_solver
     nuk = nu0.clone()
     for h in np.diff(edges):
         h = float(h)
         e = float((nuk.min() * nuk.max()).sqrt()) if e_rule == "sqrt(min max)" else float(e_rule)
-        solver = JKOStepDR(nuk, symbol, dx, h, beta_times_tau / h, e)
+        solver = JKOStepDR(nuk, symbol, dx, h, beta_times_tau / h, e, prox_solver=prox_solver)
         start = time.perf_counter()
         q, _, _, history = solver.solve(nuk.clone(), torch.zeros(points, dtype=DTYPE), maxit=maxit, tol=tol)
         out["seconds"].append(time.perf_counter() - start)
@@ -147,7 +168,7 @@ def flow_drs(exponent: int, points: int = 128, steps: int = 48, t1: float = 1e-6
         half = len(history) // 2
         out["observed_rate"].append(float(np.exp(np.log(history[-1] / history[half]) / max(len(history) - half, 1))))
         out["predicted_rate"].append(1.0 / (1.0 + math.sqrt(float(nuk.min() / nuk.max()))))
-        out["proximal_checks"].append(dict(solver.prox_diagnostics))
+        out["proximal_checks"].append(dict(getattr(solver, "prox_diagnostics", {})))
         out["iterations"].append(len(history))
         out["values"].append(value)
         out["kappa"].append((-(m * inv) / h).numpy())             # kappa of the paper = -m_code / (tau nu)

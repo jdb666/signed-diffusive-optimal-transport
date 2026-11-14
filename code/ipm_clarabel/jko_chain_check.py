@@ -133,10 +133,11 @@ def group_nk(a):
                      "l1_diff_vs_clarabel_max": float((np.abs(nk_nus - rec["nus"]).sum(1) / 128).max())}
         print("  NK", json.dumps(row["nk"]), flush=True)
         t0 = time.perf_counter()
-        _, o = drs.flow_drs(16, 128, 48, eps=eps, certify=True)
+        _, o = drs.flow_drs(16, 128, 48, eps=eps, certify=True, prox_solver=a.prox_solver)
         v, l = np.array(o["values"]), np.array(o["lower"])
         dn = np.array(o["nus"])
-        row["drs"] = {"wall": time.perf_counter() - t0, "step_seconds": float(np.sum(o["seconds"])),
+        row["drs"] = {"prox_solver": a.prox_solver, "wall": time.perf_counter() - t0,
+                      "step_seconds": float(np.sum(o["seconds"])),
                       "iterations_total": int(np.sum(o["iterations"])), "gap_max": float((v - l).max()),
                       "n_gap_gt_1e-14": int(((v - l) > 1e-14).sum()), "smallest_min": float(dn.min()),
                       "sup_diff_vs_clarabel": float(np.abs(dn - rec["nus"]).max()),
@@ -209,6 +210,8 @@ def main():
     ap.add_argument("--M", type=int, default=256)
     ap.add_argument("--iv", action="store_true")
     ap.add_argument("--steps", type=int, nargs=2, default=[0, 48])
+    ap.add_argument("--prox-solver", choices=("newton_step", "checked"), default="newton_step",
+                    help="scalar proximal solver of the DR-S flows (group nk): newton_step (reported runs) or checked")
     a = ap.parse_args()
     if a.eps is None:
         a.eps = [1e-5, 1e-6] if a.group == "nk" else [1e-3, 1e-8]
