@@ -284,7 +284,7 @@ A path of probability densities $\rho_t$, $0\le t\le1$, on the circle $\T=\R/\ma
 The minimum of the action over the paths between two probability measures $\mu^0$ and $\mu^1$ on $\T$ is denoted $\mathsf G(\mu^0,\mu^1)$; a minimizing path is a geodesic, and $\mathsf D=(2\mathsf G)^{1/2}$ is the signed diffusive transport distance.
 This is the dynamic formulation of optimal transport of Benamou and Brenier \cite{BB2000}, with the continuity equation replaced by a second-order conservation law.
 Writing $m=\rho\kappa$ gives $\partial_t\rho=\partial_{xx}(\rho\kappa)$: the minimizer determines the diffusivity, with either sign, and no backward heat equation is solved as an initial-value problem.
-On $\T$, the mass is the only conserved quantity of the form $\int_{\T}\varphi\rho_t\,\dd x$, and $\mathsf G(\mu^0,\mu^1)$ is finite for all probability measures $\mu^0,\mu^1$, singular ones included (\cref{geo:prop:heat-semigroup-hypotheses}).
+On $\T$, the mass is the only conserved quantity of the form $\int_{\T}\varphi\rho_t\,\dd x$, because its time derivative $\int_{\T}\partial_{xx}\varphi\,m_t\,\dd x$ vanishes for every momentum only if $\varphi$ is constant. The minimum action $\mathsf G(\mu^0,\mu^1)$ is finite for all probability measures $\mu^0,\mu^1$, singular ones included (\cref{geo:prop:heat-semigroup-hypotheses}).
 
 On the real line, a nonnegative diffusivity connects the model with probability theory.
 With $m_t=\frac12a_t\rho_t$ and $a_t\ge0$, the conservation law is the Fokker--Planck equation of a continuous martingale with variance rate $a_t$, and the action equals $\frac18\int_0^1\!\int_{\R}a_t^2\rho_t\,\dd x\,\dd t$ (\cref{mart:prop:positive-eulerian}).
@@ -293,7 +293,7 @@ Its cost is finite only if the endpoints $\mu^0,\mu^1$ on $\R$ are in convex ord
 
 The manuscript treats both models and two variational problems: geodesics, with two prescribed endpoints, and minimizing movements, which discretize gradient flows of an energy in time.
 It studies three limits: the time step tends to zero, the spatial mesh size tends to zero, and the iterates of an optimization method converge on a fixed grid.
-The main contributions are the time limit and the joint space--time limit of signed geodesics, the time limit of a modified Jordan--Kinderlehrer--Otto (JKO) scheme under a positivity assumption, a common limit of two discretizations of martingale transport, and computations of geodesics and modified JKO trajectories with certified optimization errors.
+The main contributions are the time limit and the joint space--time limit of signed geodesics, the time limit of a modified Jordan--Kinderlehrer--Otto (JKO) scheme under a positivity assumption, a common limit of two discretizations of martingale transport, and computations of geodesics and modified JKO trajectories, with a certified optimization error for selected geodesics and for each step of selected trajectories, given the computed input density of the step.
 
 \subsection*{Discretization}
 
@@ -334,11 +334,11 @@ For a uniformly concave potential, the minimizing movement with the fourth-momen
 
 Neither DR nor IPM is faster in all tests (\cref{tab:geotarget}, \cref{sec:flowcost}).
 We study the local convergence of DR through its linearization at a minimizer.
-For the geodesic with uniform endpoints and an odd number of nodes, the convergence factor of this linearization has an exact formula at one value of the proximal parameter of DR and a lower bound at every value; at fixed DR parameters, the lower bound, and therefore the factor, tends to one under grid refinement (\cref{app:spectrum}).
+For the geodesic with uniform endpoints, the convergence factor of this linearization has an exact formula at one value of the proximal parameter of DR and a lower bound at every value; at fixed DR parameters, the lower bound, and therefore the factor, tends to one under grid refinement (\cref{app:spectrum}).
 For the entropic step, a model of the linearization at the minimizer of the step gives a rule for the DR parameters (\cref{sec:drflow}).
 The optimization error of a computed solution is bounded by dual lower bounds evaluated in interval arithmetic at this solution.
 The dual objective reported by the solver is not used: it exceeds a certified upper bound on the optimal value in $\BaselineDualExceedances$ of the $\BaselineDualSteps$ steps of the baseline entropic trajectories (\cref{tab:reporteddual}).
-For an entropic step with computed density $\nu$ and exact minimizer $\nu^*$, a certified objective gap $\eta$ also gives $\frac1M\sum_i|\nu_i-\nu_i^*|\le\sqrt{2\eta}$ (\cref{prop:gap}).
+For an entropic step with computed density $\nu$, normalized to unit mass, and exact minimizer $\nu^*$ of the certified problem, a certified objective gap $\eta$ also gives $\frac1M\sum_i|\nu_i-\nu_i^*|\le\sqrt{2\eta}$ (\cref{prop:gap}).
 These certificates are evaluated for the IPM geodesics, for the entropic steps of \cref{tab:baseline-validation,tab:common-entropic,tab:flowcontrast} and for the computations of \cref{part:time-study}; other reported gaps are floating-point estimates. The certificates bound the optimization error of each discrete problem, not the discretization error.
 
 \subsection*{Numerical observations}
@@ -355,9 +355,9 @@ The computations are therefore consistent with a limit density that vanishes whe
 \item \textbf{Decrease of the density minimum along the modified JKO scheme.}
 The entropy does not increase along the scheme, but the density minimum falls below its initial value for the four baseline initial densities (\cref{fig:minimum}); we call the time at which it is smallest the dip time.
 At $M=128$, for the initial densities proportional to $\delta+\sin^{2r}(\pi(x-1/2))$, whose minimum has order $2r$ and offset $\delta>0$, quadratic minima ($2r=2$) do not decrease, minima of order $4$, $8$ and $16$ do, and for the orders $8$ and $16$ a smaller offset gives an earlier and deeper decrease (\cref{tab:isolatedsurvey}).
-Rescaling space by $\delta^{1/(2r)}$, time by $\delta^{2/r}$ and the density by its initial minimum leaves the DLSS equation unchanged near the minimum; if the rescaled dip time stays bounded above and away from zero, the dip time is therefore proportional to $\delta^{2/r}$, and the measured exponents differ from $2/r$ by at most $0.03$ (\cref{sec:inner,tab:dipscaling}).
+Rescaling space by $\delta^{1/(2r)}$, time by $\delta^{2/r}$ and the density by its initial minimum leaves the DLSS equation unchanged near the minimum; if the rescaled dip time stays bounded above and away from zero, the dip time therefore lies between two positive multiples of $\delta^{2/r}$, and the measured exponents differ from $2/r$ by at most $0.03$ (\cref{sec:inner,tab:dipscaling}).
 For a peaked initial density at $M=128$, the density minima of the scheme with $256$ steps and of the spatially discretized DLSS equation, solved without time discretization, both fall to $0.21$ times the initial minimum (\cref{tab:merged-minima}).
-The minimum remains positive, so this decrease does not contradict assumption (P); it shows, however, that the scheme on these grids does not satisfy a minimum principle, which would have given (P) with the initial minimum as lower bound.
+The minimum remains positive, so this decrease does not contradict assumption (P); it shows, however, that the scheme on these grids violates a discrete minimum principle. A minimum principle for the scheme in continuous space would give (P) with the initial minimum as lower bound; these grid computations do not decide whether it holds.
 \item \textbf{Cost of a nonnegative diffusivity.}
 The constraint $\kappa\ge0$ keeps the geodesic problem convex.
 For three pairs of endpoints with Gaussian profiles, it multiplies the minimum action by $\OrderConvexRatioShort$ when the endpoints are in convex order and by more than $17$ in the two other cases (\cref{tab:positive-cost}).
@@ -372,7 +372,7 @@ For the modified JKO scheme at $M=128$, the differences at the final time from t
 The joint space--time limit of the modified JKO scheme is open: it requires estimates and a positive density lower bound that do not depend on the two meshes, and the convergence of the discrete nonlinear term to $\rho\,\partial_{xx}\log\rho$ (see the Conclusions).
 It is also open whether the limit density vanishes where the diffusivity changes sign, and whether the diffusivity has distinct one-sided limits there.
 For nonlinear energies, the limit of the minimizing movement with nonnegative momentum is not identified (\cref{jko:prop:positive-compactness}).
-In dimension $d\ge2$, the convergence of the momentum formulation of martingale transport, its numerical methods and its comparison with the coupling scheme are future work (\cref{mart:open:tensor-bb}).
+In dimension $d\ge2$, the convergence of the momentum formulation of martingale transport and its numerical methods are future work (\cref{mart:rem:higher-bb,mart:rem:computational-scope}), and so is its comparison with the coupling scheme (\cref{mart:open:tensor-bb}).
 \Needspace{9\baselineskip}
 \paragraph{Declaration of AI assistance.}
 OpenAI Codex and Anthropic Claude assisted with drafting and editing this manuscript and with developing and checking mathematical arguments.
@@ -442,7 +442,7 @@ discrete problems are well defined and proving convergence towards
 the corresponding continuous formulations under the stated assumptions.
 
 Part~\ref{part:convergence} studies convergence in time and, for signed geodesics, joint refinement of space and time.
-For signed Eulerian geodesics, \cref{geo:thm:time-discrete-convergence} proves, under hypotheses \ref{geo:hyp:real}--\ref{geo:hyp:order} on the spatial operator, $\Gamma$-convergence of the time-discrete action, convergence of the minimum actions and convergence of subsequences of minimizing paths; for $\partial_{xx}$, it applies to arbitrary probability endpoints (\cref{geo:prop:heat-semigroup-hypotheses}).
+For signed Eulerian geodesics, \cref{geo:thm:time-discrete-convergence} proves, under hypotheses \ref{geo:hyp:real}--\ref{geo:hyp:order} on the spatial operator and for endpoints joined by a path of finite action, $\Gamma$-convergence of the time-discrete action, convergence of the minimum actions and convergence of subsequences of minimizing paths; for $\partial_{xx}$, all probability endpoints satisfy this condition (\cref{geo:prop:heat-semigroup-hypotheses}).
 
 For the Fourier-grid geodesic problem, \cref{geo:thm:joint-grid} proves
 joint $\Gamma$-convergence without a relation between the spatial and
@@ -468,8 +468,10 @@ and of the midpoint scheme with nonnegative momentum in dimension one. The latte
 corollary of the same time-averaging argument as signed geodesic
 convergence, with convex-order tightness on $\R$; the fourth-moment
 proof also gives continuous-path compactness for the coupled processes.
-For the present one-dimensional marginal computations, the momentum
-formulation avoids optimization over successive couplings.
+In one dimension, the momentum formulation avoids optimization over
+successive couplings; the computations of Part~\ref{part:numerical}
+with nonnegative momentum concern the periodic problem, which is not a
+martingale problem (\cref{rem:martingale}).
 Section~\ref{mart:g:sec:m4-theorem} then treats minimizing movements.
 It identifies the constrained momentum flow for one-dimensional potentials
 with bounded second and third derivatives, without a density floor,
@@ -477,10 +479,12 @@ and proves that it agrees with the fourth-moment flow in the latter's
 uniformly concave setting after normalization. The corresponding
 proofs are in Appendix~\ref{mart:app:proofs}.
 
-For nonlinear energies, \cref{jko:prop:positive-compactness} proves
+For nonlinear energies satisfying the assumptions (E1)--(E2) of
+\cref{sec:merged-jko}, \cref{jko:prop:positive-compactness} proves, on
+the torus $\Torus=(\R/\mathbb Z)^d$ with nonnegative tensor momentum,
 existence at each positive-momentum step and subsequential weak
 convergence of the marginal curves and the space--time momentum
-measures. We have not identified the
+measures; no result for nonlinear energies is proved on $\R$. We have not identified the
 limiting momentum as a function of the density and the first variation
 of the energy, so the limiting gradient-flow equation remains unknown.
 Future work includes extending the one-dimensional positive-momentum
@@ -493,7 +497,7 @@ We solve the signed geodesic and modified JKO problems by Douglas--Rachford (DR)
 Neither method is uniformly preferable: IPM is faster in the tested
 entropic-step comparisons, while DR is competitive for peaked geodesics
 (\cref{sec:geocompare,sec:flowcost}).
-A linearization of DR at a minimizer gives its exact convergence factor on the uniform geodesic and a rule for its parameters in the modified JKO scheme, and dual lower bounds evaluated in interval arithmetic bound the optimization error (\cref{sec:certificate}).
+A linearization of DR at a minimizer gives, on the uniform geodesic, the exact convergence factor of the linearized iteration at one value of the DR proximal parameter and a lower bound on this factor at the other values (\cref{prop:constant}). A model of this linearization gives a rule for the DR parameters in the modified JKO scheme, and dual lower bounds evaluated in interval arithmetic bound the optimization error (\cref{sec:certificate}).
 Interestingly, in the computed geodesics, the DR proximal outputs have exact zero density entries (\cref{sec:proximal-zeros}), and the diffusivity changes sign near density minima (\cref{sec:vacuumobservation}); along the computed trajectories of the modified JKO scheme, the density minimum decreases below its initial value (\crefrange{sec:minimum}{sec:inner}).
 
 Part~\ref{part:time-study} measures the effect of time refinement on prescribed spatial grids, for geodesics in \cref{sec:geo-time-study} and for the modified JKO scheme in \cref{sec:merged-refinement}.
@@ -624,7 +628,7 @@ measure \(\mathsf W\) on \([0,1]\times\T\), set
   \end{cases}
 \end{equation}
 For the measures associated with an admissible pair, this is exactly
-the time integral of the spatial action:
+the time integral of the spatial action (\cref{geo:lem:space-time-action}):
 \[
  \Ac(\dd t\otimes\mu_t,\dd t\otimes m_t)
  =\int_0^1\Ac(\mu_t,m_t)\,\dd t.
@@ -792,7 +796,10 @@ sequence for \cref{geo:thm:time-discrete-convergence}.
 \label{geo:rem:positive-extension}
 The recovery construction preserves nonnegative momentum, and weak
 limits preserve this constraint. The same convergence argument
-therefore applies with $m\ge0$ on $\T$. On $\R$ with
+therefore applies with $m\ge0$ on $\T$, under the hypothesis that the
+minimum action with $m\ge0$ is finite.
+\Cref{geo:prop:heat-semigroup-hypotheses} does not give this
+hypothesis, because its proof uses momentum of both signs. On $\R$ with
 $\Lc=\partial_{xx}$, one must additionally prove tightness of the
 marginals and momenta and retain finite second moments. For prescribed geodesic
 endpoint marginals in $\Ptwo(\R)$, convex-order domination supplies these
@@ -835,7 +842,7 @@ its grid map $P_M$ are defined by
 \begin{equation}\label{geo:eq:fejer-kernel}
  \begin{aligned}
  F_K(x)&=\frac1{K+1}
-       \left|\sum_{r=0}^{K}e^{2\pi\mathrm i r x}\right|^2
+       \left|\sum_{k=0}^{K}e^{2\pi\mathrm i kx}\right|^2
        =\sum_{|k|\le K}\left(1-\frac{|k|}{K+1}\right)e^{2\pi\mathrm i kx},\\
  K_M&=\left\lfloor\frac{M-1}{4}\right\rfloor,\qquad
  H_M=(1-M^{-1})F_{K_M}+M^{-1},\\
@@ -913,13 +920,14 @@ not equal $P_M\mu^0$ and $P_M\mu^1$. The following corollary ensures
 that the same convergence result applies to such endpoint choices.
 \begin{corollary}[Positive prescribed endpoint approximations]
 \label{geo:cor:grid-endpoints}
-Let $\mu^0,\mu^1\in\Pp(\T)$, and prescribe initial and final grid
-vectors $\nu_M^0$ and $\nu_M^N$ of grid mass one. Their atomic
+Let $\mu^0,\mu^1\in\Pp(\T)$, and prescribe, for each $M$, initial and
+final grid vectors $\nu_M^0$ and $\nu_M^N$ of grid mass one; they do not
+depend on $N$. Their atomic
 reconstructions use $\iota_Mu=\Delta x\sum_i u_i\delta_{x_i}$,
 with $\Delta x=1/M$ and $x_i=i/M$, as in
 \eqref{geo:eq:grid-reconstruction}. Suppose
 \begin{equation}\label{geo:eq:grid-endpoint-assumptions}
- \nu_M^0,\nu_M^N\ge c\one\quad\text{for some }c>0,
+ \nu_M^0,\nu_M^N\ge c\one\quad\text{for some }c>0\text{ independent of }M,
  \qquad
  \iota_M\nu_M^0\rightharpoonup\mu^0,
  \quad \iota_M\nu_M^N\rightharpoonup\mu^1.
@@ -929,8 +937,11 @@ vectors in place of the projections $P_M\mu^0$ and $P_M\mu^1$ of the
 endpoint marginals.
 \end{corollary}
 The common positive lower bound is required only at the two prescribed
-endpoints. The intermediate densities may vanish, and no regularity
-of the endpoint measures is assumed.
+endpoints. The intermediate densities may vanish.
+Since $\iota_M\nu_M^0\ge c\,\Delta x\sum_i\delta_{x_i}$ and
+$c\,\Delta x\sum_i\delta_{x_i}\rightharpoonup c\,\dd x$, the hypotheses
+imply $\mu^0\ge c\,\dd x$; similarly $\mu^1\ge c\,\dd x$. No other
+regularity of the endpoint measures is assumed.
 The proof in \cref{geo:app:joint-grid} combines atomic compactness and
 perspective lower semicontinuity with the time recovery of
 \cref{geo:lem:time-average-recovery}. Positive Fourier averaging
@@ -1057,11 +1068,13 @@ Define the backward piecewise-constant interpolation
   \qquad \bar\rho_\tau(0):=\rho_0.
 \end{equation}
 With \eqref{jko:eq:floor}, the growth condition \eqref{jko:eq:fprime-growth} makes \(f'(\rho_{k+1}^\tau)\) integrable and allows differentiation under the integral in the optimality conditions of each step (\cref{jko:prop:euler-system}).
-It also bounds \(f'(\bar\rho_\tau)\) in \(L^{q_{c_{\tfin}}}((0,\tfin)\times\Torus)\) uniformly in \(\tau\), which identifies \(f'(\rho)\) in the limit.
+For \(\tfin>0\), set \(\hat c_{\tfin}:=c_{\tfin+1}\) and \(\hat\tau_{\tfin}:=\min\{1,\tau_{\tfin+1}\}\), where \(c_{\tfin+1}\) and \(\tau_{\tfin+1}\) are the constants of \eqref{jko:eq:floor} on \([0,\tfin+1]\).
+If \(\tau\in(0,\hat\tau_{\tfin}]\) and \(t\in(k\tau,(k+1)\tau]\) with \(t<\tfin\), then \((k+1)\tau<\tfin+\tau\leq\tfin+1\); hence \(\bar\rho_\tau\geq\hat c_{\tfin}\) a.e.\ on \((0,\tfin)\times\Torus\).
+With \eqref{jko:eq:fprime-growth} for \(c=\hat c_{\tfin}\) and \(\Ec(\bar\rho_\tau(t))\leq\Ec(\rho_0)\), this floor bounds \(f'(\bar\rho_\tau)\) in \(L^{q_{\hat c_{\tfin}}}((0,\tfin)\times\Torus)\) uniformly in \(\tau\in(0,\hat\tau_{\tfin}]\), which identifies \(f'(\rho)\) in the limit.
 
 \subsection{Limit equation and convergence}
 \begin{theorem}[Continuous-space time-step limit]\label{jko:thm:main}
-Assume \emph{(E1)--(E3)} and \eqref{jko:eq:floor}.  Let
+Assume \emph{(E1)--(E3)}, $\Ec(\rho_0)<+\infty$ and \eqref{jko:eq:floor}.  Let
 $\tau_n\downarrow0$.  There are a subsequence, not relabelled, and a density
 $\rho$ such that, for every $\tfin>0$,
 \begin{align}
@@ -1071,7 +1084,7 @@ $\rho$ such that, for every $\tfin>0$,
     &&\text{uniformly in $t\in[0,\tfin]$ for the weak topology of measures}.
     \label{jko:eq:weak-uniform-main}
 \end{align}
-Moreover, with
+Moreover, for every $\tfin>0$, $f'(\rho)\in L^1((0,\tfin)\times\Torus)$ and, with
 \begin{equation}\label{jko:eq:chemical-potential}
   \xi:=V_{\rm ext}+W*\rho+f'(\rho),
 \end{equation}
@@ -1102,7 +1115,7 @@ For almost every $t>0$, the limit also satisfies
      \rho|\nabla^2\xi|^2\dd x\dd s
  \leq\Ec(\rho_0).
 \end{equation}
-If \eqref{jko:eq:limit-pde} has at most one weak solution, in the sense of \eqref{jko:eq:weak-formulation}, that satisfies \eqref{jko:eq:limit-regularity} and \eqref{jko:eq:limit-energy-inequality}, then \(\bar\rho_\tau\to\rho\) as \(\tau\downarrow0\) in the senses \eqref{jko:eq:strong-main} and \eqref{jko:eq:weak-uniform-main}.
+If \eqref{jko:eq:limit-pde} has at most one weak solution, in the sense of \eqref{jko:eq:weak-formulation}, that satisfies \(f'(\rho)\in L^1((0,\tfin)\times\Torus)\) and \eqref{jko:eq:limit-regularity} for every \(\tfin>0\), and \eqref{jko:eq:limit-energy-inequality}, then \(\bar\rho_\tau\to\rho\) as \(\tau\downarrow0\) in the senses \eqref{jko:eq:strong-main} and \eqref{jko:eq:weak-uniform-main}.
 \end{theorem}
 
 \begin{corollary}[Entropy and the DLSS equation]\label{jko:cor:dlss}
@@ -1142,8 +1155,9 @@ $\mathsf D^2=2\mathsf G_{\partial_{xx}}$.
 Replacing \(\mathsf G_{\fr}\) by \(\mathsf G_{\DivDiv}\) in \eqref{jko:eq:scheme} gives the metric JKO scheme.
 The cost \(\mathsf G_{\fr}\) of \eqref{jko:eq:frozen-cost} differs from \(\mathsf G_{\DivDiv}\) in two ways: the action is weighted by the final measure \(\sigma\), and a single time cell is used.
 \Cref{jko:thm:main} is proved for \eqref{jko:eq:scheme} only.
-Transferring \eqref{jko:eq:strong-main}--\eqref{jko:eq:limit-energy-inequality} to the metric JKO scheme requires a bound on \(|\mathsf G_{\DivDiv}-\mathsf G_{\fr}|(\rho_k^\tau,\rho_{k+1}^\tau)\), summable over \(k\tau\le\tfin\) and vanishing with \(\tau\).
-The existence of such a bound is left open.
+One possible route to transfer \eqref{jko:eq:strong-main}--\eqref{jko:eq:limit-energy-inequality} to the metric JKO scheme is a comparison of \(\mathsf G_{\DivDiv}\) with \(\mathsf G_{\fr}\), and of their first variations in the final measure, at consecutive iterates of the metric JKO scheme.
+A comparison of the values of the two costs alone does not give for the metric JKO scheme an analogue of the Euler--Lagrange system \eqref{jko:eq:euler-system}, which the proof of \cref{jko:thm:main} uses.
+Whether such a comparison holds is open.
 \end{remark}
 
 \begin{remark}[Tensor versus scalar multidimensional models]
@@ -1155,10 +1169,11 @@ The one-dimensional formulas therefore extend to \(d>1\) only for a chosen model
 \end{remark}
 
 \begin{remark}[Role of the positivity floor \eqref{jko:eq:floor}]
-The positivity floor \eqref{jko:eq:floor} is used at four points: to turn the weighted action estimate
+The positivity floor \eqref{jko:eq:floor} is used at six points: to define the potential of \cref{jko:lem:duality}, to justify two-sided density variations (\cref{jko:lem:first-variation,jko:prop:euler-system}), to turn the weighted action estimate
 into an \(L^2(0,\tfin;H^2(\Torus))\) bound for \(\varphi_\tau\), to make the defect \(r_\tau\)
-vanish, to justify two-sided density variations, and to transfer
-compactness from $f'(\rho_\tau)$ to $\rho_\tau$.  Strict positivity of each
+vanish, to transfer
+compactness from $f'(\bar\rho_\tau)$ to $\bar\rho_\tau$, and to bound \(f'(\bar\rho_\tau)\) in \(L^{q_{\hat c_{\tfin}}}((0,\tfin)\times\Torus)\) uniformly in \(\tau\in(0,\hat\tau_{\tfin}]\).
+This bound makes \(f'(\bar\rho_{\tau_n})\) uniformly integrable, so that Vitali's theorem gives \(f'(\bar\rho_{\tau_n})\to f'(\rho)\) in \(L^1((0,\tfin)\times\Torus)\).  Strict positivity of each
 individual step does not by itself imply \eqref{jko:eq:floor}.
 Convergence without \eqref{jko:eq:floor}, in particular when the limit density vanishes on a set of positive measure, is not proved here.
 In addition, for the entropy \eqref{jko:eq:boltzmann}, the chemical potential \(\xi\) contains \(\log\rho\), which is not defined where \(\rho=0\).
@@ -1265,14 +1280,17 @@ we determine the optimized geodesic limit with the normalization
 in \eqref{mart:c:eq:bb-convergence}. The momentum proof extends the
 signed time-averaging argument to nonnegative momentum on $\R$,
 with the additional moment and tightness estimates stated below.
-The distinction between optimizing increments and sampling a fixed
-diffusion is made explicit in \cref{mart:rem:static-proxy}.
+\Cref{mart:rem:static-proxy} explains the distinction between optimizing
+increments and sampling a fixed diffusion, and shows that the limit
+proposed in \cite[Section~6]{HT19} fails for this cost.
 
 The momentum formulation avoids solving a sequence of optimal
 coupling problems when only the time marginals are sought.
-This is a practical advantage of the present one-dimensional
-implementation. Because of this advantage, we report numerical results
-for the constrained momentum formulation but not for the coupling scheme.
+This is a practical advantage in one dimension. However, we report no
+computation of the martingale problem on $\R$ with either scheme. The
+computations with $m\ge0$ in Part~\ref{part:numerical} concern the
+periodic problem, which is not a martingale problem
+(\cref{rem:martingale}).
 Efficient inversion and constrained optimization for
 higher-dimensional tensor momentum require further work; see
 \cref{mart:rem:computational-scope}. The gradient-flow problem is
@@ -1374,7 +1392,7 @@ action.
 For $\mu,\sigma\in\Ptwo(\R)$ and $\tfin>0$, set
 \begin{equation}\label{mart:eq:positive-eulerian}
  \begin{aligned}
- \mathsf G^+_{\tfin}(\mu,\sigma)
+ \mathsf G^+_{[0,\tfin]}(\mu,\sigma)
  :=\inf\Bigl\{&\int_0^{\tfin}\Ac(\mu_t,m_t)\dd t:\\
  &\partial_t\mu_t=\partial_{xx}m_t,\quad m_t\ge0,\\
  &\mu_0=\mu,\quad\mu_{\tfin}=\sigma\Bigr\}.
@@ -1406,7 +1424,7 @@ In dimension one, the substitution
 identifies the finite-action Eulerian pairs with the admissible pairs
 of \eqref{mart:g:eq:weak-fp}. In particular,
 \begin{equation}\label{mart:eq:common-continuous-value}
- 8\mathsf G^+_{\tfin}(\mu,\sigma)
+ 8\mathsf G^+_{[0,\tfin]}(\mu,\sigma)
  =\MB^2_{\tfin}(\mu,\sigma)
  =\inf_X\mathbb E\int_0^{\tfin}\alpha_t^2\dd t,
  \qquad \dd\langle X\rangle_t=\alpha_t\dd t,
@@ -1519,9 +1537,30 @@ Indeed, the centered two-point increment $\pm\sqrt{ha}$ has the same
 variance $ha$ as the Gaussian increment but fourth moment $h^2a^2$,
 one third of the Gaussian value. Sampling a fixed diffusion and
 optimizing its discrete transitions therefore need not have the same
-fourth-moment normalization. We do not see how to apply their proposed
-Gaussian normalization directly to the unrestricted coupling
-discretization to obtain an analogous convergence result.
+fourth-moment normalization.
+
+In dimension one, \cref{mart:c:cor:bb-convergence} answers a question of
+\cite[Section~6]{HT19} for the increment cost $|y-x|^4$.
+For a partition $0=t_0<\dots<t_n=1$, they consider
+\[
+ \inf\Bigl\{\sum_{i=1}^n\frac1{t_i-t_{i-1}}
+ \inf_{\pi\in\Pi_M(\mu_{i-1},\mu_i)}\int|y-x|^4\,\pi(\dd x,\dd y):
+ \mu_0=\mu,\ \mu_n=\sigma\Bigr\},
+\]
+and ask whether its lower limit, as $\max_i(t_i-t_{i-1})\to0$, equals
+the value of the continuous problem whose rate cost is the Gaussian
+average $\mathbb E|\sqrt a\,Z|^4=3a^2$, that is,
+$3\MB^2_1(\mu,\sigma)$ by \eqref{mart:eq:common-continuous-value}.
+For the uniform partition with $N$ intervals, this infimum is
+$3\fB_N(\mu,\sigma)$ by \eqref{mart:g:eq:m4-def} and
+\eqref{mart:c:eq:discrete-bb}. Hence, by
+\eqref{mart:c:eq:bb-convergence}, the lower limit is at most
+$\MB^2_1(\mu,\sigma)$, and the proposed identity fails whenever
+$0<\MB^2_1(\mu,\sigma)<\infty$. For example,
+$\MB^2_1(\delta_0,\mathcal N(0,1))=1$: every admissible martingale
+satisfies $\mathbb E\int_0^1\alpha_t^2\dd t\ge
+(\mathbb E\int_0^1\alpha_t\dd t)^2=(\mathbb E X_1^2)^2=1$, with
+equality for Brownian motion.
 
 Both the unrestricted $M_4$ scheme and the midpoint scheme with
 nonnegative momentum retain the prescribed endpoint constraints; their convergence
@@ -1645,7 +1684,7 @@ the limit is \cref{mart:prop:positive-eulerian}.
 For every $\mu,\sigma\in\Ptwo(\R)$,
 \begin{equation}\label{mart:eq:positive-value-convergence}
  \lim_{N\to\infty}\mathsf G_N^+(\mu,\sigma)
- =\mathsf G_1^+(\mu,\sigma)
+ =\mathsf G^+_{[0,1]}(\mu,\sigma)
  =\frac18\MB_1^2(\mu,\sigma).
 \end{equation}
 The equality includes infinite values. If the common value is finite,
@@ -1764,15 +1803,13 @@ the Fokker--Planck limit in parts (ii)--(iii).
 For $N_n=2^n$, $\tau_n=2^{-n}$, and Markov gluing of optimal $M_4$ couplings,
 the bound $\sum_kM_4(\mu^n_k,\mu^n_{k+1})\le C\tau_n$ gives
 $\sum_k\mathbb E|\xi^n_k|^4\le3C\tau_n$ and
-$\int_0^1\!\int(\tr A_t)^2\dd\mu_t\dd t\le3C$.
+$\int_0^1\!\int(\tr A^{N_n}_t)^2\dd\bar\mu^{\,n}_t\dd t\le3C$.
 The dyadic estimates simplify to
 \begin{equation}
  \mathbb E\Delta_m(\widetilde X^n)^4\le C'2^{-m},\qquad
  \Delta_m(\widetilde X^n)=2^{n-m}\Delta_n(\widetilde X^n)\quad(m\ge n).
  \label{mart:eq:dyadic-special}
 \end{equation}
-Thus the arbitrary-grid theorem contains the dyadic compactness and
-Fokker--Planck results with their original constants in the action bound.
 Every path limit is a continuous martingale with the limiting marginals.
 The compactness result does not identify an explicit formula for the
 limiting covariance field $A$.
@@ -1797,6 +1834,7 @@ $N\ge1$,
   3\fB_N(\mu,\sigma)\le C_4\,\Am(\mu,A).
   \label{mart:c:eq:upper-bound}
 \end{equation}
+Here $C_4=(32/3)^2$ is the constant of \cref{mart:c:lem:continuous-bdg}.
 In particular $3\fB_N(\mu,\sigma)\le C_4\MB^2_1(\mu,\sigma)$.
 \end{proposition}
 
@@ -1826,13 +1864,21 @@ For every admissible $(\mu,A)$ with $\mu_0=\mu$ and $\mu_1=\sigma$,
 \end{equation}
 \end{theorem}
 
-In one dimension, the Dambis--Dubins--Schwarz theorem writes
-$X_t=X_0+B_{Q_t}$, where $B$ is Brownian motion and
-$Q_t=\int_0^tR_s\dd s$ is a random clock.
-The sharp bound comes from sampling this Brownian motion at exits from
-small intervals whose radii are chosen according to the local clock
-rate, while a small reserve of sampling steps reaches the prescribed
-terminal marginal with vanishing additional action. The proof in any dimension is based on a similar strategy.
+The proof of \cref{mart:c:thm:sharp-upper-bound} is valid in every
+dimension. For a fixed $\varepsilon\in(0,1)$, it samples the martingale
+$X$ of \eqref{mart:c:eq:rate} at successive exit times from balls
+centered at the last sample.
+The squared radius of each ball is $(1+\varepsilon)\tau$ times a
+continuous adapted approximation of the rate $R$ at the last sampling
+time; $R$ itself is defined only $\dd t\otimes\mathbb P$-almost
+everywhere. The last $\lceil\varepsilon N/4\rceil$ steps reach time $1$,
+hence the terminal marginal $\sigma$. For fixed $\varepsilon$, the
+choice of the approximation of $R$ makes the limit superior as
+$N\to\infty$ of their contribution to the action arbitrarily small.
+In dimension one, the Dambis--Dubins--Schwarz theorem, on an enlarged
+probability space, writes $X-X_0$ as a Brownian motion evaluated at the
+random clock $\int_0^tR_s\dd s$. Each completed exit of $X$ from an interval is then
+an exit of this Brownian motion from the same interval.
 
 
 \begin{corollary}[Convergence]
@@ -1858,7 +1904,7 @@ For $\mu,\sigma\in\Ptwo(\R)$,
  &=\lim_{N\to\infty}3\fB_N(\mu,\sigma)=\MB_1^2(\mu,\sigma),\\
  \lim_{N\to\infty}\mathsf G_N^+(\mu,\sigma)
  &=\lim_{N\to\infty}\frac38\fB_N(\mu,\sigma)
-   =\mathsf G_1^+(\mu,\sigma).
+   =\mathsf G^+_{[0,1]}(\mu,\sigma).
  \end{aligned}
 \end{equation}
 If the common value is finite, the positive Eulerian infimum is attained.
@@ -1877,9 +1923,12 @@ Both time discretizations therefore approximate the same geodesic
 problem in dimension one. At finite $N$ the couplings and momenta
 are different variables with different objectives, as explained in
 \cref{mart:prop:coupling-momentum,mart:rem:discrete-variables}.
-The continuous positive Eulerian problem and the continuous-martingale
-problem have exactly the same value, by
-\cref{mart:prop:positive-eulerian}.
+By \cref{mart:prop:positive-eulerian}, the continuous positive Eulerian
+problem and the continuous-martingale problem have values related by
+$8\mathsf G^+_{[0,1]}=\MB^2_1$. The substitution
+\eqref{mart:eq:momentum-covariance} maps the minimizing pairs of
+\eqref{mart:eq:positive-eulerian} to those of
+\eqref{mart:eq:martingale-eulerian-value}.
 
 \begin{remark}[Higher-dimensional choices of Eulerian action]
 \label{mart:rem:higher-bb}
@@ -1991,7 +2040,7 @@ In particular, if $U_\mu=\delta\Em/\delta\mu$ is smooth, the formal gradient flo
 In one dimension the minimizer is unique and \eqref{mart:g:eq:formal-gradient-flow-d} reduces to \eqref{mart:g:eq:intro-formal-gf}.
 
 \begin{remark}
-The formula is a formal calculation. For a nonlinear energy, one must justify the first variation, compactness of the discrete subdifferentials, and the passage to the positive-part operation. For potential energies, \cref{mart:thm:oned,mart:thm:positive-potential} justify the corresponding limiting equations.
+The formula is a formal calculation. For a nonlinear energy, one must justify the first variation, compactness of the discrete subdifferentials, and the passage to the positive-part operation. For one-dimensional potential energies, \cref{mart:thm:oned,mart:thm:positive-potential} prove convergence to \eqref{mart:g:eq:intro-formal-gf}: the first for uniformly concave potentials and the cost $3M_4$, the second for the constrained momentum scheme \eqref{mart:eq:positive-potential-step} with $\kappa=4$ (\cref{mart:cor:normalization,mart:cor:positive-potential-normalization}). The tensor formula \eqref{mart:g:eq:formal-gradient-flow-d} is not justified for $d\ge2$.
 \end{remark}
 
 \subsubsection{Discrete minimizing movements}
@@ -2006,7 +2055,8 @@ $\R^d$ is
   \left\{\frac1{2\tau}M_4(\mu^M_k,\mu)+\Em(\mu)\right\}.
   \label{mart:g:eq:m4-jko}
 \end{equation}
-For the potential energy \eqref{mart:g:eq:linear-energy} on $\R$,
+For the potential energy $\Em(\mu)=\int_\R\Vm\dd\mu$ of a potential
+$\Vm:\R\to\R$, defined in \eqref{mart:g:eq:linear-energy} below,
 the constrained momentum step starts from $\mu_0\in\Ptwo(\R)$ and, for $\kappa>0$,
 chooses
 \begin{equation}\label{mart:eq:positive-potential-step}
@@ -2050,7 +2100,7 @@ $(\mu^N_k)_{0\le k\le N}$.
 
 \begin{corollary}[Minimizing movement]
 \label{mart:c:cor:gradient-flow}
-Assume that
+Assume that every step of \eqref{mart:g:eq:m4-jko} has a minimizer and that
 \begin{equation}
   \Phi:=\sup_{N\ge1}\max_{0\le k\le N}
   \bigl(\Em(\mu_{\mathrm{in}})-\Em(\mu^N_k)\bigr)<\infty .
@@ -2083,7 +2133,7 @@ The scheme \eqref{mart:g:eq:m4-jko} has $\eta=1/6$, while replacing $M_4$ by $3M
 
 \begin{proposition}[Pointwise reduction and extreme kernels]
 \label{mart:prop:pointwise}
-Suppose that $\Vm$ is lower semicontinuous and $\Vm(z)\ge-C(1+|z|^2)$.
+Suppose that $\Vm:\R\to\R$ is lower semicontinuous, $\Vm(z)\ge-C(1+|z|^2)$, and $\mu_k\in\Ptwo(\R)$.
 Write $\Pcal_4(\R)$ for probability measures with finite fourth moment. The one-step problem associated with \eqref{mart:g:eq:cell-problem} separates in $x$:
 \begin{equation}
   \inf_{\substack{\pi_1=\mu_k\\ \mathbb E_\pi[Y\mid X]=X}}
@@ -2093,7 +2143,7 @@ Write $\Pcal_4(\R)$ for probability measures with finite fourth moment. The one-
   \label{mart:g:eq:pointwise-separation}
 \end{equation}
 For each $x$, the value on the right is the convex envelope at zero of
-$u\mapsto\eta u^4/\tau+\Vm(x+u)$. An extreme minimizer can be chosen with at most two atoms.
+$u\mapsto\eta u^4/\tau+\Vm(x+u)$. A minimizer can be chosen with at most two atoms; it is an extreme point of the set of centered probability measures. The infimum on the left is attained.
 \end{proposition}
 
 
@@ -2106,34 +2156,35 @@ Assume
 \begin{equation}
   \Vm\in C^3(\R),
   \qquad
-  -L\le \Vm''\le-m<0,
+  -L\le \Vm''\le-L_0<0,
   \qquad
   \|\Vm'''\|_\infty<\infty.
   \label{mart:g:eq:F-assumptions}
 \end{equation}
-Let $K_{\tau,x}$ be any measurable family of minimizers of \eqref{mart:g:eq:cell-problem}, and set
+For each $x$, let $K_{\tau,x}$ be a minimizer of \eqref{mart:g:eq:cell-problem}, and set
 \begin{equation}
   v_\tau(x):=\int u^2K_{\tau,x}(\dd u),
   \qquad
   w_\tau(x):=\int u^4K_{\tau,x}(\dd u).
 \end{equation}
-Then, locally uniformly in $x$,
+Then, uniformly in $x$ and in the choice of the minimizers,
 \begin{equation}
   \frac{v_\tau(x)}\tau\longrightarrow-\frac{\Vm''(x)}{4\eta},
   \qquad
   w_\tau(x)=O(\tau^2).
   \label{mart:g:eq:variance-asymptotic}
 \end{equation}
-For every $\mu_0\in\Ptwo(\R)$, the interpolated Markov chains converge in distribution on $C([0,\tfin];\R)$ to the unique weak solution of
+Let $\mu_0\in\Ptwo(\R)$. The Markov chain starts from $X_0\sim\mu_0$, and at step $k$ it moves from $X_k=x$ to $x+u$ with $u\sim K_{\tau,x}$; the family $x\mapsto K_{\tau,x}$ may change with $k$ and is measurable for the completion of the law of $X_k$. The linearly interpolated chains converge in distribution on $C([0,\tfin];\R)$ to the unique weak solution of
 \begin{equation}
   \dd X_t=\sqrt{-\frac{\Vm''(X_t)}{4\eta}}\,\dd B_t,
   \qquad X_0\sim\mu_0.
   \label{mart:g:eq:limit-sde-beta}
 \end{equation}
-Equivalently, their marginals converge to the unique solution of
+Consequently, for every $t\in[0,\tfin]$, their marginals converge narrowly to $\mu_t$, where $\mu$ is the unique narrowly continuous probability solution of
 \begin{equation}
   \partial_t\mu
-  =-\frac1{8\eta}\partial_{xx}(\Vm''\mu).
+  =-\frac1{8\eta}\partial_{xx}(\Vm''\mu),
+  \qquad \mu|_{t=0}=\mu_0.
   \label{mart:g:eq:limit-pde-beta}
 \end{equation}
 \end{theorem}
@@ -2209,7 +2260,7 @@ In particular the space--time momentum rates converge weakly to
 $\dd t\otimes D\mu_t$. The limit satisfies
 \begin{equation}\label{mart:eq:positive-potential-energy}
  \int\Vm\dd\mu_t+
- \kappa\int_0^t\!\!\int D^2\dd\mu_s\dd s
+ \kappa\int_0^t\!\!\int D(x)^2\,\mu_s(\dd x)\dd s
  =\int\Vm\dd\mu_0.
 \end{equation}
 \end{theorem}
@@ -2253,21 +2304,23 @@ limit after matching $\kappa=8\eta$.
 \label{mart:rem:high-d-cell}
 
 
-The one-dimensional theorem does not extend by replacing $\Vm''$ with $D^2\Vm$ and $\partial_{xx}$ with the Laplacian. The corresponding problem at $x$ is
+The one-dimensional theorem does not extend to the equation $\partial_t\mu=-\frac1{8\eta}\partial_{ij}(\partial_{ij}\Vm\,\mu)$, obtained by replacing $\Vm''$ with $D^2\Vm$ in \eqref{mart:g:eq:limit-pde-beta}. For a time step $\tau$, the second-order Taylor expansion of $\Vm$ at $x$ turns the $d$-dimensional analogue of \eqref{mart:g:eq:cell-problem}, minus $\Vm(x)$, into
 \begin{equation}
   \inf_{\mathbb EV=0}
-  \left\{\eta\mathbb E|V|^4+\frac12\mathbb E[V^TD^2\Vm(x)V]\right\}.
+  \left\{\frac\eta\tau\mathbb E|V|^4+\frac12\mathbb E[V^TD^2\Vm(x)V]\right\}.
   \label{mart:g:eq:high-d-cell}
 \end{equation}
-Let $B=-D^2\Vm(x)$ and let $\lambda_{\max}(B)>0$. If $r=\mathbb E|V|^2$, then
+For a quadratic $\Vm$, this expansion is exact.
+Let $\mathcal B=-D^2\Vm(x)$ and let $\lambda_{\max}(\mathcal B)>0$. If $r=\mathbb E|V|^2$, then
 \begin{equation}
-  \eta\mathbb E|V|^4-\frac12\mathbb E[V^TBV]
-  \ge\eta r^2-\frac12\lambda_{\max}(B)r.
+  \frac\eta\tau\mathbb E|V|^4-\frac12\mathbb E[V^T\mathcal BV]
+  \ge\frac\eta\tau r^2-\frac12\lambda_{\max}(\mathcal B)r.
   \label{mart:g:eq:high-d-cell-bound}
 \end{equation}
 Equality is attained by a symmetric two-point distribution in a top eigendirection, with
-$r=\lambda_{\max}(B)/(4\eta)$. More generally, every minimizing distribution has constant radius and is supported in the top eigenspace. Its covariance is therefore rank one when that eigenspace is one-dimensional. If the top eigenvalue has higher multiplicity, the covariance is not uniquely selected and may have higher rank. In particular, an isotropic quadratic potential permits an isotropic minimizing covariance but does not canonically select it.
-For a strongly concave anisotropic quadratic potential with a simple largest eigenvalue of $-D^2\Vm$, the trace action selects diffusion only in that eigendirection, despite concavity in every coordinate. The positive Frobenius action would instead produce the full tensor $(-D^2\Vm)_+$, up to the kinetic coefficient.
+$r=\tau\lambda_{\max}(\mathcal B)/(4\eta)$. More generally, every minimizing distribution has constant radius and is supported in the top eigenspace. Its covariance is therefore rank one when that eigenspace is one-dimensional. If the top eigenvalue has higher multiplicity, the covariance is not uniquely selected and may have higher rank. In particular, an isotropic quadratic potential permits an isotropic minimizing covariance but does not canonically select it.
+For a quadratic potential, these minimizers are exactly the optimal increment distributions of the one-step problem, because the separation argument in the proof of \cref{mart:prop:pointwise} does not use the dimension. For a general potential, they solve only the second-order problem \eqref{mart:g:eq:high-d-cell}, and the higher-dimensional limit is not proved.
+For a strongly concave anisotropic quadratic potential with a simple largest eigenvalue of $-D^2\Vm$, the trace action selects diffusion only in that eigendirection, despite concavity in every coordinate. Formally, the positive Frobenius action would instead produce the full tensor $(-D^2\Vm)_+$, up to the kinetic coefficient.
 \end{remark}
 
 \paragraph{Future work for the $M_4$ scheme.}
@@ -2275,7 +2328,8 @@ Identification of the higher-dimensional minimizing-movement limit
 and convergence for nonlinear energies are left open for future work.
 
 \paragraph{Future work for the constrained momentum scheme.}
-For nonlinear energies, existence and weak compactness follow from
+For nonlinear energies on $\Torus$ satisfying \emph{(E1)--(E2)}, existence
+and weak compactness follow from
 \cref{jko:prop:positive-compactness}, but the limiting evolution
 equation remains to be identified. Extending the one-dimensional
 potential-flow result to higher dimensions is also left for future work.
@@ -2394,6 +2448,7 @@ The proof in \cref{app:existence} uses a positive feasible path, compactness of 
 The proposition establishes existence of a minimizing density path.
 Uniqueness is not proved here.
 The action is not strictly convex, but this alone does not imply nonuniqueness, because admissible paths must also satisfy the conservation equations and prescribed endpoints.
+For a minimizer with positive densities and midpoint weights, uniqueness of the minimizing density path is equivalent to the condition \eqref{eq:constrained-hessian} of the local DR analysis (\cref{app:lfp}).
 \end{remark}
 
 \subsection{Entropic time steps}\label{sec:entropic-step}
@@ -2589,7 +2644,7 @@ Linearizing \eqref{eq:dr} gives
 \end{equation}
 where $I$ is the identity and $\delta z^+$ is the error after one linearized iteration.
 If the spectral radius $\spr(T)$, the largest modulus of an eigenvalue of $T$, is less than one, the local error has a geometric bound with any factor $c\in(\spr(T),1)$.
-If $T$ has fixed directions, the rate instead concerns the component perpendicular to them.
+If $T$ has a fixed direction, then $1$ is an eigenvalue of $T$, and the linearization gives no proved rate here.
 \Cref{app:lfp} states the precise local theorem, including the additional assumptions at zero outputs.
 
 If all nodal densities of the minimizing path are positive, the Jacobian $R$ leaves nodal-density perturbations unchanged.
@@ -2636,13 +2691,11 @@ At fixed $\beta$, the scaled momentum of a perturbation in $\mathcal S_\beta^0$ 
 Increasing $\beta$ increases this ratio, and therefore the angle between $\mathcal S_\beta^0$ and the flat subspace $\delta v=0$.
 
 Let $\theta_{\min}$ be the smallest angle between a nonzero vector in $\mathcal S_\beta^0$ and that flat subspace.
-For odd $M$, the exact uniform-path calculation at $b=1$ gives
+For every $M\ge3$, the exact uniform-path calculation at $b=1$ gives
 \begin{equation}\label{eq:rate}
  \spr(T)=\max\{1/2,\cos^2\theta_{\min}\}.
 \end{equation}
-\Cref{app:spectrum} assumes $M$ odd; then $\mathcal I_M=\{-(M-1)/2,\ldots,(M-1)/2\}$ is symmetric.
-For even $M$, the frequency $-M/2$ has no partner $M/2$ in $\mathcal I_M$, and \eqref{eq:rate} is not proved.
-The geodesic tests of \cref{sec:geotests} use odd $M$.
+\Cref{app:spectrum} treats each Fourier index $k\in\mathcal I_M$ separately; for even $M$, the unpaired index $k=-M/2$ corresponds to the real eigenvector $((-1)^i)_{0\le i<M}$ of $L$.
 Since $\theta_{\min}$ increases with $\beta$ (\cref{app:spectrum}), $\spr(T)$ is nonincreasing in $\beta$ and equals $1/2$ once $\cos^2\theta_{\min}\le1/2$.
 The value $\spr(T)$ is an asymptotic factor, not an error reduction guaranteed at each iteration.
 \Cref{fig:drangle} shows twenty linearized iterations at $\theta=10^\circ$, where $\cos^2\theta\approx0.97$ and $\|\delta x^{20}\|_2\simeq0.551$, and at $\theta=45^\circ$, where $\cos^2\theta=1/2$ and $\|\delta x^{20}\|_2\simeq9.6\cdot10^{-6}$.
@@ -2774,7 +2827,7 @@ Setting $b=\omega$, that is $\beta=1/\tau$, gives $H_{\rm JKO}=\omega I$ and $v=
 For uniform input, $\omega=1$ then gives $R=T=I/2$.
 We retain $\beta=1/\tau$ for nonuniform input and choose $\omega$ from an approximate model.
 Replace the successor density $\nu^*$ by $\nu^{\rm old}$ and its momentum-to-density ratio by zero.
-Define the model Jacobian $R_{\rm model}$ by local blocks $r_iI_2$, where $r_i=\nu_i^{\rm old}/(\nu_i^{\rm old}+\omega)$ and $I_2$ is the two-dimensional identity.
+Define the model Jacobian $R_{\rm model}$ by local blocks $\varrho_iI_2$, where $\varrho_i=\nu_i^{\rm old}/(\nu_i^{\rm old}+\omega)$ and $I_2$ is the two-dimensional identity.
 With the projector $P$ unchanged, its DR matrix is $T_{\rm model}=I-R_{\rm model}+P(2R_{\rm model}-I)$.
 Writing $\nu_{\min}=\min_i\nu_i^{\rm old}$, $\nu_{\max}=\max_i\nu_i^{\rm old}$, and $C=\nu_{\max}/\nu_{\min}$, the parameter rule is
 \[
@@ -2875,7 +2928,7 @@ For a multiplier $\chi\in\R^M$ of the conservation equation $Lm=\nu-\nu^{\rm old
  -\log\avg{\exp\bigl(\chi+\tfrac\tau2(L\chi)^2\bigr)}.
 \end{equation}
 Since $\avg{\nu^{\rm old}}=1$ and $L\one=0$, $D_\tau(\chi+c\one)=D_\tau(\chi)$ for every $c\in\R$.
-Hence $\sup_\chi D_\tau(\chi)=\sup_{\avg\chi=0}D_\tau(\chi)$, and the multipliers used below have mean zero.
+Hence $\sup_\chi D_\tau(\chi)=\sup_{\avg\chi=0}D_\tau(\chi)$.
 
 \begin{proposition}[Dual bound and density error]\label{prop:gap}
 Let $(\nu^*,m^*)$ be the minimizer of \eqref{eq:step}.
@@ -2896,7 +2949,7 @@ The density estimate relies on the entropy term and therefore does not apply to 
 
 Small conic feasibility residuals do not make the solver-reported dual objective a rigorous lower bound.
 The baseline check in \cref{tab:reporteddual} detects violations at the precision considered here.
-We therefore evaluate \eqref{eq:dual}, which is a lower bound for every multiplier in exact arithmetic.
+We therefore evaluate \eqref{eq:dual}, with the mass correction \eqref{eq:dualmass} of \cref{app:mass} when the stored input does not have mass one; in exact arithmetic, this dual value is a lower bound for every multiplier.
 
 \begin{table}[htbp]
 \centering\small
@@ -2907,30 +2960,34 @@ Steps & Steps with reported dual $>$ upper bound & Largest excess\\
 \BaselineDualSteps & \BaselineDualExceedances & $\BaselineDualExcess$\\
 \bottomrule
 \end{tabular}
-\caption{Check of the solver-reported dual objectives for the baseline entropic trajectories in \cref{sec:flowdata}. The columns count the baseline steps, count the steps whose solver-reported dual objective, converted to the scale of $H_\tau$, exceeds an interval upper bound on $J_\tau(\nu)$, where $\nu$ is the density returned by the solver normalized to the mass $\avg{\nu^{\rm old}}$, and give the largest difference (reported dual minus upper bound). Since $J_\tau(\nu)\ge H_\tau^*$, a positive difference shows that the reported value is not a lower bound on $H_\tau^*$.}
+\caption{Check of the solver-reported dual objectives for the baseline entropic trajectories in \cref{sec:flowdata}. The columns count the baseline steps, count the steps whose solver-reported dual objective, converted to the scale of $H_\tau$, exceeds an interval upper bound on $J_{\tau,\varsigma}(\nu)$, where $\nu$ is the density returned by the solver normalized to the mass $\varsigma=\avg{\nu^{\rm old}}$ of the stored input (\cref{app:mass}), and give the largest difference (reported dual minus upper bound). Since $J_{\tau,\varsigma}(\nu)\ge J_{\tau,\varsigma}(\nu_\varsigma^*)$, the minimum of \eqref{eq:step} for the stored input, a positive difference shows that the reported value is not a lower bound on this minimum.}
 \label{tab:reporteddual}
 \end{table}
 
 \subsection{Interval validation and its scope}
 A direct subtraction of two floating-point objective values does not certify a gap near machine precision.
-Let $\nu_{\rm cand}$ be the density returned by the solver and $\chi$ a multiplier computed from the solver output (for IPM, from its equality multipliers, \cref{app:records}).
+Let $\nu_{\rm cand}>0$ be the density returned by the solver and $\chi$ a multiplier computed from the solver output (for IPM, from its equality multipliers, \cref{app:records}).
 The validation treats the stored arrays of the prescribed density $\nu^{\rm old}$ and of $\nu_{\rm cand}$, the time increment $\tau$ and the Fourier symbol supplied to the solver as exact data.
 For the certificates of \cref{tab:baseline-validation,tab:flowcontrast} this symbol is the rounded symbol $\widehat L_{\rm round}$ of \cref{tab:operator-rounding}, not the exact symbol $\widehat L(k)=-4\pi^2k^2$; these certificates therefore concern \eqref{eq:step} with $L$ replaced by the operator of symbol $\widehat L_{\rm round}$, and \cref{app:records} gives the symbol of the other entropic certificates.
-In 133-bit interval arithmetic with outward rounding, set $\nu=\avg{\nu^{\rm old}}\,\nu_{\rm cand}/\avg{\nu_{\rm cand}}$, so that $\avg\nu=\avg{\nu^{\rm old}}$ and the momentum \eqref{eq:elimination} is feasible.
-Enclose $J_\tau(\nu)$ and $D_\tau(\chi)$, and let $\eta$ be the upper endpoint of the enclosure of $J_\tau(\nu)-D_\tau(\chi)$.
-By \eqref{eq:gap}, $J_\tau(\nu)-H_\tau^*\le\eta$.
+The proofs of \cref{prop:positive,prop:gap} and of \cref{app:mass} use only three properties of $L$: it is self-adjoint for $\ip\cdot\cdot$, $\ker L=\R\one$, and its range is $\R^M_0$.
+These properties hold for every real symbol that is even in $k$, zero at $k=0$ and nonzero for $k\ne0$, in particular for $\widehat L_{\rm round}$.
+Rounding of the stored input can make its exact mass $\varsigma=\avg{\nu^{\rm old}}$ differ from one.
+In 133-bit interval arithmetic with outward rounding, set $\nu=\varsigma\,\nu_{\rm cand}/\avg{\nu_{\rm cand}}$, so that $\avg\nu=\varsigma$ and the momentum \eqref{eq:elimination} is feasible.
+Enclose the reduced objective $J_{\tau,\varsigma}(\nu)$ and the dual value $D_{\tau,\varsigma}(\chi)$ of \eqref{eq:dualmass} for an input of mass $\varsigma$ (\cref{app:mass}); for $\varsigma=1$, they are $J_\tau(\nu)$ and $D_\tau(\chi)$.
+Let $\eta$ be the upper endpoint of the enclosure of $J_{\tau,\varsigma}(\nu)-D_{\tau,\varsigma}(\chi)$.
+\Cref{app:mass} gives $J_{\tau,\varsigma}(\nu)-J_{\tau,\varsigma}(\nu_\varsigma^*)\le\eta$ and $\normone{\nu-\nu_\varsigma^*}\le\sqrt{2\varsigma\eta}$, where $\nu_\varsigma^*$ is the successor density for the stored input.
 
-If $\avg{\nu^{\rm old}}=1$, \eqref{eq:gap} gives $\normone{\nu-\nu^*}\le\sqrt{2\eta}$.
-\Cref{app:mass} gives the formulas when rounding makes $\avg{\nu^{\rm old}}\ne1$.
+If $\varsigma=1$, then $\nu_\varsigma^*=\nu^*$, and these bounds are those of \eqref{eq:gap}.
 Each certificate concerns one discrete entropic problem and does not include discretization error.
 A bound for the full trajectory also requires a stability argument for the propagation of errors between steps.
 
-To assess the accuracy of individual density entries, we use the pointwise consequence of the discrete $L^1$ bound:
+To assess the accuracy of individual density entries, we use the pointwise consequence of the discrete $L^1$ bound for $\varsigma=1$:
 \begin{equation}\label{eq:pointwise}
  \|\nu-\nu^*\|_\infty
  \le M\normone{\nu-\nu^*}\le M\sqrt{2\eta}.
 \end{equation}
 The factor $M$ follows from the quadrature weight $1/M$.
+For $\varsigma\ne1$, \eqref{eq:pointwise} holds with $\nu^*$ replaced by $\nu_\varsigma^*$ and $\eta$ by $\varsigma\eta$.
 \begin{remark}[Absolute and relative accuracy]
 For example, $M=128$ and $\eta=10^{-16}$, larger than the gap bound $\BaselineIntervalGap$ of \cref{tab:baseline-validation}, give $\|\nu-\nu^*\|_\infty\le1.8\cdot10^{-6}$.
 For an entry $\nu_i^*=1$, this is a relative error of at most $1.8\cdot10^{-6}$.
@@ -4168,7 +4225,7 @@ Primal--dual gap, every accepted step & $\le\BaselineIntervalGap$\\
 Discrete $L^1$ density error, every accepted step & $\le\BaselineDensityError$\\
 \bottomrule
 \end{tabular}
-\caption{Baseline IPM validation for \eqref{eq:flowdata} at $M=128$, over all 48 steps of each of the four trajectories. The contrast is $\max_i\nu_i^0/\min_i\nu_i^0$. The gap bound uses outward-rounded interval arithmetic; the density-error bound follows from \cref{prop:gap}. Each bound concerns the successor density $\nu^*$, the minimizer of \eqref{eq:step} with $\nu^{\rm old}$ equal to the density passed to that step, $\tau=\tau_k$ and the operator $L$; it does not include errors in the passed density.}
+\caption{Baseline IPM validation for \eqref{eq:flowdata} at $M=128$, over all 48 steps of each of the four trajectories. The contrast is $\max_i\nu_i^0/\min_i\nu_i^0$. The gap bound uses outward-rounded interval arithmetic; the density-error bound is the bound $\sqrt{2\varsigma\eta}+|\avg{\nu_{\rm cand}}-\varsigma|$ on $\normone{\nu_{\rm cand}-\nu_\varsigma^*}$ of \cref{app:mass}, with $\varsigma=\avg{\nu^{\rm old}}$. Each bound concerns the successor density $\nu_\varsigma^*$, the minimizer of \eqref{eq:step} with $\nu^{\rm old}$ equal to the density passed to that step, $\tau=\tau_k$ and the operator $L$; it does not include errors in the passed density.}
 \label{tab:baseline-validation}
 \end{table}
 
@@ -4723,7 +4780,7 @@ We therefore compare the primal candidate $\nu$ with the Gibbs density obtained 
  s(\chi)=\chi+\tfrac\tau2(L\chi)^2,\qquad
  \nu_\chi=\frac{\exp s(\chi)}{\avg{\exp s(\chi)}}.
 \end{equation}
-For a maximizer $\chi^*$ of $D_\tau$ in \eqref{eq:dual}, $\nu_{\chi^*}=\nu^*$ (proved in \cref{app:gap} from the first-order conditions).
+For a maximizer $\chi^*$ of $D_\tau$ in \eqref{eq:dual}, $\nu_{\chi^*}=\nu^*$ (\cref{app:gap}).
 At node $i$, the log difference $|\log(\nu_i/(\nu_\chi)_i)|$ is the logarithm of the larger of the ratios $\nu_i/(\nu_\chi)_i$ and $(\nu_\chi)_i/\nu_i$.
 This comparison between $\nu$ and $\nu_\chi$ does not bound either density relative to the exact minimizer without further control of $\chi$.
 The candidates on the refined grids of \cref{tab:dip} and those of \cref{tab:isolatedsurvey,tab:inner,tab:innertime} are accepted by the step-gap test of \cref{alg:jko-robust} (threshold $10^{-14}$); they are not interval-certified.
@@ -4751,6 +4808,7 @@ Per-step optimization certificates concern the supplied old density; they do not
 The absolute-error estimate \eqref{eq:pointwise} certifies a positive minimum of the exact grid minimizer when $\min_i\nu_i>M\sqrt{2\eta}$.
 The bound is $\min_i\nu_i^*\ge\min_i\nu_i-M\sqrt{2\eta}$.
 For $\min_i\nu_i\le M\sqrt{2\eta}$, the relative bound below requires a bound $\varepsilon_s$ on $\|s(\chi)-s(\chi^*)\|_\infty$ for an optimal multiplier $\chi^*$.
+The optimal multipliers are the vectors $\chi^*+c\one$, $c\in\R$ (\cref{app:gap}), and $s(\chi^*+c\one)=s(\chi^*)+c\one$; the bound below holds for each of them.
 If $\|s(\chi)-s(\chi^*)\|_\infty\le\varepsilon_s$, then
 \[
  e^{-2\varepsilon_s}(\nu_\chi)_i\le\nu_i^*\le e^{2\varepsilon_s}(\nu_\chi)_i.
@@ -4760,7 +4818,7 @@ If $\|s(\chi)-s(\chi^*)\|_\infty\le\varepsilon_s$, then
 The computations of \cref{tab:isolatedsurvey,tab:inner} provide no certified bound on $\|s(\chi)-s(\chi^*)\|_\infty$; the relative estimate therefore does not validate their smallest density values.
 
 \section{Numerical conclusions}
-For the uniform geodesic at $b=1$ and odd $M$, \eqref{eq:rate} gives $\spr(T)=\max\{1/2,\cos^2\theta_{\min}\}$; at fixed $\beta$, $\theta_{\min}\to0$ as $M,N\to\infty$, so $\spr(T)\to1$ under grid refinement (\cref{app:spectrum}).
+For the uniform geodesic at $b=1$, \eqref{eq:rate} gives $\spr(T)=\max\{1/2,\cos^2\theta_{\min}\}$; at fixed $\beta$, $\theta_{\min}\to0$ as $M,N\to\infty$, so $\spr(T)\to1$ under grid refinement (\cref{app:spectrum}).
 For nonuniform paths, the local action Hessians \eqref{eq:rankone} vary across cells and couple Fourier modes, so this uniform-path formula does not apply (\cref{sec:dr-choices}).
 \Cref{prop:prox-error} bounds the error of the local proximal output by the scalar residual $|g_\omega(q)|$.
 Interval primal--dual bounds certify the optimization accuracy of the IPM geodesics (\cref{tab:ipmvalidation,tab:positive-cost}) and of the entropic steps of \cref{tab:baseline-validation,tab:common-entropic,tab:flowcontrast}; the other reported gaps are floating-point estimates.
@@ -5147,8 +5205,9 @@ refinement. Atomic reconstructions give the lower bound, while positive
 Fourier averaging and time averaging give recovery without an interior
 density floor. The endpoint prescriptions cover the projections with
 $P_M$ of arbitrary marginals and weakly consistent grid endpoints with a common positive
-lower bound. The theorem gives weak convergence and convergence of
-minimum actions, but no finite-grid discretization-error bound.
+lower bound. The theorem gives convergence of the minimum actions and
+uniform weak convergence in time of subsequences of minimizing paths
+to geodesics, but no finite-grid discretization-error bound.
 
 The joint space--time limit of the modified JKO scheme remains open.
 The following issues require additional arguments.
@@ -5190,10 +5249,13 @@ have different variables and finite-step objectives. In dimension one,
 both converge to the same martingale geodesic cost, with the
 normalizations in \cref{mart:cor:common-limit}. The Eulerian recovery
 sequence preserves the sign and the endpoints by time averaging.
-For the present one-dimensional marginal computations, momentum
+In one dimension, momentum
 variables avoid solving a succession of optimal coupling problems;
 superposition supplies a continuous martingale representation of a
-limiting Eulerian minimizer afterward.
+limiting Eulerian minimizer afterward. The computations of
+Part~\ref{part:numerical} with nonnegative momentum concern the
+periodic problem, which is not a martingale problem
+(\cref{rem:martingale}).
 Numerical methods for the momentum formulation in higher dimensions
 are future work.
 For gradient flows, \cref{mart:thm:positive-potential} proves
@@ -5201,10 +5263,12 @@ convergence of the modified JKO scheme with nonnegative momentum for energies gi
 by one-dimensional potentials with bounded second and third derivatives,
 without a density floor. Its limiting marginals agree with those of the $M_4$
 scheme under the latter's uniform-concavity assumptions and matched
-normalization. For general nonlinear energies, the constrained momentum scheme has
-the existence and weak compactness of
-\cref{jko:prop:positive-compactness}; identification of the limiting
-evolution equation requires an additional argument.
+normalization. For nonlinear energies \eqref{jko:eq:energy} satisfying
+\textup{(E1)--(E2)}, the constrained momentum scheme
+\eqref{jko:eq:positive-scheme} on $\Torus$ has the existence and weak
+compactness of \cref{jko:prop:positive-compactness}; on $\R$, and for
+the identification of the limiting evolution equation, an additional
+argument is required.
 
 \clearpage\part*{Appendices}\addcontentsline{toc}{part}{Appendices}
 \appendix
@@ -5321,10 +5385,10 @@ For a positive stationary point, the momentum and density equations of \eqref{eq
 A constant added to $\chi$ has no effect on the first equation.
 Eliminate $\nu$ and $\chi$ by defining, where $\nu^{\rm old}+\tau Lw>0$,
 \[
- F(w,\tau)=w+(\nu^{\rm old}+\tau Lw)L\!\left[
+ \mathcal F(w,\tau)=w+(\nu^{\rm old}+\tau Lw)L\!\left[
  \log(\nu^{\rm old}+\tau Lw)-\frac\tau2\left(\frac{w}{\nu^{\rm old}+\tau Lw}\right)^2\right].
 \]
-At $\tau=0$, $F(w,0)=w+\nu^{\rm old}L\log\nu^{\rm old}$ and $D_wF(w,0)=I$.
+At $\tau=0$, $\mathcal F(w,0)=w+\nu^{\rm old}L\log\nu^{\rm old}$ and $D_w\mathcal F(w,0)=I$.
 The implicit function theorem therefore gives a smooth branch
 $w(\tau)=-\nu^{\rm old}L\log\nu^{\rm old}+O(\tau)$ with $\nu^{\rm old}+\tau Lw(\tau)>0$ for sufficiently small $\tau$.
 The pair $(\nu^*_\tau,\tau w(\tau))$ with $\nu^*_\tau=\nu^{\rm old}+\tau Lw(\tau)$ satisfies the stationarity conditions, which are sufficient for optimality because \eqref{eq:step} is convex.
@@ -5394,7 +5458,7 @@ For $q>0$, differentiation with respect to $q$ gives
              -\frac{b\,v_{\rm in}^2}{2(q+b)^2}.
 \]
 The density output is the root $g(q)=0$, and the scaled momentum is $v=q\,v_{\rm in}/(q+b)$.
-\Cref{alg:jko-prox} solves $g(q)=0$ in $s=\log q$ with a bracketed Newton iteration.
+\Cref{alg:jko-prox} solves $g(q)=0$ for the unknown $\log q$ with a bracketed Newton iteration.
 The derivative of $g$ satisfies
 \[
  g'(q)=1+\frac{\omega}{q}+\frac{b\,v_{\rm in}^2}{(q+b)^3}>0.
@@ -5433,7 +5497,7 @@ For the positive candidate above,
  \|(q,v)-(q_*,v_*)\|_2\le |g_\omega(q)|.
 \]
 For a DR iteration with exact affine projection, let $\varepsilon_\ell$ bound the Euclidean norm of all local scalar residuals at iteration $\ell$; evaluate the nodal-density update $\nu_{\rm in}\mapsto\max(\nu_{\rm in},0)$ and the zero branch of \eqref{eq:prox} exactly.
-If $\sum_{\ell=0}^\infty\varepsilon_\ell<\infty$, the auxiliary iterates $z^\ell$ converge to a DR fixed point $z_*$, and the proximal outputs $x^\ell$ converge to $x_*=\prox_{\gamma J}(z_*)$, a minimizer of $J$ over $\mathcal S_\beta$ under the assumptions of \cref{prop:drglobal}.
+If $\sum_{\ell=0}^\infty\varepsilon_\ell<\infty$, the auxiliary iterates $z^\ell$ converge to a DR fixed point $z_*$, and the proximal outputs $x^\ell$ and the projected outputs $y^\ell=P_{\mathcal S_\beta}(2x^\ell-z^\ell)$ converge to $x_*=\prox_{\gamma J}(z_*)$, a minimizer of $J$ over $\mathcal S_\beta$ under the assumptions of \cref{prop:drglobal}.
 \end{proposition}
 \begin{proof}
 The local objective is 1-strongly convex because of its squared-distance term.
@@ -5459,6 +5523,7 @@ The distances to each fixed point converge, and the squared update residuals are
 In finite dimension, a cluster point exists; continuity of $\mathcal D$ makes it a fixed point.
 Convergence of the distances to this cluster point gives convergence of the full sequence.
 Continuity of the exact proximal map and $\delta x^\ell\to0$ give convergence of the proximal outputs.
+At the fixed point, $P_{\mathcal S_\beta}(2x_*-z_*)=x_*$, so continuity of $P_{\mathcal S_\beta}$ gives $y^\ell\to x_*$.
 \end{proof}
 
 For $n_{\rm b}$ scalar blocks and constants $\varepsilon_0>0$, $\alpha>0$, the tolerance $|g_{\omega,i}|\le\varepsilon_0(\ell+1)^{-1-\alpha}/\sqrt{n_{\rm b}}$ gives $\varepsilon_\ell=\varepsilon_0(\ell+1)^{-1-\alpha}$ and $\sum_\ell\varepsilon_\ell<\infty$, a sufficient schedule in exact arithmetic.
@@ -5580,14 +5645,9 @@ Thus
  \delta z^{\ell+1}=T\,\delta z^\ell+o(\|\delta z^\ell\|_2).
 \]
 To cover the case where $T$ has eigenvalue one, let $T_\infty$ be the orthogonal projector onto $\ker(I-T)=\{\delta x:T\delta x=\delta x\}$.
-We decompose the error as
-\[
- \delta z^\ell=\underbrace{T_\infty\delta z^\ell}_{\text{unchanged by }T}
-       +\underbrace{(I-T_\infty)\delta z^\ell}_{\text{orthogonal component}}.
-\]
-\Cref{prop:lfp} bounds only the component $(I-T_\infty)\delta z^\ell$.
-It gives no rate for $T_\infty\delta z^\ell$, which can change through the nonlinear remainder.
-Both components tend to zero by global convergence.
+\Cref{prop:lfp} gives a geometric rate only when $T_\infty=0$, that is, when $T$ has no fixed direction.
+For $T_\infty\ne0$, the linearization gives no proved rate here, because the remainder $o(\|\delta z^\ell\|_2)$ need not be small compared with $\|(I-T_\infty)\delta z^\ell\|_2$.
+In both cases, $\delta z^\ell\to0$ by \cref{prop:drglobal}.
 
 \Needspace{16\baselineskip}
 \begin{proposition}[Local convergence estimate for both problems]\label{prop:lfp}
@@ -5613,10 +5673,6 @@ There exists an iteration $\ell_0$ such that, for every $\ell\ge\ell_0$,
 \]
 for all entries of the respective arrays.
 Moreover, $\lim_{n\to\infty}T^n=T_\infty$ and $\spr(T-T_\infty)<1$.
-For every $\spr(T-T_\infty)<c<1$,
-\[
- \|(I-T_\infty)(z^\ell-z_*)\|_2=O(c^\ell).
-\]
 If $T_\infty=0$, then for every $\spr(T)<c<1$ there exist a constant $C_{\rm loc}>0$ and an iteration $\ell_{\rm loc}$ such that, for all $\ell\ge\ell_{\rm loc}$,
 \[
  \begin{aligned}
@@ -5636,8 +5692,15 @@ Under the hypotheses of \cref{prop:lfp}, $T_\infty=0$ if and only if
 \end{equation}
 because $\ker(I-T)=\mathcal S_\beta^0\cap\ker\mathcal H$ (paragraph on the directions unchanged by the linearized DR map below) and $\mathcal H=\gamma\nabla^2J(x_*)$ is positive semidefinite.
 Under \eqref{eq:constrained-hessian}, \cref{prop:lfp} gives, for every $\spr(T)<c<1$, the bounds $\|z^\ell-z_*\|_2,\|x^\ell-x_*\|_2,\|y^\ell-x_*\|_2\le C_{\rm loc}c^\ell$ for $\ell\ge\ell_{\rm loc}$.
-We do not know whether positivity of all densities and midpoint weights implies \eqref{eq:constrained-hessian}.
-For such paths, \cref{app:geocontrast} shows that \eqref{eq:constrained-hessian} is equivalent to $\mu_s>0$.
+For a positive geodesic, \eqref{eq:constrained-hessian} holds if and only if \eqref{eq:geodesic} has a unique minimizing density path.
+Indeed, $\nabla^2J(x_*)$ is positive semidefinite, so \eqref{eq:constrained-hessian} fails exactly when some $\delta x\in\mathcal S_\beta^0\setminus\{0\}$ satisfies $\nabla^2J(x_*)\delta x=0$.
+In each action pair this means $(\delta q,\delta v)=\delta q\,(1,s)$ with $s=v_*/q_*$, so that $(q_*,v_*)+t(\delta q,\delta v)=(1+t\,\delta q/q_*)(q_*,v_*)$.
+For $|t|$ small, $x_*+t\delta x$ therefore lies in $\mathcal S_\beta$, has positive densities and midpoint weights, and, by the homogeneity $a(\lambda q,\lambda v)=\lambda\,a(q,v)$, satisfies $J(x_*+t\delta x)=J(x_*)+t\,c_J$ for a constant $c_J$.
+Since $x_*$ is a minimizer, $c_J=0$, and every such $x_*+t\delta x$ is a minimizer.
+Its density path differs from that of $x_*$ for $t\ne0$: if $\delta\nu=0$, the midpoint equations and the fixed endpoints give $\delta q=0$, hence $\delta v=0$ and $\delta x=0$.
+Conversely, under \eqref{eq:constrained-hessian}, $J$ is twice differentiable near $x_*$, so $x_*$ is a strict local minimizer of $J$ on $\mathcal S_\beta$; by convexity of $J$, it is the unique minimizer.
+Uniqueness of the minimizing density path is not proved (remark after \cref{prop:geodesic-existence}), so it is open whether positivity of all densities and midpoint weights implies \eqref{eq:constrained-hessian}.
+For positive geodesics, \cref{app:geocontrast} shows that \eqref{eq:constrained-hessian} is equivalent to $\mu_s>0$.
 For an entropic step, the objective Hessian is positive definite and always gives $T_\infty=0$.
 
 Two hypotheses of \cref{prop:lfp} are not verified for the computations.
@@ -5748,7 +5811,8 @@ The reference \cite{LFP17} treats $\min_xJ(x)+G(x)$; here $G=\iota_{\mathcal S_\
 At each point of $\mathcal S_\beta$, $\partial G=(\mathcal S_\beta^0)^\perp$.
 A linear space is equal to its relative interior, so the fixed-point relation $x_*-z_*\in(\mathcal S_\beta^0)^\perp$ gives the required non-degeneracy condition for $G$.
 The linearizations of $\prox_{\gamma J}$ and $\prox_{\gamma G}=P_{\mathcal S_\beta}$ at the fixed point are $R$ and $P$.
-Equation (5.4) of \cite{LFP17} gives $T$ in \eqref{eq:T}; Lemma 5.4 and Theorem 5.6(i) of that reference give $T_\infty$ and the projected error bound in \cref{prop:lfp}.
+Equation (5.4) of \cite{LFP17} gives $T$ in \eqref{eq:T}, and Lemma 5.4(i) of that reference gives $\lim_{n\to\infty}T^n=T_\infty$ and $\spr(T-T_\infty)<1$.
+When $T_\infty=0$, Theorem 5.6(i) of that reference gives the geometric bound for $\|z^\ell-z_*\|_2$ in \cref{prop:lfp}.
 The parameter-error term in Theorem 5.6(i) of \cite{LFP17} is zero here because the DR map is the same at every iteration: the scaled objective, the proximal parameter, and the update rule are fixed.
 The proximal map, its reflection, and the affine projection do not increase distances.
 Since $x_*=\prox_{\gamma J}(z_*)=P_{\mathcal S_\beta}(2x_*-z_*)$, this gives
@@ -5768,13 +5832,13 @@ Since $R$ is symmetric with spectrum in $[0,1]$,
 To verify the identity, first suppose $T\delta x=\delta x$.
 Equation \eqref{eq:T} gives $P(2R-I)\delta x=R\delta x$, so $R\delta x$ belongs to $\mathcal S_\beta^0$.
 Hence $PR\delta x=R\delta x$, and $P(2R-I)\delta x=R\delta x$ becomes $2R\delta x-P\delta x=R\delta x$, that is, $P\delta x=R\delta x$.
-Let $R=\sum_r r\,\Pi_r$ be the spectral decomposition of $R$, with eigenvalues $r\in[0,1]$ and orthogonal spectral projectors $\Pi_r$.
+Since $R$ is symmetric with spectrum in $[0,1]$, the matrix $R(I-R)$ is symmetric positive semidefinite.
 Consequently,
 \[
- \sum_r r(1-r)\|\Pi_r\delta x\|_2^2
- =\langle R\delta x,(I-R)\delta x\rangle=\langle P\delta x,\delta x-P\delta x\rangle=0.
+ \langle\delta x,R(I-R)\delta x\rangle
+ =\langle R\delta x,(I-R)\delta x\rangle=\langle P\delta x,\delta x-P\delta x\rangle=0,
 \]
-Every term is nonnegative, so $\Pi_r\delta x=0$ for $r\notin\{0,1\}$.
+so $R(I-R)\delta x=0$, that is, $\delta x\in\ker R\oplus\ker(I-R)$.
 The eigenvalue-one component is $R\delta x=P\delta x\in\mathcal S_\beta^0$; the eigenvalue-zero component is $\delta x-P\delta x\in(\mathcal S_\beta^0)^\perp$.
 Conversely, substitution of either type of component in \eqref{eq:T} gives $T\delta x=\delta x$.
 For a positive geodesic, $R=(I+\mathcal H)^{-1}$ is invertible, so
@@ -5862,7 +5926,7 @@ At zero midpoint weights the Hessian formula is unavailable, so the local DR ana
 
 \subsection{Parameter balance for the entropic model}\label{app:entropicbalance}
 Fix $\nu_i^{\rm old}>0$ and $\omega>0$.
-In the model of \cref{sec:drflow}, the model Jacobian $R_{\rm model}$ has the two diagonal entries $r_i=\nu_i^{\rm old}/(\nu_i^{\rm old}+\omega)$ at each node.
+In the model of \cref{sec:drflow}, the model Jacobian $R_{\rm model}$ has the two diagonal entries $\varrho_i=\nu_i^{\rm old}/(\nu_i^{\rm old}+\omega)$ at each node.
 Write $\nu_{\min}$ and $\nu_{\max}$ for the extrema of $\nu^{\rm old}$ and $C=\nu_{\max}/\nu_{\min}$, as in \cref{sec:drflow}.
 Let $P$ be any Euclidean orthogonal projector and set
 \[
@@ -5875,15 +5939,15 @@ The triangle inequality gives
  \begin{aligned}
  \|T_{\rm model}\|_2
  &\le\tfrac12\bigl(1+\|2R_{\rm model}-I\|_2\bigr)\\
- &=\max_i\max\{r_i,1-r_i\}\\
+ &=\max_i\max\{\varrho_i,1-\varrho_i\}\\
  &=\max\left\{\frac{\nu_{\max}}{\nu_{\max}+\omega},
               \frac{\omega}{\nu_{\min}+\omega}\right\}.
  \end{aligned}
 \]
 This proves the bound without assuming that $P$ and $R_{\rm model}$ commute.
 In the entropic problem, $P$ is diagonal by spatial Fourier blocks because $L$ has constant coefficients.
-Multiplication by a spatially varying $r_i$ becomes convolution in Fourier coordinates, so $R_{\rm model}$ can mix frequencies even though $P$ does not.
-The norm bound uses only the extrema of $r_i$ and discards this spatial information.
+Multiplication by a spatially varying $\varrho_i$ becomes convolution in Fourier coordinates, so $R_{\rm model}$ can mix frequencies even though $P$ does not.
+The norm bound uses only the extrema of $\varrho_i$ and discards this spatial information.
 Its two terms are respectively decreasing and increasing functions of $\omega$.
 Their unique intersection satisfies
 \[
@@ -5937,7 +6001,7 @@ Construct orthonormal bases $\Xi_1,\Xi_0$ for $\ker(I-R),\ker R$ from the local 
 The null spaces of $(I-P)\Xi_1$ and $P\Xi_0$ determine the intersections.
 Singular-value thresholds are varied as specified in \cref{tab:spectralchecks}; a dimension that changes with the threshold would be marked unresolved.
 Let the columns of $\Xi_{\rm fix}$ be an orthonormal basis of $\ker(I-T)$ and the columns of $\Xi_\perp$ an orthonormal basis of its orthogonal complement.
-We report $\spr_{\rm an}=\spr(\Xi_\perp^\top T\Xi_\perp)$.
+We report $\spr_{\rm an}=\spr(\Xi_\perp^\top T\Xi_\perp)$, the spectral radius of the linearized map $T$ on the orthogonal complement of its fixed directions; it equals $\spr(T-T_\infty)$ and is not a proved rate for the nonlinear iteration.
 No fixed direction is detected in these four tests.
 
 For the observed decay, let $r_\ell$ be the DR residual of \cref{sec:geodata}.
@@ -5983,7 +6047,7 @@ Adjoints in this appendix use the Euclidean Hermitian inner product.
 
 The specified endpoint terms are
 \[
- d^j=-\widehat\nu_k^0\,\ind_{\{j=0\}}
+ d_\partial^j=-\widehat\nu_k^0\,\ind_{\{j=0\}}
           +\widehat\nu_k^N\,\ind_{\{j=N-1\}},\qquad
  q_\partial^j=\tfrac12\widehat\nu_k^0\,\ind_{\{j=0\}}
           +\tfrac12\widehat\nu_k^N\,\ind_{\{j=N-1\}}.
@@ -5993,14 +6057,14 @@ The indicator $\ind_{\{j=j_0\}}$ is one if $j=j_0$ and zero if $j\ne j_0$.
 Let $(\widehat\nu_{\rm in},\widehat m_{\rm in},\widehat q_{\rm in})$ be the three Fourier blocks of the projection input.
 For $k\ne0$, feasibility gives
 \begin{equation}\label{eq:projection-recovery}
- \widehat m=\widehat L(k)^{-1}(D\boldsymbol\nu_k+d),\qquad
+ \widehat m=\widehat L(k)^{-1}(D\boldsymbol\nu_k+d_\partial),\qquad
  \widehat q=B\boldsymbol\nu_k+q_\partial.
 \end{equation}
 
 By Parseval's identity, the projection minimizes this quadratic function of $\boldsymbol\nu_k$:
 \[
  \frac12\|\boldsymbol\nu_k-\widehat\nu_{\rm in}\|_2^2
- +\frac\beta2\|\widehat L(k)^{-1}(D\boldsymbol\nu_k+d)-\widehat m_{\rm in}\|_2^2
+ +\frac\beta2\|\widehat L(k)^{-1}(D\boldsymbol\nu_k+d_\partial)-\widehat m_{\rm in}\|_2^2
  +\frac12\|B\boldsymbol\nu_k+q_\partial-\widehat q_{\rm in}\|_2^2.
 \]
 Since $\overline{\widehat L(k)}^{\,-1}=\widehat L(k)/|\widehat L(k)|^2$, setting the gradient of this function to zero gives the first-order condition for $\boldsymbol\nu_k$:
@@ -6008,7 +6072,7 @@ Since $\overline{\widehat L(k)}^{\,-1}=\widehat L(k)/|\widehat L(k)|^2$, setting
  \begin{aligned}
  \left(I+\frac\beta{|\widehat L(k)|^2}D^*D+B^*B\right)\boldsymbol\nu_k
  =\widehat\nu_{\rm in}
- +\frac\beta{|\widehat L(k)|^2}D^*(\widehat L(k)\widehat m_{\rm in}-d)
+ +\frac\beta{|\widehat L(k)|^2}D^*(\widehat L(k)\widehat m_{\rm in}-d_\partial)
  +B^*(\widehat q_{\rm in}-q_\partial).
  \end{aligned}
 \]
@@ -6053,7 +6117,9 @@ Let $\theta_{k,n}$ be the angle between $\delta x_{k,n}$ and the subspace $\delt
  {\|\delta\nu\|_2^2+\|\delta v\|_2^2+\|\delta q\|_2^2}
  =\sigma_{k,n}^2,\qquad(\delta\nu,\delta v,\delta q)=\delta x_{k,n}.
 \]
-Assume $M$ is odd, so that $\mathcal I_M=\{-K,\ldots,K\}$ with $K=(M-1)/2$ contains no unpaired Nyquist index.
+Let $K=\lfloor M/2\rfloor$, the largest value of $|k|$ for $k\in\mathcal I_M$.
+The calculation below treats each index $k\in\mathcal I_M$ separately, so it does not require $\mathcal I_M$ to be symmetric.
+For even $M$, the unpaired index $k=-M/2$ corresponds to the real eigenvector $((-1)^i)_{0\le i<M}$ of $L$, with eigenvalue $\widehat L(-M/2)=-\pi^2M^2$.
 The conservation and midpoint equations give
 \begin{equation}\label{eq:sigma}
  t_{k,n}=\frac{\beta d_n}{|\widehat L(k)|^2},\qquad
@@ -6065,8 +6131,8 @@ Since $\sigma_{k,n}^2=1/\bigl(1+(2-d_n/4)/t_{k,n}\bigr)$ increases with $t_{k,n}
 Thus the smallest angle in \cref{sec:dr-uniform} is $\theta_{\min}=\theta_{K,1}$.
 
 \begin{proposition}[Convergence factor for the uniform path]\label{prop:constant}
-Take uniform endpoints $\nu^0=\nu^N=\one$, odd $M\ge3$, $N\ge2$, and fixed $\beta,b>0$.
-Use $K=(M-1)/2$ and $\sigma_{k,n}$ from \eqref{eq:sigma}.
+Take uniform endpoints $\nu^0=\nu^N=\one$, $M\ge3$, $N\ge2$, and fixed $\beta,b>0$.
+Use $K=\lfloor M/2\rfloor$ and $\sigma_{k,n}$ from \eqref{eq:sigma}.
 At the uniform path, the spectral radius of $T$ is given by \eqref{eq:rate} when $b=1$.
 For each $b>0$,
 \[
@@ -6767,6 +6833,10 @@ The condition $\avg{\nu^*}=1$ gives
 $\lambda=\log\avg{\exp s(\chi^*)}$.
 Thus $\nu_{\chi^*}=\nu^*$, and the two terms in the square-completion identity vanish at the minimizer.
 This proves attainment and equality of the primal and dual values.
+For any maximizer $\tilde\chi$ of $D_\tau$, the square-completion identity at $(\nu^*,m^*)$ gives $\KL_M(\nu^*\mid\nu_{\tilde\chi})=0$ and $m^*=-\tau\nu^*L\tilde\chi$.
+The equality case of the Gibbs inequality gives $\nu_{\tilde\chi}=\nu^*$.
+Since $m^*=-\tau\nu^*L\chi^*$ and $\nu^*>0$, also $L\tilde\chi=L\chi^*$, so $\tilde\chi-\chi^*\in\ker L=\R\one$.
+Hence the maximizers of $D_\tau$ are the vectors $\chi^*+c\one$, $c\in\R$, and each of them gives the Gibbs density $\nu^*$.
 
 Apply the square-completion identity with $\chi=\chi^*$.
 Since $D_\tau(\chi^*)=H_\tau^*$ and $\nu_{\chi^*}=\nu^*$, every feasible finite-action pair $(\nu,m)$ satisfies
@@ -6898,7 +6968,7 @@ The constraint defects $\delta_{\rm mass}$ and $\delta_{\rm cons}$ of the raw IP
 
 
 \subsection{Rounded input mass}\label{app:mass}
-Suppose the exact quadrature mass of the supplied input is $\varsigma=\avg{\nu^{\rm old}}>0$.
+Suppose the supplied input $\nu^{\rm old}>0$ has the exact quadrature mass $\varsigma=\avg{\nu^{\rm old}}$.
 Every feasible density of \eqref{eq:step} has mass $\varsigma$, because $\avg{Lm}=0$.
 Because $\nu^{\rm old}$ is stored in binary64 arithmetic, its exact quadrature mass $\varsigma$ can differ from one by rounding error.
 To obtain a dual lower bound for the supplied input, the minimization over densities must use mass $\varsigma$.
@@ -6915,12 +6985,15 @@ Then
 \]
 Since $\min_{\mu\in\mathcal P_M}\{\avg{\mu\log\mu}-\ip{s(\chi)}\mu\}=-\log\avg{e^{s(\chi)}}$, minimization over $\mu$ gives \eqref{eq:dualmass}, which equals \eqref{eq:dual} for $\varsigma=1$.
 
-Let $(\nu_\varsigma^*,m_\varsigma^*)$ minimize $H_\tau$ subject to $Lm=\nu-\nu^{\rm old}$ for the supplied input.
+For $\avg\mu=1$, $H_\tau(\varsigma\mu,\varsigma m)=\varsigma H_\tau(\mu,m)+1-\varsigma+\varsigma\log\varsigma$, and $L(\varsigma m)=\varsigma\mu-\nu^{\rm old}$ if and only if $Lm=\mu-\nu^{\rm old}/\varsigma$.
+Thus minimizing $H_\tau$ subject to $Lm=\nu-\nu^{\rm old}$ is \eqref{eq:step} for the input $\nu^{\rm old}/\varsigma\in\mathcal P_M^+$, with the density and the momentum multiplied by $\varsigma$, and the objective multiplied by $\varsigma$ and increased by $1-\varsigma+\varsigma\log\varsigma$.
+By \cref{prop:positive}, this problem has a unique minimizer $(\nu_\varsigma^*,m_\varsigma^*)$, and $\nu_\varsigma^*>0$.
 For $\nu\ge0$ with $\avg\nu=\varsigma$, let $J_{\tau,\varsigma}(\nu)=\inf\{H_\tau(\nu,m):Lm=\nu-\nu^{\rm old}\}$ be the reduced objective.
 For a positive candidate $\nu_{\rm cand}$, use $\nu=\varsigma\nu_{\rm cand}/\avg{\nu_{\rm cand}}$.
 Compute its momentum by \eqref{eq:elimination}.
 Suppose interval arithmetic gives $J_{\tau,\varsigma}(\nu)-D_{\tau,\varsigma}(\chi)\le\eta$.
-The identity of \cref{app:gap}, written with $\nu=\varsigma\mu$, gives $D_{\tau,\varsigma}(\chi)\le J_{\tau,\varsigma}(\nu_\varsigma^*)$ and $J_{\tau,\varsigma}(\nu)-J_{\tau,\varsigma}(\nu_\varsigma^*)\ge\varsigma\,\KL_M(\nu/\varsigma\mid\nu_\varsigma^*/\varsigma)$.
+By \eqref{eq:dualmass}, $D_{\tau,\varsigma}(\chi)=\varsigma\bigl[\ip\chi{\nu^{\rm old}/\varsigma}-\log\avg{e^{s(\chi)}}\bigr]+1-\varsigma+\varsigma\log\varsigma$, where the bracket is \eqref{eq:dual} for the input $\nu^{\rm old}/\varsigma$.
+The bounds of \cref{app:gap} for this input therefore give $D_{\tau,\varsigma}(\chi)\le J_{\tau,\varsigma}(\nu_\varsigma^*)$ and $J_{\tau,\varsigma}(\nu)-J_{\tau,\varsigma}(\nu_\varsigma^*)\ge\varsigma\,\KL_M(\nu/\varsigma\mid\nu_\varsigma^*/\varsigma)$.
 \Cref{app:pinsker} then gives
 \[
  \normone{\nu-\nu_\varsigma^*}\le\sqrt{2\varsigma\eta}.
@@ -6933,6 +7006,7 @@ The triangle inequality gives
  \le\sqrt{2\varsigma\eta}+|\avg{\nu_{\rm cand}}-\varsigma|.
 \]
 If $\varsigma\ne1$, a candidate of mass one is infeasible for $\nu^{\rm old}$ without the mass correction.
+Moreover, $D_\tau(\chi+c\one)=D_\tau(\chi)+c(\varsigma-1)$ is then unbounded above in $c\in\R$, so $D_\tau(\chi)>J_{\tau,\varsigma}(\nu_\varsigma^*)$ for some $\chi$, whereas $D_{\tau,\varsigma}(\chi+c\one)=D_{\tau,\varsigma}(\chi)$.
 For a fixed $\chi$,
 \[
  D_{\tau,\varsigma}(\chi)-D_\tau(\chi)
@@ -6946,7 +7020,7 @@ The correction therefore matters whenever $\eta$ is not large compared with $|\v
 \begin{lemma}[Vanishing density at separated sign transitions]\label{lem:vacuumcriterion}
 For each spatial grid size $M$, consider a density profile $q_M$, a momentum rate $w_M$, and nodes $x_M^+,x_M^-$ with $q_M(x_M^+),q_M(x_M^-)>0$.
 Set $\kappa_M=w_M/q_M$ at these nodes.
-Assume $x_M^+,x_M^-\to x_0$ and that constants $c_\kappa,A_w>0$ and $0<\alpha_w\le1$, independent of $M$, satisfy
+Assume $x_M^+,x_M^-\to x_0$ and that constants $c_\kappa,A_w,\alpha_w>0$, independent of $M$, satisfy
 \begin{equation}\label{eq:vacuumcriterionhyp}
  \kappa_M(x_M^+)\ge c_\kappa,\qquad
  \kappa_M(x_M^-)\le-c_\kappa,\qquad
@@ -6997,10 +7071,11 @@ Integration along a shortest periodic arc and the Cauchy--Schwarz inequality giv
 \]
 This supplies
 $A_w=1/(\sqrt3 h)$ and $\alpha_w=1/2$, uniformly in $M$.
-For adjacent nodes, \cref{lem:vacuumcriterion} consequently bounds their density sum by
+The inequality of \cref{lem:vacuumcriterion} follows at each $M$ from \eqref{eq:vacuumcriterionhyp} at that $M$, also with constants that depend on $M$.
+For adjacent nodes, it consequently bounds their density sum by
 $1/(c_\kappa\sqrt{3M}\,h)$ whenever the sign separation holds.
 At fixed $M$, the bound $1/(c_\kappa\sqrt{3M}\,h)$ tends to infinity as $h\to0$.
-Under simultaneous refinement with persistent sign separation, it tends to zero if and only if $h\sqrt M\to\infty$.
+Under simultaneous refinement with persistent sign separation, $A_w=1/(\sqrt3h)$ depends on $M$ through $h$, and the bound tends to zero if and only if $h\sqrt M\to\infty$.
 A momentum estimate uniform in $h$ would remove this requirement.
 Identifying a zero of a continuous geodesic still requires convergence of the density profiles at the selected times.
 
@@ -7032,11 +7107,11 @@ Thus the minimum is attained at $c=-\min_i(m_\perp^j)_i$, proving \eqref{eq:posi
 A positive linear interpolation supplies finite action and proves feasibility for any positive endpoints.
 With $c=-\min_i(m_\perp^j)_i$, the entry of the least-action nonnegative momentum at an index attaining $\min_i(m_\perp^j)_i$ is zero, so every cell has a zero entry.
 
-For $s\in\R$, write $s_-=\max\{-s,0\}$.
+For $\mathsf s\in\R$, write $\mathsf s_-=\max\{-\mathsf s,0\}$.
 For $q>0$, minimization over nonnegative momentum gives
 \[
- \inf_{m\ge0}\left\{\frac{m^2}{2hq}+s m\right\}
- =-\frac{hq}{2}(s_-)^2.
+ \inf_{m\ge0}\left\{\frac{m^2}{2hq}+\mathsf s m\right\}
+ =-\frac{hq}{2}(\mathsf s_-)^2.
 \]
 The identity also holds for the closed action at $q=0$.
 Consequently, define $D_G^+(\chi)$ by replacing each $(L\chi^j)^2$ in \eqref{eq:geodual} and in $\Theta^j$ by $((L\chi^j)_-)^2$.
@@ -7087,7 +7162,7 @@ Hence
 Both sides of the DLSS equation have the same factor $\rho^0_{\min}\ell_\delta^{-4}$.
 After division, $\mathsf u$ satisfies the same equation in $(\mathsf t,\mathsf y)$.
 Multiplying a positive smooth solution $\rho$ by a constant $c>0$ therefore gives another solution of \eqref{eq:dlss}, with initial value $c\rho^0$.
-This homogeneity justifies normalizing the initial profile to unit mass before the solve and multiplying the computed densities by the initial mass afterwards (\cref{sec:inner}).
+The computed densities come from the entropic step \eqref{eq:step}, which has the same homogeneity in the mass (\cref{sec:inner}); this discrete property justifies normalizing the initial profile to unit mass before the solve and multiplying the computed densities by the initial mass afterwards.
 
 For \eqref{eq:isolated}, $\rho^0_{\min}=\delta/Z$ and $\ell_\delta^{2r}=\delta$.
 Thus
@@ -7897,51 +7972,49 @@ formula; for lower semicontinuity and disintegration, see
 \cite[Sections~5.3--5.4]{AGS}. We omit the standard proof.
 
 \begin{lemma}[Perspective action]\label{geo:lem:space-time-action}
-Let \(Q\) be a compact metric space, \(R\) a finite positive Borel measure and \(\mathsf W\) a finite signed Borel measure on \(Q\), and define \(\Ac(R,\mathsf W)\) on \(Q\) by \eqref{geo:eq:space-time-action}.
-Then
+Let \(Q\) be a Polish space, \(R\) a finite positive Borel measure and \(\mathsf W\) a finite signed Borel measure on \(Q\), and define \(\Ac(R,\mathsf W)\) on \(Q\) by \eqref{geo:eq:space-time-action}.
+Let \(C_b(Q)\) be the space of bounded continuous functions on \(Q\). Then
 \begin{equation}\label{geo:eq:space-time-duality}
   \Ac(R,\mathsf W)
   =
-  \sup_{\varphi\in C(Q)}
+  \sup_{\varphi\in C_b(Q)}
   \left\{
     \int_Q \varphi\,\dd \mathsf W-\frac12\int_Q \varphi^2\,\dd R
   \right\}.
 \end{equation}
 Consequently \(\Ac\) is jointly convex and weakly lower
-semicontinuous.  If \(R=\dd t\otimes\mu_t\) and
-\(\Ac(R,\mathsf W)<\infty\), then
+semicontinuous.  Let \(Q=[0,1]\times\T\) or \(Q=[0,1]\times\R\), and
+let \(R=\dd t\otimes\mu_t\). If \(\Ac(R,\mathsf W)<\infty\), then
 \[
   \mathsf W=\dd t\otimes m_t,
   \qquad
   \Ac(R,\mathsf W)=\int_0^1\Ac(\mu_t,m_t)\,\dd t
 \]
-for a weakly measurable family \(m_t\ll\mu_t\).
+for a weakly measurable family \(m_t\ll\mu_t\). Conversely, if
+\(\mathsf W=\dd t\otimes m_t\) for a weakly measurable family \(m_t\),
+then \(\Ac(R,\mathsf W)=\int_0^1\Ac(\mu_t,m_t)\,\dd t\), also when one
+side is infinite.
 \end{lemma}
 
-For \(Q=\T\), use the action \(\Ac\) of
-\eqref{geo:eq:action-density}. Let \(\gamma>0\), let \((\Omega,\vartheta)\) be a
-finite positive measure space, and let \(\omega\mapsto(\mu_\omega,m_\omega)\)
-be weakly measurable, with \(\mu_\omega\ge0\) and \(\int(\mu_\omega(\T)+|m_\omega|(\T))\,\dd\vartheta(\omega)<\infty\).  Then
+For \(Q=\T\) or \(Q=\R\), use the action \(\Ac\) of
+\eqref{geo:eq:action-density} on \(Q\). Let \(\gamma>0\), let \((\Omega,\vartheta)\) be a
+finite positive measure space, and let \(\upsilon\mapsto(\mu_\upsilon,m_\upsilon)\)
+be weakly measurable, with \(\mu_\upsilon\ge0\) and \(\int(\mu_\upsilon(Q)+|m_\upsilon|(Q))\,\dd\vartheta(\upsilon)<\infty\).  Then
 \begin{align}
   \Ac(\gamma\mu,m)&=\gamma^{-1}\Ac(\mu,m),
   &
   \Ac(\mu,\gamma m)&=\gamma^2\Ac(\mu,m),
   \label{geo:eq:action-homogeneity}\\
-  \mu_1\le\mu_2
-  &\quad\Longrightarrow\quad
-  \Ac(\mu_2,m)\le\Ac(\mu_1,m),
-  \label{geo:eq:action-monotonicity}\\
-  \Ac\left(\int\mu_\omega\,\dd\vartheta,
-           \int m_\omega\,\dd\vartheta\right)
+  \Ac\left(\int\mu_\upsilon\,\dd\vartheta,
+           \int m_\upsilon\,\dd\vartheta\right)
   &\le
-  \int\Ac(\mu_\omega,m_\omega)\,\dd\vartheta .
+  \int\Ac(\mu_\upsilon,m_\upsilon)\,\dd\vartheta .
   \label{geo:eq:action-mixture}
 \end{align}
-These properties follow from \eqref{geo:eq:space-time-duality} with
-\(Q=\T\): the substitutions \(\varphi\mapsto\varphi/\gamma\) and
-\(\varphi\mapsto \gamma\varphi\) give \eqref{geo:eq:action-homogeneity};
-\(\int\varphi^2\,\dd\mu_1\le\int\varphi^2\,\dd\mu_2\) gives
-\eqref{geo:eq:action-monotonicity}; and the supremum of an integral is at most
+These properties follow from \eqref{geo:eq:space-time-duality} on
+\(Q\): the substitutions \(\varphi\mapsto\varphi/\gamma\) and
+\(\varphi\mapsto \gamma\varphi\) give \eqref{geo:eq:action-homogeneity},
+and the supremum of an integral is at most
 the integral of the suprema, which gives \eqref{geo:eq:action-mixture}.
 
 \begin{lemma}[Recovery by time averaging]
@@ -7949,7 +8022,8 @@ the integral of the suprema, which gives \eqref{geo:eq:action-mixture}.
 Let $Q=\T$ with $\Lc$ as above, or $Q=\R$ with $\Lc=\partial_{xx}$,
 and use the perspective action \eqref{geo:eq:action-density} on $Q$.
 Let $(\mu_t,m_t)_{0\le t\le1}$ be an admissible pair of probability
-measures and signed momenta on $Q$, with finite action
+measures and signed momenta on $Q$, in the sense of
+\cref{geo:def:admissible-pair} with $\T$ replaced by $Q$, with finite action
 $I=\int_0^1\Ac(\mu_t,m_t)\dd t$.
 For $0<\varepsilon<1/8$ and $h=1/N<2\varepsilon$, there is a discrete
 pair with the same endpoints and exact constraints
@@ -7995,12 +8069,12 @@ distributions, and extend $\widetilde m_t$ by zero. The distributional equation
 then holds on the whole time line.
 
 \emph{Averaged nodes and exact constraints.}
-Let $K_\varepsilon(t)=(2\varepsilon)^{-1}
+Let $\mathsf k_\varepsilon(t)=(2\varepsilon)^{-1}
 \ind_{[-\varepsilon,\varepsilon]}(t)$ and define
 \[
- \mu^\varepsilon_t=\int_\R K_\varepsilon(t-s)
+ \mu^\varepsilon_t=\int_\R \mathsf k_\varepsilon(t-s)
                          \widetilde\mu_s\dd s,\qquad
- m^\varepsilon_t=\int_\R K_\varepsilon(t-s)
+ m^\varepsilon_t=\int_\R \mathsf k_\varepsilon(t-s)
                          \widetilde m_s\dd s.
 \]
 These are weak integrals of measures, and the averaged marginals are
@@ -8022,9 +8096,9 @@ then also $m_h^k\ge0$.
 \emph{Comparison with the midpoint weight.}
 For each $s\in\R$ put
 \[
- b_k(s)=\frac12\bigl(K_\varepsilon(t_k-s)
-                         +K_\varepsilon(t_{k+1}-s)\bigr),\qquad
- \omega_k(s)=\int_{t_k}^{t_{k+1}}K_\varepsilon(t-s)\dd t.
+ b_k(s)=\frac12\bigl(\mathsf k_\varepsilon(t_k-s)
+                         +\mathsf k_\varepsilon(t_{k+1}-s)\bigr),\qquad
+ \omega_k(s)=\int_{t_k}^{t_{k+1}}\mathsf k_\varepsilon(t-s)\dd t.
 \]
 Then
 \[
@@ -8060,7 +8134,8 @@ $h/\varepsilon$. Therefore, for almost every $s$,
  \le1+\frac{2h}{\varepsilon}.
 \end{equation}
 Sum \eqref{geo:eq:weighted-time-mixture} over $k$, divide by $h$,
-and use \eqref{geo:eq:recovery-time-change} to obtain
+and use \eqref{geo:eq:time-kernel-bound} and
+\eqref{geo:eq:recovery-time-change} to obtain
 \eqref{geo:eq:time-average-bound}.
 
 \emph{Convergence of the recovery pairs.}
@@ -8114,35 +8189,36 @@ and choose momenta whose costs are within \(N^{-1}\) of
 \(\bar A\).
 Write
 \[
-  e_j=\frac1h\Ac(\bar\mu_h^j,m^j),
+  \mathsf a_j=\frac1h\Ac(\bar\mu_h^j,m^j),
   \qquad
-  \sum_je_j\le\bar A.
+  \sum_j\,\mathsf a_j\le\bar A.
 \]
 Since \(\bar\mu_h^j\) is a probability measure,
 \begin{equation}\label{geo:eq:action-cs}
   |m^j|(\T)\le\sqrt{2\Ac(\bar\mu_h^j,m^j)}
-  =\sqrt{2he_j}.
+  =\sqrt{2h\,\mathsf a_j}.
 \end{equation}
 For \(s<t\), the interval \([s,t]\) meets at most \(n\le(t-s)/h+2\) cells.
 For each such cell \(j\) and each \(\varphi\) with
 \(\|\varphi\|_{C^{r+2}}\le1\),
 \(|\int\varphi\,\dd(\mu_h^{j+1}-\mu_h^j)|=|\int\Lc^*\varphi\,\dd m^j|
-\le C_\Lc|m^j|(\T)\le C_\Lc\sqrt{2he_j}\) by \eqref{geo:eq:Lstar-bound} and
+\le C_\Lc|m^j|(\T)\le C_\Lc\sqrt{2h\,\mathsf a_j}\) by \eqref{geo:eq:Lstar-bound} and
 \eqref{geo:eq:action-cs}.  By Cauchy--Schwarz over these cells,
-\(\sum_j\sqrt{2he_j}\le\sqrt{2hn}\sqrt{\sum_je_j}
+\(\sum_j\sqrt{2h\,\mathsf a_j}\le\sqrt{2hn}\sqrt{\sum_j\,\mathsf a_j}
 \le\sqrt{2\bar A}\sqrt{|t-s|+2h}\).  Summing the cell bounds gives
 \begin{equation}\label{geo:eq:holder-estimate}
   d_{-(r+2)}(\mu_N(t),\mu_N(s))
   \le C_\Lc\sqrt{2\bar A}\sqrt{|t-s|+2h}.
 \end{equation}
-Given \(\varepsilon>0\), choose \(\delta'>0\) with
-\(C_\Lc\sqrt{2\bar A}\sqrt{2\delta'}\le\varepsilon\) and then \(N_0\) with
-\(2N_0^{-1}\le\delta'\).  By \eqref{geo:eq:holder-estimate},
-\(d_{-(r+2)}(\mu_N(t),\mu_N(s))\le\varepsilon\) whenever \(|t-s|\le\delta'\)
-and \(N\ge N_0\).  Since \(\Pp(\T)\) is compact, the Arzel\`a--Ascoli theorem
-applies to \(\{\mu_N:N\ge N_0\}\).  For each \(N<N_0\), the affine
+Let \(\delta'>0\) and \(N_0\ge2/\delta'\).  By \eqref{geo:eq:holder-estimate},
+\(d_{-(r+2)}(\mu_N(t),\mu_N(s))\le2C_\Lc\sqrt{\bar A\delta'}\) whenever
+\(|t-s|\le\delta'\) and \(N\ge N_0\).  For each \(N<N_0\), the affine
 interpolants of \(N+1\) nodes form the continuous image of the compact set
-\(\Pp(\T)^{N+1}\), hence a compact subset of \(\mathcal X\).
+\(\Pp(\T)^{N+1}\), hence a compact and therefore equicontinuous subset
+of \(\mathcal X\).  Since \(2C_\Lc\sqrt{\bar A\delta'}\to0\) as
+\(\delta'\to0\), and only finitely many indices satisfy \(N<N_0\), the
+family \(\{\mu_N\}\) is equicontinuous. Since \(\Pp(\T)\) is compact,
+the Arzel\`a--Ascoli theorem applies to it.
 Thus the family $(\mathcal J_{\mathrm g,N})_{N\ge1}$ is equicoercive:
 for every $B<\infty$, the union
 $\bigcup_{N\ge1}\{\lambda\in\mathcal X:
@@ -8255,30 +8331,31 @@ The symbol \(\mathfrak p(k)=-4\pi^2k^2\) is real and even with
 holds with \(r=2\) and \(C=4\pi^2\), since
 \(|\mathfrak p(k)|\le4\pi^2(1+|k|)^2\).
 It remains to prove \(\mathsf G_{\partial_{xx}}(\mu^0,\mu^1)<\infty\) for
-arbitrary \(\mu^0,\mu^1\in\Pp(\T)\). Let $P_s$ be convolution with
+arbitrary \(\mu^0,\mu^1\in\Pp(\T)\). Let $\pi_s$ be
 the periodic heat kernel
 \[
  \pi_s(x)=\sum_{n\in\mathbb Z}\frac1{\sqrt{4\pi s}}
                  \exp\left(-\frac{|x+n|^2}{4s}\right).
 \]
-For $s>0$ this is a smooth strictly positive probability density,
-$P_s\lambda\rightharpoonup\lambda$ as $s\downarrow0$, and
-$\partial_sP_s\lambda=\partial_{xx}P_s\lambda$.
+For $s>0$ this is a smooth strictly positive probability density.
+For $\lambda\in\Pp(\T)$, the convolution $\pi_s*\lambda$ satisfies
+$\pi_s*\lambda\rightharpoonup\lambda$ as $s\downarrow0$, and
+$\partial_s(\pi_s*\lambda)=\partial_{xx}(\pi_s*\lambda)$.
 Fix \(\delta\in(0,1/2)\).  On \([0,\delta]\), the pair
 \[
-  \mu_t=P_t\mu^0,
+  \mu_t=\pi_t*\mu^0,
   \qquad
-  m_t=P_t\mu^0
+  m_t=\pi_t*\mu^0
 \]
-joins \(\mu^0\) to \(P_\delta\mu^0\) with action \(\delta/2\).  Use the reversed
+joins \(\mu^0\) to \(\pi_\delta*\mu^0\) with action \(\delta/2\).  Use the reversed
 connector
 \[
-  \mu_t=P_{1-t}\mu^1,
+  \mu_t=\pi_{1-t}*\mu^1,
   \qquad
-  m_t=-P_{1-t}\mu^1
+  m_t=-\pi_{1-t}*\mu^1
 \]
 on \([1-\delta,1]\).  Write
-\(P_\delta\mu^i=\rho_i\,\dd x\).  The functions \(\rho_i\) are smooth and
+\(\pi_\delta*\mu^i=\rho_i\,\dd x\).  The functions \(\rho_i\) are smooth and
 strictly positive, so
 \[
   \rho_s=(1-s)\rho_0+s\rho_1
@@ -8336,9 +8413,9 @@ measure $\mu$ and a finite signed measure $m$,
 The middle identity is interpreted distributionally if necessary.
 For every $\varphi\in C(\T)$, the adjoint averaging operator
 \begin{equation}\label{geo:eq:kernel-adjoint}
- (Q_M\varphi)(y):=\Delta x\sum_i\varphi(x_i)H_M(x_i-y)
+ (P_M^*\varphi)(y):=\Delta x\sum_i\varphi(x_i)H_M(x_i-y)
 \end{equation}
-satisfies $\|Q_M\varphi-\varphi\|_\infty\to0$.
+satisfies $\|P_M^*\varphi-\varphi\|_\infty\to0$.
 Consequently $\iota_MP_M\lambda\rightharpoonup\lambda$, uniformly
 when tested against a fixed continuous function over signed measures
 with bounded total variation.
@@ -8363,17 +8440,17 @@ Multiply by $\Delta x/2$, sum over $i$, and use
 
 For a fixed Fourier character $e_\ell(x)=e^{2\pi\mathrm i\ell x}$,
 once $K_M+|\ell|<M$, exact grid summation gives
-$Q_Me_\ell=\widehat H_M(\ell)e_\ell$.
+$P_M^*e_\ell=\widehat H_M(\ell)e_\ell$.
 For $\ell=0$ the coefficient is one; for each fixed nonzero $\ell$
 and all sufficiently large $M$, it is
 $(1-M^{-1})(1-|\ell|/(K_M+1))$, which tends to one.
-Thus $Q_M\varphi\to\varphi$ uniformly for trigonometric polynomials.
+Thus $P_M^*\varphi\to\varphi$ uniformly for trigonometric polynomials.
 Positivity and \eqref{geo:eq:kernel-partition} give
-$\|Q_M\varphi\|_\infty\le\|\varphi\|_\infty$, so density extends
+$\|P_M^*\varphi\|_\infty\le\|\varphi\|_\infty$, so density extends
 the convergence to every continuous $\varphi$. Finally,
 \[
  \left|\int\varphi\dd(\iota_MP_M\lambda-\lambda)\right|
- \le |\lambda|(\T)\,\|Q_M\varphi-\varphi\|_\infty.
+ \le |\lambda|(\T)\,\|P_M^*\varphi-\varphi\|_\infty.
 \]
 \end{proof}
 
@@ -8406,9 +8483,9 @@ The action identity and Cauchy--Schwarz give
 Hence $|W_n|\le\sqrt{2C}$ and, after extraction, $W_n\rightharpoonup W$.
 
 For the character $e_k(x)=e^{2\pi\mathrm i kx}$, let
-$r_M(k)\in\mathcal I_M$ represent $k$ modulo $M$. Its nodal vector
-is an eigenvector of $L_M$ with eigenvalue $-4\pi^2r_M(k)^2$,
-and $|r_M(k)|\le k$ for $k\ge1$. Conservation and
+$k'\in\mathcal I_M$ satisfy $k'\equiv k\pmod M$. The nodal vector of
+$e_k$ is an eigenvector of $L_M$ with eigenvalue $-4\pi^2k'^2$,
+and $|k'|\le k$ for $k\ge1$. Conservation and
 \eqref{geo:eq:joint-grid-action-identity} therefore give
 \begin{equation}\label{geo:eq:joint-grid-fourier-modulus}
  |\langle\widetilde\mu_n(t)-\widetilde\mu_n(s),e_k\rangle|
@@ -8472,8 +8549,18 @@ contraction of the action gives
        \left(\frac{\nu_n^j+\nu_n^{j+1}}2,p_n^j\right)
  \le\frac{1+2\sqrt{h_n}}{1-4\sqrt{h_n}}\,I.
 \end{equation}
-The uniform weak approximation in \cref{geo:lem:positive-fourier-map}
-and the time-averaging lemma imply convergence of the reconstructed
+For every node and every $\varphi\in C(\T)$,
+$\int\varphi\,\dd(\iota_{M_n}\nu_n^j-\mu_{h_n}^j)
+=\int(P_{M_n}^*\varphi-\varphi)\,\dd\mu_{h_n}^j$.
+Since $\|P_M^*\varphi\|_\infty\le\|\varphi\|_\infty$ and
+$P_M^*\varphi\to\varphi$ for every $\varphi\in C(\T)$
+(\cref{geo:lem:positive-fourier-map}), this convergence is uniform on
+the unit ball of $C^4(\T)$, which is relatively compact in $C(\T)$.
+Hence, at every time, the reconstructed curve and the affine
+interpolation of the nodes $\mu_{h_n}^j$ differ by at most
+$\sup_{\|\varphi\|_{C^4}\le1}\|P_{M_n}^*\varphi-\varphi\|_\infty\to0$
+in $d_{-4}$, the distance $d_{-(r+2)}$ with $r=2$.
+This bound and the time-averaging lemma imply convergence of the reconstructed
 curves to $\lambda$ in $\mathcal X$, independently of the relative
 sizes of $M_n$ and $N_n$. Their nodes depend only on $\lambda$;
 taking the infimum over its compatible momenta proves the
@@ -8505,14 +8592,15 @@ $\Delta x\sum_i|f_{M,i}^\ell|\le2$ and
 $\iota_Mf_M^\ell\rightharpoonup0$. Let $C_M$ be the mean-zero
 inverse of $L_M$. Its one-dimensional Fourier symbol is summable, so
 \begin{equation}\label{geo:eq:grid-endpoint-inverse-error}
- e_M:=\max_{\ell=0,1}\|C_Mf_M^\ell\|_\infty\longrightarrow0.
+ \varepsilon_M:=\max_{\ell=0,1}\|C_Mf_M^\ell\|_\infty\longrightarrow0.
 \end{equation}
-Indeed, fixed Fourier coefficients tend to zero, while the tail is
-bounded by $(2/(4\pi^2))\sum_{|k|>K}k^{-2}$, uniformly in $M$.
+Indeed, fixed Fourier coefficients tend to zero, while for every
+$k_0\ge1$ the modes $|k|>k_0$ contribute at most
+$(2/(4\pi^2))\sum_{|k|>k_0}k^{-2}$, uniformly in $M$.
 
 For $h=1/N$, choose
 \begin{equation}\label{geo:eq:grid-endpoint-bridge-time}
- J=\left\lceil\frac{e_M+\sqrt h}{h}\right\rceil,
+ J=\left\lceil\frac{\varepsilon_M+\sqrt h}{h}\right\rceil,
  \qquad \delta=Jh,\qquad N'=N-2J.
 \end{equation}
 Then $\delta\to0$ and $N'\to\infty$. Interpolate from $a_M^0$ to
@@ -8520,7 +8608,7 @@ $b_M^0$ over the first $J$ cells, using momentum
 $C_M(b_M^0-a_M^0)/J$ in each cell. All midpoint weights are at least
 $c$, so the bridge costs at most
 \begin{equation}\label{geo:eq:grid-endpoint-bridge-cost}
- \sum_{j<J}\frac1h\A_M(q^j,m^j)\le\frac{e_M^2}{2c\delta}.
+ \sum_{j<J}\frac1h\A_M(q^j,m^j)\le\frac{\varepsilon_M^2}{2c\delta}.
 \end{equation}
 The last $J$ cells join $b_M^1$ to $a_M^1$ at the same cost bound;
 signed momenta allow both corrections.
@@ -8531,9 +8619,9 @@ For a continuous pair of action $I$, the total action is at most
 \begin{equation}\label{geo:eq:grid-endpoint-total-recovery}
  \frac{1}{1-2\delta}
  \frac{1+2/\sqrt{N'}}{1-4/\sqrt{N'}}\,I
- +\frac{e_M^2}{c\delta}.
+ +\frac{\varepsilon_M^2}{c\delta}.
 \end{equation}
-This tends to $I$, since $e_M^2/\delta\le e_M\to0$.
+This tends to $I$, since $\varepsilon_M^2/\delta\le \varepsilon_M\to0$.
 The middle time change tends uniformly to the identity; each bridge
 joins two endpoint reconstructions with the same weak limit. The
 whole path therefore converges uniformly weakly to the prescribed
@@ -8554,12 +8642,12 @@ and finite initial energy, without a density floor.
 
 The perspective action admits the dual representation, obtained as in
 \cref{geo:lem:space-time-action} by completing the square, with matrix-valued
-test functions $B$,
+test functions $\mathsf K$,
 \begin{equation}\label{jko:eq:perspective-dual}
   \Ac(\sigma,\mathsf m)
-  =\sup_{B\in C(\Torus;\R^{d\times d})}
-  \left\{\int_{\Torus}B:\dd \mathsf m
-  -\frac12\int_{\Torus}|B|^2\dd\sigma\right\}.
+  =\sup_{\mathsf K\in C(\Torus;\R^{d\times d})}
+  \left\{\int_{\Torus}\mathsf K:\dd \mathsf m
+  -\frac12\int_{\Torus}|\mathsf K|^2\dd\sigma\right\}.
 \end{equation}
 Consequently, it is jointly convex and weak-star lower semicontinuous in
 $(\sigma,\mathsf m)$.
@@ -8854,8 +8942,7 @@ and set
 \begin{equation}\label{jko:eq:defect}
   r_\tau(t,x):=\frac\tau2|\nabla^2\varphi_\tau(t,x)|^2.
 \end{equation}
-Then, for every $\tfin>0$ and every $\tau\in(0,1]$ for which
-\eqref{jko:eq:floor} holds on $[0,\tfin+1]$, on $(0,\tfin)\times\Torus$,
+Then, for every $\tfin>0$ and every $\tau\in(0,\hat\tau_{\tfin}]$, on $(0,\tfin)\times\Torus$,
 \begin{equation}\label{jko:eq:discrete-continuity}
   \frac{\bar\rho_\tau-\underline\rho_\tau}{\tau}
   =\DivDiv Q_\tau
@@ -8869,7 +8956,7 @@ in distributions, and
 
 \begin{lemma}[Action estimate and vanishing defect]\label{jko:lem:action-estimate}
 For every $\tfin>0$, there is $C_{\tfin}<+\infty$ such that, for every
-$\tau\in(0,1]$ for which \eqref{jko:eq:floor} holds on $[0,\tfin+1]$,
+$\tau\in(0,\hat\tau_{\tfin}]$,
 \begin{align}
   \int_0^{\tfin}\!\!\int_{\Torus}
      \bar\rho_\tau|\nabla^2\varphi_\tau|^2\dd x\dd t
@@ -8903,9 +8990,10 @@ By \eqref{jko:eq:cost-potential-identity} and
 Summing through the last cell intersecting $(0,\tfin)$ proves
 \eqref{jko:eq:action-bound}; a partial last-cell integral is bounded by its full
 cell.  The last cell meeting $(0,\tfin)$ ends before $\tfin+\tau\leq\tfin+1$.
-In all estimates on $(0,\tfin)$ we therefore use the positivity floor
-\eqref{jko:eq:floor} on $[0,\tfin+1]$, and from here on $c_{\tfin}$ and
-$C_{\tfin}$ denote the constants obtained in this way.  The positivity floor
+In all estimates on $(0,\tfin)$ we therefore use the floor $\hat c_{\tfin}$ of
+\eqref{jko:eq:floor} on $[0,\tfin+1]$, and from here on $C_{\tfin}$ denotes a
+constant independent of $\tau\in(0,\hat\tau_{\tfin}]$, which may change from one
+estimate to the next.  The positivity floor
 and the second-order Poincar\'e inequality \eqref{jko:eq:poincare}, with
 $\int\varphi_\tau=0$, imply \eqref{jko:eq:phi-H2-bound}.  The positivity floor
 and \eqref{jko:eq:action-bound} also give
@@ -8936,7 +9024,7 @@ test functions.  The converse follows first for smooth test functions and then,
 by density, for all continuous test functions.
 
 \begin{lemma}[Time equicontinuity]\label{jko:lem:time-compactness}
-For every $\tfin>0$, every $s,t\in[0,\tfin]$, and every sufficiently small $\tau$,
+For every $\tfin>0$, every $s,t\in[0,\tfin]$, and every $\tau\in(0,\hat\tau_{\tfin}]$,
 \begin{equation}\label{jko:eq:time-modulus}
   \|\bar\rho_\tau(t)-\bar\rho_\tau(s)\|_{-2,\infty}
   \leq C_{\tfin}\sqrt{|t-s|+\tau}.
@@ -8977,7 +9065,7 @@ For $y\in\Torus$, write $(\mathsf S_yu)(x)=u(x+y)$.
 
 \begin{lemma}[Spatial translations of $f'(\bar\rho_\tau)$]
 \label{jko:lem:fprime-translations}
-For every $\tfin>0$,
+For every $\tfin>0$ and every $\tau\in(0,\hat\tau_{\tfin}]$,
 \begin{equation}\label{jko:eq:fprime-translation-bound}
  \|\mathsf S_yf'(\bar\rho_\tau)-f'(\bar\rho_\tau)\|_{L^1((0,\tfin)\times\Torus)}
  \leq C_{\tfin}|y|+C_{\tfin}\tau.
@@ -9010,12 +9098,12 @@ Combining these three bounds proves \eqref{jko:eq:fprime-translation-bound}.
 \end{proof}
 
 \begin{lemma}[Spatial compactness of the densities]\label{jko:lem:rho-space-translations}
-For every $\tfin>0$,
+For every $\tfin>0$, with $\tau$ restricted to $(0,\hat\tau_{\tfin}]$,
 \begin{equation}\label{jko:eq:rho-translation-limit}
   \lim_{|y|\to0}\ \limsup_{\tau\to0}
   \|\mathsf S_y\bar\rho_\tau-\bar\rho_\tau\|_{L^1((0,\tfin)\times\Torus)}=0.
 \end{equation}
-The family $(\bar\rho_\tau)_\tau$ is also uniformly integrable on
+The family $(\bar\rho_\tau)_{\tau\in(0,\hat\tau_{\tfin}]}$ is also uniformly integrable on
 $(0,\tfin)\times\Torus$.
 \end{lemma}
 
@@ -9032,16 +9120,16 @@ Then, uniformly in $t$ and $\tau$,
   \leq\frac{C_{\tfin}}{\omega_f(R)}.
 \end{equation}
 
-Fix $R>c_{\tfin}$ and set
+Fix $R>\hat c_{\tfin}$ and set
 \[
-  m_{\tfin,R}:=\min_{r\in[c_{\tfin},R]}f''(r)>0.
+  m_{\tfin,R}:=\min_{r\in[\hat c_{\tfin},R]}f''(r)>0.
 \]
-If $r,r'\in[c_{\tfin},R]$, the mean value theorem and $f''\geq m_{\tfin,R}$ on
-$[c_{\tfin},R]$ give
+If $r,r'\in[\hat c_{\tfin},R]$, the mean value theorem and $f''\geq m_{\tfin,R}$ on
+$[\hat c_{\tfin},R]$ give
 \[
   |r-r'|\leq m_{\tfin,R}^{-1}|f'(r)-f'(r')|.
 \]
-For arbitrary $r,r'\geq c_{\tfin}$, apply this inequality where both are at most
+For arbitrary $r,r'\geq \hat c_{\tfin}$, apply this inequality where both are at most
 $R$.  On the set where $\max(r,r')>R$, use instead the pointwise bound
 \[
  |r-r'|\ind_{\{\max(r,r')>R\}}
@@ -9135,17 +9223,17 @@ one subsequence for all $\tfin>0$.
 
 Fix the subsequence from \cref{jko:prop:strong-compactness} and extract a
 further subsequence such that $\bar\rho_{\tau_n}\to\rho$ almost everywhere on
-$(0,\tfin)\times\Torus$.  Since $\bar\rho_{\tau_n}\geq c_{\tfin}$ almost
+$(0,\tfin)\times\Torus$.  Since $\bar\rho_{\tau_n}\geq \hat c_{\tfin}$ almost
 everywhere by the positivity floor \eqref{jko:eq:floor}, also
-$\rho\geq c_{\tfin}$ almost everywhere, and \eqref{jko:eq:fprime-growth} of
-assumption \textup{(E3)} with $c=c_{\tfin}$ applies to $r=\bar\rho_{\tau_n}$.
+$\rho\geq \hat c_{\tfin}$ almost everywhere, and \eqref{jko:eq:fprime-growth} of
+assumption \textup{(E3)} with $c=\hat c_{\tfin}$ applies to $r=\bar\rho_{\tau_n}$.
 With \eqref{jko:eq:internal-energy-bound}, it gives
 \begin{equation}\label{jko:eq:fprime-Lq}
-  \sup_n\|f'(\bar\rho_{\tau_n})\|_{L^{q_{c_{\tfin}}}((0,\tfin)\times\Torus)}<+\infty.
+  \sup_n\|f'(\bar\rho_{\tau_n})\|_{L^{q_{\hat c_{\tfin}}}((0,\tfin)\times\Torus)}<+\infty.
 \end{equation}
-Because $q_{c_{\tfin}}>1$ and $(0,\tfin)\times\Torus$ has finite measure,
+Because $q_{\hat c_{\tfin}}>1$ and $(0,\tfin)\times\Torus$ has finite measure,
 \eqref{jko:eq:fprime-Lq} shows that $(f'(\bar\rho_{\tau_n}))_n$ is uniformly
-integrable.  Because $f'$ is continuous on $[c_{\tfin},+\infty)$ by
+integrable.  Because $f'$ is continuous on $[\hat c_{\tfin},+\infty)$ by
 \textup{(E2)}, $f'(\bar\rho_{\tau_n})\to f'(\rho)$ almost everywhere.
 Vitali's theorem then gives
 \begin{equation}\label{jko:eq:fprime-strong}
@@ -9205,17 +9293,17 @@ $\nabla^2\varphi_{\tau_n}$ converges only weakly in
 $L^2((0,\tfin)\times\Torus;\R^{d\times d})$, and no upper bound on
 $\bar\rho_{\tau_n}$ uniform in $n$ is proved.  Define
 \begin{equation}\label{jko:eq:Btau}
-  B_{\tau_n}:=\sqrt{\bar\rho_{\tau_n}}\,
+  \mathsf J_{\tau_n}:=\sqrt{\bar\rho_{\tau_n}}\,
       \nabla^2\varphi_{\tau_n}.
 \end{equation}
 By \eqref{jko:eq:Btau} and \eqref{jko:eq:action-bound},
 \[
-  \|B_{\tau_n}\|_{L^2((0,\tfin)\times\Torus;\R^{d\times d})}^2
+  \|\mathsf J_{\tau_n}\|_{L^2((0,\tfin)\times\Torus;\R^{d\times d})}^2
   =\int_0^{\tfin}\!\!\int_{\Torus}
      \bar\rho_{\tau_n}|\nabla^2\varphi_{\tau_n}|^2\dd x\dd t
   \leq2\bigl(\Ec(\rho_0)-\inf\Ec\bigr).
 \]
-Hence, along a subsequence, $B_{\tau_n}\weakto B$ weakly in
+Hence, along a subsequence, $\mathsf J_{\tau_n}\weakto \mathsf J$ weakly in
 $L^2((0,\tfin)\times\Torus;\R^{d\times d})$.  Strong $L^1$ convergence of the densities
 implies
 \begin{equation}\label{jko:eq:sqrt-strong}
@@ -9225,7 +9313,7 @@ implies
 because $|\sqrt r-\sqrt{r'}|^2\leq|r-r'|$ for all $r,r'\geq0$.
 For every $\Psi\in C([0,\tfin]\times\Torus;\R^{d\times d})$,
 \begin{align*}
- \int_0^{\tfin}\!\!\int_{\Torus}B_{\tau_n}:\Psi\dd x\dd t
+ \int_0^{\tfin}\!\!\int_{\Torus}\mathsf J_{\tau_n}:\Psi\dd x\dd t
  &=\int_0^{\tfin}\!\!\int_{\Torus}\nabla^2\varphi_{\tau_n}:
        \bigl(\sqrt{\bar\rho_{\tau_n}}\Psi\bigr)\dd x\dd t\\
  &\longrightarrow
@@ -9236,36 +9324,36 @@ because $\nabla^2\varphi_{\tau_n}\weakto\nabla^2\varphi$ weakly in
 $L^2((0,\tfin)\times\Torus;\R^{d\times d})$ by \eqref{jko:eq:phi-weak} and
 $\sqrt{\bar\rho_{\tau_n}}\Psi\to\sqrt\rho\Psi$ strongly in
 $L^2((0,\tfin)\times\Torus;\R^{d\times d})$ by \eqref{jko:eq:sqrt-strong}.
-Since also $B_{\tau_n}\weakto B$, the two limits of
-$\int_0^{\tfin}\!\!\int_{\Torus}B_{\tau_n}:\Psi\dd x\dd t$ coincide for every
+Since also $\mathsf J_{\tau_n}\weakto \mathsf J$, the two limits of
+$\int_0^{\tfin}\!\!\int_{\Torus}\mathsf J_{\tau_n}:\Psi\dd x\dd t$ coincide for every
 such $\Psi$, which gives
 \begin{equation}\label{jko:eq:B-identification}
-  B=\sqrt\rho\,\nabla^2\varphi
+  \mathsf J=\sqrt\rho\,\nabla^2\varphi
    =-\sqrt\rho\,\nabla^2\xi.
 \end{equation}
-As $B\in L^2((0,\tfin)\times\Torus;\R^{d\times d})$, this proves
+As $\mathsf J\in L^2((0,\tfin)\times\Torus;\R^{d\times d})$, this proves
 \eqref{jko:eq:limit-regularity}.
 
-Since $Q_{\tau_n}=\sqrt{\bar\rho_{\tau_n}}B_{\tau_n}$ by
+Since $Q_{\tau_n}=\sqrt{\bar\rho_{\tau_n}}\mathsf J_{\tau_n}$ by
 \eqref{jko:eq:all-interpolants} and \eqref{jko:eq:Btau}, every
 $\Psi\in L^\infty((0,\tfin)\times\Torus;\R^{d\times d})$ satisfies
 \begin{align*}
- \int_0^{\tfin}\!\!\int_{\Torus}(Q_{\tau_n}-\sqrt\rho\,B):\Psi\dd x\dd t
+ \int_0^{\tfin}\!\!\int_{\Torus}(Q_{\tau_n}-\sqrt\rho\,\mathsf J):\Psi\dd x\dd t
  &=\int_0^{\tfin}\!\!\int_{\Torus}
-    (\sqrt{\bar\rho_{\tau_n}}-\sqrt\rho)\,B_{\tau_n}:\Psi\dd x\dd t\\
+    (\sqrt{\bar\rho_{\tau_n}}-\sqrt\rho)\,\mathsf J_{\tau_n}:\Psi\dd x\dd t\\
  &\quad+\int_0^{\tfin}\!\!\int_{\Torus}
-    \sqrt\rho\,(B_{\tau_n}-B):\Psi\dd x\dd t.
+    \sqrt\rho\,(\mathsf J_{\tau_n}-\mathsf J):\Psi\dd x\dd t.
 \end{align*}
 The absolute value of the first term on the right is at most
-$\|\sqrt{\bar\rho_{\tau_n}}-\sqrt\rho\|_{L^2}\|B_{\tau_n}\|_{L^2}
+$\|\sqrt{\bar\rho_{\tau_n}}-\sqrt\rho\|_{L^2}\|\mathsf J_{\tau_n}\|_{L^2}
 \|\Psi\|_{L^\infty}$, which tends to zero by \eqref{jko:eq:sqrt-strong}
-because $\|B_{\tau_n}\|_{L^2}$ is bounded.  The second term tends to zero
+because $\|\mathsf J_{\tau_n}\|_{L^2}$ is bounded.  The second term tends to zero
 because $\sqrt\rho\,\Psi\in L^2((0,\tfin)\times\Torus;\R^{d\times d})$ and
-$B_{\tau_n}\weakto B$.  By \eqref{jko:eq:B-identification},
-$\sqrt\rho\,B=\rho\nabla^2\varphi$.  Hence
+$\mathsf J_{\tau_n}\weakto \mathsf J$.  By \eqref{jko:eq:B-identification},
+$\sqrt\rho\,\mathsf J=\rho\nabla^2\varphi$.  Hence
 \begin{equation}\label{jko:eq:flux-identification}
   Q_{\tau_n}
-  =\sqrt{\bar\rho_{\tau_n}}B_{\tau_n}
+  =\sqrt{\bar\rho_{\tau_n}}\mathsf J_{\tau_n}
   \weakto
   \rho\nabla^2\varphi
   =-\rho\nabla^2\xi
@@ -9278,8 +9366,8 @@ We prove \eqref{jko:eq:limit-energy-inequality}.  Let $t>0$ and let $m\geq1$
 be the integer such that $t\in((m-1)\tau_n,m\tau_n]$.  Then
 $\bar\rho_{\tau_n}(t)=\rho_m^{\tau_n}$ and
 \[
-  \int_0^t\!\!\int_{\Torus}|B_{\tau_n}|^2\dd x\dd s
-  \leq\int_0^{m\tau_n}\!\!\int_{\Torus}|B_{\tau_n}|^2\dd x\dd s.
+  \int_0^t\!\!\int_{\Torus}|\mathsf J_{\tau_n}|^2\dd x\dd s
+  \leq\int_0^{m\tau_n}\!\!\int_{\Torus}|\mathsf J_{\tau_n}|^2\dd x\dd s.
 \]
 The proof of \cref{jko:lem:action-estimate} gives, for every $k\geq0$, the
 one-step inequality
@@ -9290,20 +9378,20 @@ $\frac1{\tau_n}\mathsf G_{\fr}(\rho_k^{\tau_n},\rho_{k+1}^{\tau_n})
   =\frac{\tau_n}2\int_{\Torus}\rho_{k+1}^{\tau_n}
      |\nabla^2\varphi_{k+1}^{\tau_n}|^2\dd x
   =\frac12\int_{k\tau_n}^{(k+1)\tau_n}\!\!\int_{\Torus}
-     |B_{\tau_n}|^2\dd x\dd s,
+     |\mathsf J_{\tau_n}|^2\dd x\dd s,
 \]
 where the last equality follows from \eqref{jko:eq:interpolation},
 \eqref{jko:eq:all-interpolants} and \eqref{jko:eq:Btau}.  Summing the one-step inequality for $k=0,\dots,m-1$
 gives
 \[
   \Ec(\rho_m^{\tau_n})
-  +\frac12\int_0^{m\tau_n}\!\!\int_{\Torus}|B_{\tau_n}|^2\dd x\dd s
+  +\frac12\int_0^{m\tau_n}\!\!\int_{\Torus}|\mathsf J_{\tau_n}|^2\dd x\dd s
   \leq\Ec(\rho_0).
 \]
 Hence, for every $t>0$,
 \[
  \Ec(\bar\rho_{\tau_n}(t))
- +\frac12\int_0^t\!\!\int_{\Torus}|B_{\tau_n}|^2\dd x\dd s
+ +\frac12\int_0^t\!\!\int_{\Torus}|\mathsf J_{\tau_n}|^2\dd x\dd s
  \leq\Ec(\rho_0).
 \]
 After a further extraction, \eqref{jko:eq:L1-compactness} gives
@@ -9318,12 +9406,12 @@ $t\in(0,\tfin)$.  Fix such a $t$.
   converges to the same expression at $\rho(t)$, since $V_{\rm ext}$ and $W$
   are bounded by \textup{(E1)} and $\bar\rho_{\tau_n}(t)\to\rho(t)$ in
   $L^1(\Torus)$.
-\item[\textup{(iii)}] The restrictions of $B_{\tau_n}$ to $(0,t)\times\Torus$
+\item[\textup{(iii)}] The restrictions of $\mathsf J_{\tau_n}$ to $(0,t)\times\Torus$
   converge weakly in $L^2((0,t)\times\Torus;\R^{d\times d})$ to the
-  restriction of $B$.  Hence
-  $\int_0^t\!\!\int_{\Torus}|B|^2\dd x\dd s\leq\liminf_n
-  \int_0^t\!\!\int_{\Torus}|B_{\tau_n}|^2\dd x\dd s$, and
-  $|B|^2=\rho|\nabla^2\xi|^2$ by \eqref{jko:eq:B-identification}.
+  restriction of $\mathsf J$.  Hence
+  $\int_0^t\!\!\int_{\Torus}|\mathsf J|^2\dd x\dd s\leq\liminf_n
+  \int_0^t\!\!\int_{\Torus}|\mathsf J_{\tau_n}|^2\dd x\dd s$, and
+  $|\mathsf J|^2=\rho|\nabla^2\xi|^2$ by \eqref{jko:eq:B-identification}.
 \end{enumerate}
 Passing to the limit $n\to\infty$ with \textup{(i)--(iii)} in the inequality
 for $\Ec(\bar\rho_{\tau_n}(t))$ above gives
@@ -9398,11 +9486,14 @@ $\rho(t)\to\rho_0$ weakly as $t\downarrow0$.
 
 Suppose that \eqref{jko:eq:limit-pde} has at most one weak solution, in the
 sense of \eqref{jko:eq:weak-formulation}, that satisfies
-\eqref{jko:eq:limit-regularity} for every $\tfin>0$ and
+$f'(\rho)\in L^1((0,\tfin)\times\Torus)$ and
+\eqref{jko:eq:limit-regularity} for every $\tfin>0$, and
 \eqref{jko:eq:limit-energy-inequality}; this is the class of
 \cref{jko:thm:main}.  Every sequence $\tau_n\downarrow0$ has a subsequence
 along which \eqref{jko:eq:strong-main} and \eqref{jko:eq:weak-uniform-main}
 hold.  By the proof above, the limit of this subsequence satisfies
+$f'(\rho)\in L^1((0,\tfin)\times\Torus)$ for every $\tfin>0$ by
+\eqref{jko:eq:fprime-strong},
 \eqref{jko:eq:limit-regularity}, \eqref{jko:eq:weak-formulation} and
 \eqref{jko:eq:limit-energy-inequality}, so it is this unique solution $\rho$.  A sequence in a metric space whose every subsequence has a further
 subsequence converging to the same limit converges to that limit.  Hence
@@ -9426,8 +9517,8 @@ gives an attained step with an absolutely continuous optimized distribution.
 
 Comparison with this zero-momentum competitor gives
 \eqref{jko:eq:positive-energy-bound}. Write
-$C_0=2(\Ec(\rho_0)-\inf\Ec)/\kappa$. In the notation of the
-statement, on any finite interval,
+$C_0=2(\Ec(\rho_0)-\inf\Ec)/\kappa$. Set $B_\tau:=B_{k+1}^\tau$ on
+$(k\tau,(k+1)\tau]$. Then, on any finite interval $(0,T)$,
 \[
  \int_0^T\!\!\int|B_\tau|_F^2\bar\rho_\tau^+\dd x\dd t\le C_0,
  \qquad
@@ -9668,7 +9759,7 @@ cellwise momentum rate satisfy the conservation equation exactly.
 Passing to the limit against compactly supported smooth tests gives
 $\partial_t\mu_t=\partial_{xx}m_t$. Consequently
 \begin{equation}\label{mart:eq:positive-liminf}
- \mathsf G^+_1(\mu,\sigma)
+ \mathsf G^+_{[0,1]}(\mu,\sigma)
  \le\int_0^1\Ac(\mu_t,m_t)\dd t
  \le\liminf_{h\to0}\sum_ke_h^k.
 \end{equation}
@@ -9687,7 +9778,7 @@ endpoints. Apply it with
 $\varepsilon_h=\sqrt h$ for all sufficiently small $h$.
 The overhead in \eqref{geo:eq:time-average-bound} tends to one.
 Taking the infimum over continuum competitors gives
-$\limsup_N\mathsf G_N^+\le\mathsf G_1^+$.
+$\limsup_N\mathsf G_N^+\le\mathsf G^+_{[0,1]}$.
 Together with \eqref{mart:eq:positive-liminf}, this proves convergence
 of the minimum values, including infinite values.
 The equality with $\MB_1^2/8$ is
@@ -9804,33 +9895,6 @@ $\bigl(\sum_{k=i}^{j-1}|\xi_k|^2\bigr)^2\le(j-i)\sum_{k=i}^{j-1}|\xi_k|^4$.
 \end{proof}
 
 
-\subsection{A fourth-moment triangle inequality}
-\begin{lemma}[Directed fourth-moment triangle inequality]
-\label{mart:g:thm:sharp-triangle}
-If $\mu_1\le_c\mu_2\le_c\mu_3$, then
-\begin{equation}\label{mart:g:eq:m4-sharp-triangle}
- M_4(\mu_1,\mu_3)^{1/4}
- \le M_4(\mu_1,\mu_2)^{1/4}+M_4(\mu_2,\mu_3)^{1/4}.
-\end{equation}
-The constant is sharp when one leg is zero. Taking fourth powers gives
-\begin{equation}\label{mart:g:eq:m4-relaxed}
- M_4(\mu_1,\mu_3)
- \le8M_4(\mu_1,\mu_2)+8M_4(\mu_2,\mu_3).
-\end{equation}
-\end{lemma}
-\begin{proof}
-Let $(X,Y,Z)$ be the Markov gluing of nearly optimal martingale
-couplings from $\mu_1$ to $\mu_2$ and from $\mu_2$ to $\mu_3$.
-The pair $(X,Z)$ is a martingale coupling, and Minkowski's inequality
-in $L^4$ gives
-\[
- \|Z-X\|_{L^4}\le\|Y-X\|_{L^4}+\|Z-Y\|_{L^4}.
-\]
-Multiplication by $3^{-1/4}$ and approximation of the two infima prove
-\eqref{mart:g:eq:m4-sharp-triangle}. The relaxed estimate follows from
-$(a+b)^4\le8(a^4+b^4)$.
-\end{proof}
-
 \subsection{Proof of \texorpdfstring{\cref{mart:c:thm:compactness}}{the martingale result}}
 \begin{proof}
 
@@ -9919,9 +9983,9 @@ and the martingale property give
   \label{mart:c:eq:taylor}
 \end{equation}
 and $\sum_k\mathbb E|\xi_k|^3\le N^{1/4}(\tau\fA)^{3/4}=\tau^{1/2}\fA^{3/4}$.
-Multiplying \eqref{mart:c:eq:taylor} by the cell averages of ${B}\in C^1([0,1])$,
+Multiplying \eqref{mart:c:eq:taylor} by the cell averages of $\zeta\in C^1([0,1])$,
 summing by parts and passing to the limit gives \eqref{mart:g:eq:weak-fp} for
-${B}(t)\varphi(x)$. Approximation in the $C^{1,2}$ norm and finite sums of
+$\zeta(t)\varphi(x)$. Approximation in the $C^{1,2}$ norm and finite sums of
 such tensor products give the identity for all test functions in
 $C_c^{1,2}([0,1]\times\R^d)$. The curve $(\mu_t)$ is narrowly continuous
 because $X$ has continuous paths, and $\mu_t\in\Ptwo$ by the bound on
@@ -9977,41 +10041,44 @@ averaging, choose $K,\gamma>0$ so that
  u_t=\frac1\gamma\int_{t-\gamma}^t\min\{R_s,K\}\dd s,
  \qquad \|u-R\|_{L^2(\mathbb P\otimes\dd t)}\le\kappa\delta.
 \]
-Then $a_t:=\kappa+u_t$ is adapted, takes values in $[\kappa,\kappa+K]$,
-and has a deterministic Lipschitz constant $L\le2K/\gamma$. Moreover,
+Then $\widehat R_t:=\kappa+u_t$ is adapted, takes values in
+$[\kappa,\kappa+K]$, and has a deterministic Lipschitz constant $L\le2K/\gamma$. Moreover,
 \begin{equation}\label{mart:c:eq:rate-estimate}
- \|a-R\|_{L^2(\mathbb P\otimes\dd t)}\le\delta,
+ \|\widehat R-R\|_{L^2(\mathbb P\otimes\dd t)}\le\delta,
  \qquad
- \frac1\kappa\mathbb E\int_0^1(R_t-a_t)_+\dd t\le\delta.
+ \frac1\kappa\mathbb E\int_0^1(R_t-\widehat R_t)_+\dd t\le\delta.
 \end{equation}
 All these parameters remain fixed while $N\to\infty$.
 
 \emph{Sampling and control of the random mesh.}
 Set $\tau=1/N$, $\theta=\varepsilon/4$, $n=\lfloor(1-\theta)N\rfloor$
-and $r=N-n\ge\theta N$. Starting from $\sigma_0=0$, define
+and $r=N-n\ge\theta N$. Starting from $S_0=0$, define
 \begin{equation}\label{mart:c:eq:exit-times}
- h_k^2=(1+\varepsilon)\tau a_{\sigma_k},\qquad
- \sigma_{k+1}=\inf\{t\ge\sigma_k:|X_t-X_{\sigma_k}|\ge h_k\}\wedge1,
+ h_k^2=(1+\varepsilon)\tau\widehat R_{S_k},\qquad
+ S_{k+1}=\inf\{t\ge S_k:|X_t-X_{S_k}|\ge h_k\}\wedge1,
  \quad k<n.
 \end{equation}
 Use the remaining $r$ steps to reach time $1$:
 \[
- \sigma_{n+j}=\sigma_n+\frac j r(1-\sigma_n),\qquad 0\le j\le r.
+ S_{n+j}=S_n+\frac j r(1-S_n),\qquad 0\le j\le r.
 \]
-These are bounded stopping times, so $Y_k=X_{\sigma_k}$ is a discrete
+These are bounded stopping times, so $Y_k=X_{S_k}$ is a discrete
 martingale with the prescribed endpoint marginals. Its discrete labels
-are $k\tau$; the physical sampling times $\sigma_k$ may be random.
+are $k\tau$; the physical sampling times $S_k$ may be random.
 Write
 \[
  \xi_k=Y_{k+1}-Y_k,\qquad
- V_k=\int_{\sigma_k}^{\sigma_{k+1}}R_s\dd s.
+ V_k=\int_{S_k}^{S_{k+1}}R_s\dd s.
 \]
 For $k<n$, optional stopping gives
-$\mathbb E(|\xi_k|^2\mid\cG_{\sigma_k})
-=\mathbb E(V_k\mid\cG_{\sigma_k})$.
-Since the stopped displacement stays inside the ball of radius $h_k$,
-the reverse Burkholder--Davis--Gundy inequality
-\cite[Theorem~1.1]{MR16} gives, with constants independent of $N$,
+$\mathbb E(|\xi_k|^2\mid\cG_{S_k})
+=\mathbb E(V_k\mid\cG_{S_k})$.
+The continuous martingale $t\mapsto X_{(S_k+t)\wedge S_{k+1}}-X_{S_k}$,
+for the filtration $(\cG_{S_k+t})_{t\ge0}$, stays inside the ball of
+radius $h_k$, and the trace of its quadratic variation at $t=\infty$ is
+$V_k$. Hence the reverse Burkholder--Davis--Gundy inequality
+\cite[Theorem~1.1]{MR16}, with exponent $4$, gives, with constants
+independent of $N$,
 \begin{equation}\label{mart:c:eq:step-tails}
  \mathbb E V_k^2
  \le C_{\mathrm{BDG}}\mathbb E h_k^4\le C\tau^2,
@@ -10020,36 +10087,36 @@ the reverse Burkholder--Davis--Gundy inequality
  \le\Bigl(\sum_{k<n}\mathbb E V_k^2\Bigr)^{1/2}
  \le C\sqrt\tau.
 \end{equation}
-Let $\pi(s)=\sigma_k$ on each exit interval and $\pi(s)=s$ after
-$\sigma_n$. The Lipschitz bound on $a$ now controls freezing it at
-sampling times directly:
+Let $\underline s=S_k$ for $s\in[S_k,S_{k+1})$, $k<n$, and
+$\underline s=s$ for $s\ge S_n$. The Lipschitz bound on $\widehat R$
+now controls freezing it at sampling times directly:
 \begin{equation}\label{mart:c:eq:pi-error}
- F_N:=\int_0^1|a_{\pi(s)}-a_s|R_s\dd s
- \le L\sum_{k<n}(\sigma_{k+1}-\sigma_k)V_k
+ F_N:=\int_0^1|\widehat R_{\underline s}-\widehat R_s|R_s\dd s
+ \le L\sum_{k<n}(S_{k+1}-S_k)V_k
  \le L\max_{k<n}V_k,
  \qquad \mathbb E F_N\longrightarrow0.
 \end{equation}
 
 \emph{The reserve is rarely needed.}
-Let $G_N=\{\sigma_n<1\}\in\cG_{\sigma_n}$. Define the centered sum
+Let $\Omega_N=\{S_n<1\}\in\cG_{S_n}$. Define the centered sum
 \[
- Z_N=\sum_{k<n}\frac{|\xi_k|^2-V_k}{a_{\sigma_k}}.
+ Z_N=\sum_{k<n}\frac{|\xi_k|^2-V_k}{\widehat R_{S_k}}.
 \]
-Its summands are martingale differences. Since $a\ge\kappa$,
+Its summands are martingale differences. Since $\widehat R\ge\kappa$,
 $|\xi_k|\le h_k$ and \eqref{mart:c:eq:step-tails} imply
 $\mathbb E Z_N^2\le C\tau\to0$.
-On $G_N$, every exit is complete, so
+On $\Omega_N$, every exit is complete, so
 \[
  1+\frac\varepsilon2-2\tau
  \le(1+\varepsilon)n\tau
- =Z_N+\int_0^{\sigma_n}\frac{R_s}{a_{\pi(s)}}\dd s
- \le Z_N+1+\frac1\kappa\int_0^1(R_s-a_s)_+\dd s
+ =Z_N+\int_0^{S_n}\frac{R_s}{\widehat R_{\underline s}}\dd s
+ \le Z_N+1+\frac1\kappa\int_0^1(R_s-\widehat R_s)_+\dd s
           +\frac{F_N}{\kappa^2}.
 \]
 Taking expectations on this event and using
 \eqref{mart:c:eq:rate-estimate} and \eqref{mart:c:eq:pi-error} yields
 \begin{equation}\label{mart:c:eq:failure}
- \limsup_{N\to\infty}\mathbb P(G_N)\le\frac{2\delta}{\varepsilon}.
+ \limsup_{N\to\infty}\mathbb P(\Omega_N)\le\frac{2\delta}{\varepsilon}.
 \end{equation}
 
 \emph{Action bound.}
@@ -10057,21 +10124,21 @@ For the exit steps, $|\xi_k|^4\le h_k^2|\xi_k|^2$ and optional
 stopping give
 \begin{align}
  \frac1\tau\sum_{k<n}\mathbb E|\xi_k|^4
- &\le(1+\varepsilon)\mathbb E\int_0^{\sigma_n}a_{\pi(s)}R_s\dd s\notag\\
+ &\le(1+\varepsilon)\mathbb E\int_0^{S_n}\widehat R_{\underline s}R_s\dd s\notag\\
  &\le(1+\varepsilon)\bigl(\Lambda+\delta\sqrt\Lambda+\mathbb E F_N\bigr).
  \label{mart:c:eq:exit-cost}
 \end{align}
 The last inequality uses Cauchy--Schwarz and
-$\|a-R\|_{L^2}\le\delta$.
-The reserve increments vanish outside $G_N$, and their physical
+$\|\widehat R-R\|_{L^2}\le\delta$.
+The reserve increments vanish outside $\Omega_N$, and their physical
 intervals have length at most $1/r$. Thus
 \cref{mart:c:lem:continuous-bdg} and Cauchy--Schwarz give
 \begin{equation}\label{mart:c:eq:reserve-cost}
  \frac1\tau\sum_{k\ge n}\mathbb E|\xi_k|^4
  \le\frac{C_4}{\tau r}\,
-      \mathbb E\Bigl(\one_{G_N}\int_{\sigma_n}^1R_s^2\dd s\Bigr)
+      \mathbb E\Bigl(\one_{\Omega_N}\int_{S_n}^1R_s^2\dd s\Bigr)
  \le\frac{C_4}{\theta}\,
-      \mathbb E\Bigl(\one_{G_N}\int_0^1R_s^2\dd s\Bigr).
+      \mathbb E\Bigl(\one_{\Omega_N}\int_0^1R_s^2\dd s\Bigr).
 \end{equation}
 Since $U:=\int_0^1R_s^2\dd s$ is integrable,
 $\omega(q):=\sup_{\mathbb P(B)\le q}\mathbb E(\one_B U)$ tends to zero
@@ -10121,7 +10188,7 @@ $\mathsf G_N^+(\mu,\sigma)$ for the midpoint scheme with nonnegative
 momentum, and $\fB_N(\mu,\sigma)$ for the fourth-moment coupling
 scheme. Their limits have already been computed separately in
 \cref{mart:cor:positive-midpoint,mart:c:cor:bb-convergence}.
-The continuous identity $\MB_1^2=8\mathsf G_1^+$ from
+The continuous identity $\MB_1^2=8\mathsf G^+_{[0,1]}$ from
 \cref{mart:prop:positive-eulerian} therefore gives both equalities
 in \eqref{mart:eq:common-discrete-limit}.
 
@@ -10232,16 +10299,27 @@ semicontinuity. Lower semicontinuity of the objective then gives a
 minimizer.
 
 Fix $(\tau,x)$ and abbreviate $f=f_{\tau,x}$. Its convex envelope
-$f^{**}$, the largest convex function below $f$, satisfies
+$f^{**}$, the largest lower semicontinuous convex function below $f$, satisfies
 \[
  f^{**}(0)
  =\inf_{\substack{K\in\mathcal P(\mathbb R)\\
                   \int u\,K(\dd u)=0}}
    \int f(u)\,K(\dd u).
 \]
+To prove this identity, let $g(s)$ be the infimum of $\int f\,\dd K$
+over probability measures $K$ with $\int u\,K(\dd u)=s$. Mixing two
+such measures shows that $g$ is convex. The bound $f\ge-C_{\tau,x}$,
+Jensen's inequality for $f^{**}$ and the choice $K=\delta_s$ give
+$-C_{\tau,x}\le f^{**}\le g\le f<\infty$. A finite convex function on
+$\R$ is continuous, so $g$ is a lower semicontinuous convex function
+below $f$. Hence $g\le f^{**}$, and therefore $g=f^{**}$.
+Since $f(u)\ge c_\tau|u|^4-C_{\tau,x}$, every $K$ with infinite fourth
+moment gives $\int f\,\dd K=+\infty$. The infimum over
+$\mathcal P(\mathbb R)$ therefore equals the infimum over $\Pcal_4(\R)$
+in \eqref{mart:g:eq:pointwise-separation}.
 Thus $f^{**}(0)$ is the smallest average of values of $f$ among
-probability distributions with mean zero. Choose a supporting affine
-function to $f^{**}$ at zero:
+probability distributions with mean zero. Since $f^{**}$ is convex and
+finite on $\R$, it has a supporting affine function at zero:
 \[
  \ell(u)=f^{**}(0)+pu,
  \qquad \ell(u)\le f^{**}(u)\le f(u).
@@ -10288,13 +10366,20 @@ on $\{a,b\}$, so both must equal $K_{a,b}$. Thus $K_{a,b}$ is an
 extreme point of the set of centered probability measures, in agreement
 with the one-moment case of \cite{Pin12}.
 
-Finally, the parameterized objective is Borel in $x$ and lower
-semicontinuous in the increment distribution. Measurable selection gives
-a family $x\mapsto K_x$ of minimizers, up to completion with respect to
+Finally, the map $(x,K)\mapsto\mathcal J_{\tau,x}(K)$ is lower
+semicontinuous, and the quadratic lower bound on $\Vm$ allows the
+choice $C_{\tau,x}\le C'_\tau(1+x^2)$ for a constant $C'_\tau$. The
+tightness argument above, applied for $x$ in a compact set, therefore
+shows that $x\mapsto\inf\mathcal J_{\tau,x}$ is lower semicontinuous.
+This function lies between $-C'_\tau(1+x^2)$ and $\Vm(x)$, so its
+integral against $\mu_k\in\Ptwo(\R)$ is defined in
+$(-\infty,+\infty]$. Measurable selection gives a family
+$x\mapsto K_x$ of minimizers, measurable for the completion of
 $\mu_k$. Translating these increment distributions gives a martingale
 coupling with first marginal $\mu_k$. Integrating their pointwise
 minimum values proves the reverse inequality in
-\eqref{mart:g:eq:pointwise-separation}, and completes both assertions.
+\eqref{mart:g:eq:pointwise-separation}. This coupling therefore
+attains the infimum on the left, which completes the proof.
 \end{proof}
 
 \subsection{Proof of \texorpdfstring{\cref{mart:thm:oned}}{the martingale result}}
@@ -10312,7 +10397,7 @@ Uniform concavity and centeredness give
 \begin{equation}
   -\frac L2v
   \le\int\bigl(\Vm(x+u)-\Vm(x)-\Vm'(x)u\bigr)K(\dd u)
-  \le-\frac m2v.
+  \le-\frac{L_0}2v.
   \label{mart:g:eq:concavity-bounds}
 \end{equation}
 The integral of the linear term is zero. Optimality against
@@ -10370,7 +10455,10 @@ This proves the variance assertion in
 \eqref{mart:g:eq:variance-asymptotic}; its fourth-moment assertion
 already follows from \eqref{mart:g:eq:cell-moment-bound}. The argument
 applies to every minimizer, without requiring that the chosen
-minimizer itself have only two atoms.
+minimizer itself have only two atoms. The constants depend only on
+$\eta$, $L$ and $\|\Vm'''\|_\infty$, so these bounds hold uniformly in
+$x$ and in the choice of the minimizers, also when the family of
+minimizers changes with the step.
 
 \emph{From increment moments to the limiting diffusion.}
 Given $X_k=x$, the next position is $x+u$ with
@@ -10386,10 +10474,16 @@ give
 The factor $1/2$ comes from the second-order Taylor term. The discrete
 generators therefore converge locally uniformly to
 $\mathcal L\varphi=-\Vm''\varphi''/(8\eta)$.
-Moreover, \eqref{mart:g:eq:cell-moment-bound} bounds the discrete
-fourth-moment action on every fixed time interval, so
-\cref{mart:c:thm:compactness} gives tightness of the linearly
-interpolated chains in the space of continuous paths.
+For tightness, let $N=\lceil\tfin/\tau\rceil$ and $\tau\le1$, so that
+$\tfin\le N\tau\le\tfin+1$. The time change $t\mapsto t/(N\tau)$ maps
+the grid $(k\tau)_{0\le k\le N}$ onto $(k/N)_{0\le k\le N}$. By
+\eqref{mart:g:eq:cell-moment-bound}, the action
+\eqref{mart:c:eq:discrete-action} of the time-changed chain is
+$N\sum_{k<N}\mathbb E|X_{k+1}-X_k|^4\le N^2L^2\tau^2/(4\eta^2)
+\le(\tfin+1)^2L^2/(4\eta^2)$. Thus \cref{mart:c:thm:compactness} gives
+tightness of the time-changed chains in $C([0,1];\R)$. Undoing the
+time change and restricting to $[0,\tfin]$ gives tightness of the
+linearly interpolated chains in $C([0,\tfin];\R)$.
 
 For completeness, generator convergence identifies the process as
 follows. At grid times, subtracting from $\varphi(X_k)$ the accumulated
@@ -10409,7 +10503,12 @@ coefficient bounded, uniformly positive, and Lipschitz. The limiting
 martingale problem is therefore unique. Every subsequential path
 limit has this same distribution and initial marginal $\mu_0$;
 consequently the entire family converges, with the stated limiting
-marginals.
+marginals. The superposition principle \cite[Theorem~2.5]{Tre16}
+applies because the diffusion coefficient is bounded: every narrowly
+continuous probability solution of \eqref{mart:g:eq:limit-pde-beta} is
+the marginal curve of a solution of this martingale problem with
+initial distribution $\mu_0$. Uniqueness of the martingale problem
+therefore gives uniqueness of this solution.
 \end{proof}
 
 \subsection{The modified JKO scheme with nonnegative momentum}
@@ -10698,10 +10797,10 @@ otherwise they agree after a constant rescaling of time.
 \subsection{The corresponding higher-dimensional problem}
 \begin{proof}[Verification of \eqref{mart:g:eq:high-d-cell-bound}]
 For $r=\mathbb E|V|^2$, Jensen gives $\mathbb E|V|^4\ge r^2$ and the
-spectral bound gives $\mathbb E[V^TBV]\le\lambda_{\max}(B)r$.
+spectral bound gives $\mathbb E[V^T\mathcal BV]\le\lambda_{\max}(\mathcal B)r$.
 Equality in the first requires constant radius, and equality in the
 second requires support in the top eigenspace. The remaining scalar
-minimum is attained at $r=\lambda_{\max}(B)/(4\eta)$. The centered
+minimum is attained at $r=\tau\lambda_{\max}(\mathcal B)/(4\eta)$. The centered
 two-point law in any top eigendirection realizes both equalities.
 An eigenspace of dimension one forces rank-one covariance; if it has
 higher dimension, centered laws of constant radius give multiple
