@@ -43,10 +43,14 @@ Convex-order pair and reversed pair (Section A4.9, rows of tab:positive-cost):
   done
   python3 convex_order.py
   python3 experiment.py --method dr --positive --beta 1e7 --maxit 150000 --tol 1e-10 --tag beta10000000_b1 --endpoints convex
+  python3 experiment.py --method dr --endpoints convex     # signed DR, beta=1e6, b=1, tol 1e-11 (added 7 Nov 2026)
   python3 analyse_plot.py
-analyse_plot.py draws the three rows of the figure (diffuse pair signed, diffuse pair m>=0, convex-order pair m>=0;
-density curves left, diffusivity map right, one value scale per row) and writes data/figure_macros.tex (DR-IPM
-agreement of the convex-order pair and its extreme diffusivities), whose macros are pasted in the preamble of merged.tex.
+analyse_plot.py draws the four rows of the figure (diffuse pair signed, diffuse pair m>=0, convex-order pair signed,
+convex-order pair m>=0; density curves left, diffusivity map right, one color bar per row, the same scale for the two
+signed maps) and writes data/figure_macros.tex (DR-IPM agreement of the two convex-order solutions and their extreme
+diffusivities), whose macros are pasted in the preamble of merged.tex. It also asserts the statements of the text on
+the signed convex-order diffusivities (negative exactly at the nodes farthest from (M-1)/(2M) in every cell, minimum in
+the first cell at x=0 and x=(M-1)/M).
 The convex-order pair has the Gaussian profiles of standard deviations .10 (nu^0) and .20 (nu^N), centred at
 the node centre (M-1)/(2M), with the cushion 1e-2 of the diffuse data; the reversed pair exchanges them.
 The offsets (2i-M+1)/(2M) are exactly antisymmetric in binary64, so both arrays are exactly symmetric.
