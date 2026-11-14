@@ -1743,3 +1743,21 @@ At the author's request ("remove all merged files; we just keep final and update
 - GitHub (origin/main) updated with commits 05dff73 (Figure 14 evidence, last merged.tex), ef258c4 (proximal-solver
   choice of the DR drivers, 12 November), 772366a (final.tex before the audit, paper/figures/), cc20ccc (audit and
   corrections) and the commit of this cleanup. Overleaf is not updated.
+
+### 14 November 2026 — arXiv submission
+
+- Submitted by the author on Saturday 14 November 2026: arXiv submission submit/8373604, status "submitted"; the arXiv
+  identifier is assigned at announcement (expected Monday 16 November, evening US Eastern time). The author confirmed
+  that both co-authors agreed to the posting of this version.
+- Metadata: primary math.NA (shown as math.NA/cs.NA), cross-lists math.OC and math.PR; arXiv perpetual non-exclusive
+  license 1.0; comments "175 pages, 23 figures, 44 tables"; MSC 49J45, 65K10, 65M12, 90C25; no report number, journal
+  reference or DOI.
+- Source sent: final.tex with technical changes only: \pdfoutput=1; the lineno package, its settings and the
+  \linenumbers / \nolinenumbers commands removed (no line numbers in the preprint); \graphicspath reduced to figures/
+  and the two Overleaf \IfFileExists inputs replaced by \input{figures/...}; figures/ holds copies (not links) of the
+  six PDF figures and the two pgfplots data files. arXiv compiled it with pdfLaTeX, TeX Live 2025: 175 pages (176
+  locally with TeX Live 2022), no errors, no undefined references, two underfull lines in the appendix of source
+  records. The source can be downloaded from arXiv after announcement.
+- final.tex: \date set to 14 November 2026.
+- arXiv abstract (1919 characters, limit 1920):
+  In signed diffusive transport, a path of probability densities $\rho_t$ on the circle and a momentum $m_t$ satisfy $\partial_t\rho=\partial_{xx}m$, and the cost of the path is the action $\int_0^1\int m^2/(2\rho)\,dx\,dt$. The diffusivity $m/\rho$ is an unknown of this variational problem and can take either sign. On the real line, the constraint $m\ge0$ gives the martingale Benamou-Brenier problem of Huesmann and Trevisan. We study geodesics and minimizing movements, which discretize gradient flows. For signed geodesics, we prove the $\Gamma$-convergence of the time-discrete problems for all probability endpoints, and of the fully discrete Fourier-grid problems as the space and time meshes tend to zero independently, without a positive lower bound on the densities. For a modified Jordan-Kinderlehrer-Otto (JKO) scheme on the torus, we prove convergence along subsequences to a weak solution of a fourth-order equation, the Derrida-Lebowitz-Speer-Spohn equation for the entropy in dimension one, under the assumption that the densities of the scheme stay above a positive constant on every finite time interval. In dimension one, the normalized minimum values of a discretization with nonnegative momentum and of a discretization by martingale couplings with a fourth-moment cost converge to the same martingale transport cost, and we identify the limit of the minimizing movements with nonnegative momentum for potential energies with bounded second and third derivatives. We compute geodesics and modified JKO trajectories by Douglas-Rachford splitting and by an interior-point method, and bound the optimization errors of selected solutions by dual lower bounds evaluated in interval arithmetic. The computed geodesics approach zero density near the points where the diffusivity changes sign, and along computed trajectories of the modified JKO scheme the density minimum can fall below its initial value.
