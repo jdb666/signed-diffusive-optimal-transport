@@ -1,7 +1,9 @@
 MERGED MANUSCRIPT — 26 October 2026
 
-Document: ../merged.tex (compile in paper/).
-Title: Metric applications of signed diffusive transport distance: geodesics
+Document: ../final.tex (compile in paper/). This README was written for its predecessor
+../merged.tex, which is in the git history (commit 05dff73). In final.tex, Part A below is
+Part B, Part B below is Sections A1-A2, and Part C is unchanged.
+Title of merged.tex: Metric applications of signed diffusive transport distance: geodesics
 and entropic evolution.
 
 Part A retains the current DR/IPM numerical report and its evidence.
@@ -34,7 +36,7 @@ Each driver retains complete accepted records and reruns missing cases. The JKO
 driver also regenerates ODE references. For fresh runs use a separate copy with
 empty geodesic-results/ and results/ directories. Figure scripts regenerate
 standalone figures and table fragments; the published table fragments are
-embedded in merged.tex. No run changes the original solver or the earlier report.
+embedded in final.tex. No run changes the original solver or the earlier report.
 
 GEODESIC STUDY
 Solver snapshot: kernels/geodesic_clarabel.py, unchanged from PUBLIC. The driver
@@ -85,9 +87,10 @@ the existing signed-diffusive-revision-20261026.zip reproduction package.
 They are not duplicated in this extension's evidence directory.
 
 BUILD
-  latexmk -pdf -interaction=nonstopmode -halt-on-error merged.tex
+  latexmk -pdf -interaction=nonstopmode -halt-on-error final.tex
 Run that command one directory above this file. Besides merged-evidence/figures/
 (four PDF figures), the document uses the two existing PDF figures under
   dr-ipm-evidence/figures/geodesic_colormaps.pdf
   dr-ipm-evidence/nonnegative-diffusivity/figures/nonnegative_diffusivity.pdf
-All other numerical figures are embedded in merged.tex.
+final.tex reads these six figures through the links in ../figures/. All other numerical figures are
+drawn from data in final.tex and in ../figures/.

@@ -7,7 +7,7 @@
    from the wide law to the narrow law, so the reversed pair is not in convex order.
 2. Interval bounds of E^+/E from the validate.py records, as in analyse_plot.py. For each solve, the record with the
    narrowest action enclosure is used, among the robust settings with and without Clarabel equilibration ('_noeq').
-Writes data/convex_order.json and data/convex_order_macros.tex (pasted in the preamble of merged.tex).
+Writes data/convex_order.json and data/convex_order_macros.tex (pasted in the preamble of final.tex).
 Run after the IPM solves and validations listed in README.txt.
 """
 from pathlib import Path

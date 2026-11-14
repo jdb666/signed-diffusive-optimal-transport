@@ -1,7 +1,7 @@
 """Figures 1 and 2 and LaTeX macros of signed-diffusive-overview.tex.
 
 Figure 1 (geodesic_maps.pdf) shows the density curves nu^j, j=0,8,...,64, of the IPM candidate of the peaked pair at
-M=255, N=64 (rows normalized to unit mass), and redraws panels (a) and (b) of fig:geocolormaps of merged.tex at a
+M=255, N=64 (rows normalized to unit mass), and redraws panels (a) and (b) of fig:geocolormaps of final.tex at a
 readable size: its midpoint weights q^j and the diffusivity
 kappa^j = m^j/(h q^j) with the least-action momentum of eq:geovalue. The curves kappa^j = 0 are the zero sets of the
 piecewise linear interpolant of kappa^j on the grid of nodes and cell midpoint times, with periodic closure; they are

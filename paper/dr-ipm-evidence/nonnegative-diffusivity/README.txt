@@ -48,7 +48,7 @@ Convex-order pair and reversed pair (Section A4.9, rows of tab:positive-cost):
 analyse_plot.py draws the four rows of the figure (diffuse pair signed, diffuse pair m>=0, convex-order pair signed,
 convex-order pair m>=0; density curves left, diffusivity map right, one color bar per row, the same scale for the two
 signed maps) and writes data/figure_macros.tex (DR-IPM agreement of the two convex-order solutions and their extreme
-diffusivities), whose macros are pasted in the preamble of merged.tex. It also asserts the statements of the text on
+diffusivities), whose macros are pasted in the preamble of final.tex. It also asserts the statements of the text on
 the signed convex-order diffusivities (negative exactly at the nodes farthest from (M-1)/(2M) in every cell, minimum in
 the first cell at x=0 and x=(M-1)/M).
 The convex-order pair has the Gaussian profiles of standard deviations .10 (nu^0) and .20 (nu^N), centred at
@@ -58,7 +58,7 @@ With Clarabel equilibration, the two M=127 positive solves stop at AlmostSolved;
 reach Solved. Both records are kept; convex_order.py uses the narrower interval enclosure of each solve.
 convex_order.py checks the convex order in exact rational arithmetic (equal means, call functions at every
 node) and writes data/convex_order.json and data/convex_order_macros.tex, whose macros are pasted in the
-preamble of merged.tex.
+preamble of final.tex.
 
 All parameter trials, including capped DR runs and the first AlmostSolved IPM
 attempt, remain in data/. The selected runs are recorded in comparison.json.

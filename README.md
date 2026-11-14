@@ -1,9 +1,9 @@
-# Signed diffusive optimal transport: geodesics and entropic evolution
+# Martingale and signed diffusive optimal transport: geodesics and gradient flows
 
 Aymeric Baradat, Jean-David Benamou, François-Xavier Vialard.
 
-The manuscript *Metric applications of signed diffusive transport distance: geodesics and entropic
-evolution* (26 October 2026), its numerical evidence, the two interactive notebooks and the solver
+The manuscript *Martingale and signed diffusive optimal transport: geodesics and gradient flows*
+(November 2026), its numerical evidence, the two interactive notebooks and the solver
 code. Everything needed to build the manuscript, run the notebooks and rerun the evidence scripts is
 in this directory.
 
@@ -11,9 +11,11 @@ in this directory.
 
 | path | content |
 |---|---|
-| `paper/merged.tex`, `paper/merged.pdf` | the manuscript |
-| `paper/dr-ipm-evidence/` | evidence of Part A (Douglas–Rachford and interior-point solvers): scripts, figures, data, verification records |
-| `paper/merged-evidence/` | evidence of Part C (time refinement of geodesics and of modified JKO flows) and the proof sources of Part B |
+| `paper/final.tex`, `paper/final.pdf` | the manuscript |
+| `paper/figures/` | links to the six figures of the evidence folders read by the manuscript, and two pgfplots data files |
+| `paper/audit-theory-2026-11-13.md` | the audit of the theorems and proofs of the manuscript (13 November 2026) |
+| `paper/dr-ipm-evidence/` | evidence of Part B (Douglas–Rachford and interior-point solvers): scripts, figures, data, verification records |
+| `paper/merged-evidence/` | evidence of Part C (time refinement of geodesics and of modified JKO flows) and the proof sources of Sections A1–A2 |
 | `paper/notes/` | the two companion implementation notes: DR geodesics (`dr_geodesics/`) and the conic JKO solver (`jko_clarabel/`) |
 | `paper/numerical_part_dr_ipm.*`, `paper/numerical_part_rewrite.*` | the earlier numerical reports: DR and IPM (65 pages); with Newton–Krylov (61 pages) |
 | `paper/PUBLIC` | a link to `code/`, used by the evidence scripts |
@@ -31,11 +33,12 @@ in this directory.
 
 ```bash
 cd paper
-latexmk -pdf -interaction=nonstopmode merged.tex
+latexmk -pdf -interaction=nonstopmode final.tex
 ```
 
 pdfLaTeX with standard packages; the bibliography is in the source. The manuscript reads six figures
-from the two evidence folders; all other plots are drawn by pgfplots from coordinates in the source.
+from the two evidence folders, through the links in `paper/figures/`; all other plots are drawn by pgfplots from coordinates in the source and in the two data files of
+`paper/figures/`.
 
 ## Run the notebooks
 

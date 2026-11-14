@@ -77,7 +77,7 @@ print(info["path"], info["frames"])
 - Gaps are floating-point duality gaps, not interval certificates, except the optional 133-bit
   interval bounds of IPM JKO steps.
 
-The appendix *Interactive notebooks and implementation algorithms* of `../paper/merged.tex` gives the
+The appendix *Interactive notebooks and implementation algorithms* of `../paper/final.tex` gives the
 algorithms, the parameters, the stopping tests, the floors, the repairs, the dual checks and the
 fallback rules.
 

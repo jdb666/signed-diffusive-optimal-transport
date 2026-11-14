@@ -1562,3 +1562,184 @@ the change, author's decision): the Introduction repeats the extended abstract a
 says "diffusion coefficient" once. Side observation of the checker: the certified lists at the end of Part A and in
 the conclusions omit tab:geo-time-validation and sec:merged-refinement. The overview file itself is unchanged, so it
 now differs from the extended abstract by these corrections.
+Same day, at the author's request: the table of contents now follows the title, keywords and MSC (PDF pages 1–4); the
+extended abstract (pages 5–9, line numbering starts at 1) and the Introduction (page 10) follow it, then Part A.
+Overleaf (project 6a68c6cafacffc1bad816abb, `numerical part/merged.tex`) updated the same day through the signed-in
+browser: the old abstract region was checked against the e911ec6 text by length and checksum before replacement; the
+four overview macros are inlined; `\graphicspath` gained `{numerical part/overview/}{overview/}` and the two figures are
+included by bare file name. Online build: 135 pages, 0 errors, 0 warnings. The uploaded `numerical part/merged.pdf` on
+Overleaf was not replaced.
+
+### 11–12 November 2026 — final.tex: co-author version, Figure 14 changes integrated
+
+`paper/final.tex` is a copy of the Overleaf file `numerical part fx/merged.tex` (project 6a68c6cafacffc1bad816abb),
+downloaded on 11 November; the co-author's version adds martingale sections to Part A. Into it were ported the
+uncommitted 7 November changes of `merged.tex` for Figure 14 (`fig:positive-diffusivity`, Figure 12 in final.pdf):
+the signed convex-order row of `tab:positive-agreement`, its four macros, the new paragraph on the signed
+diffusivities of the convex-order pair, and the four-row caption. The macro block equals the generator output
+`data/figure_macros.tex`; merged.tex still has the stale value `\OrderConvexSignedKappaMin` = -0.051 (generator:
+-0.0510). The table-of-contents move of merged.tex was not ported. A review (3 reviewers, verifiers; the critic did not
+run because of the usage limit) confirmed 14 of 15 findings; the corrections applied to final.tex are: unit-mass and
+minimizer hypotheses of the sign argument (opening of the paragraph), the sign pattern as a formula, the error of kappa
+stated as in `app:algorithm-positive`, IPM settings in the table caption, stopping tolerances in the figure caption,
+"three other solutions", the link sentence on the real line; figure width .98\textwidth (float height). merged.tex
+has the same wording problems and is unchanged. `paper/figures/` (untracked) holds links to the local figure PDFs
+and copies of the two entropic plot sources, so that final.tex builds in paper/ (172 pages, no errors or warnings).
+On Overleaf, final.tex resolves `nonnegative_diffusivity.pdf` in `numerical part/figures/` first; the four-row file
+is not uploaded there. 12 November: the abstract of final.tex is replaced by an unnumbered section "Extended abstract". A first version
+(dense, notation from the body) was rejected by the author: "too complex, too many math notations defined later; look at
+../overview; think of it as advertising, like Oberwolfach reports". The second version follows the overview
+(paper/overview/signed-diffusive-overview.tex): sections Diffusivity of either sign, Discretization, Main results, Computation
+and certification, Numerical observations, Open questions; three displayed formulas; every symbol defined on the spot; no
+\eqref into the body, only \cref pointers; no figure or table; about 2.9 pages (final.pdf pages 1-4). It adds to the overview
+the joint space-time theorem (A1.6), the martingale results and the solver-dual check. The 0.52/M sign-transition count is in
+final.tex (caption of fig:geocolormaps); an earlier note that it was absent was wrong. Line numbering starts at the extended
+abstract; the Introduction no longer resets it. Review: one rule-by-rule self-review pass; no subagent review.
+
+12 November, later edits of final.tex:
+- Extended abstract: lines 43, 51 and 127/128 were clarified at the author's request (modified JKO step, the two martingale
+  discretizations, martingale result). The Numerical observations now include the near-vacuum geodesics (sign changes
+  within 0.52/M of density minima) and the decrease of the density minimum along the modified JKO scheme (dip time
+  proportional to delta^(2/r)).
+- AI declaration: "OpenAI Codex and Anthropic Claude".
+- Proximal solvers. The author asked why the paper had two methods ("historical"/"unchecked" and "checked" kernels) and
+  chose this structure:
+  - The text presents one solver per problem, the one that produced the reported runs: Algorithm I.3 (18 Newton
+    iterations on the cubic c(q)=(q+b)^2 g_0(q); zero outputs come from the clipping) and Algorithm I.10 (Newton in
+    log q with the step test |g/g'|<1e-13, at most 100 iterations).
+  - The residual-checked solvers (Algorithms I.4 and I.11) are a validation, in Remark B4.1 next to Table 7. They are
+    used for Tables 7, 19 and 40 and are the notebook default.
+  - The words "unchecked", "checked kernel", "archived" and "legacy" no longer describe methods. The file name
+    historical_fine_comparison.json stays.
+- On the author's request "remove all components that are there only because they were tested and replaced", these
+  were removed:
+  - the remark on the two companion notes in paper/notes/;
+  - the caption list of six tested (beta,b) pairs of tab:positive-agreement, and its replacement clause, which a
+    verifier found misleading because the runs had different iteration caps;
+  - the note on saved runs that are not used, after Algorithm I.17;
+  - the phrases "all eigenvalues are retained", which only answered an earlier eigenvalue cutoff.
+- Kept on purpose: the rounded symbol L_round and its table (the certificates are for it), tab:reporteddual, the
+  parameter studies, and the reports of rejected rescaled runs.
+- Review: one reviewer and one verifier subagent. All 22 findings were confirmed; the corrections are applied.
+- Code (author's choice 1, same day): the drivers of the reported DR runs default again to the solvers of the paper.
+  - The DR modules have an option prox_solver:
+    - LiftedDouglasRachford and ScaledDouglasRachford: "checked" (Algorithm I.4, default) or "newton18" (I.3);
+    - JKOStepDR: "checked" (I.11, default) or "newton_step" (I.10);
+    - flow_drs defaults to "newton_step".
+  - The notebooks keep the residual-checked solvers.
+  - Methods renamed: _perspective_prox_legacy -> _perspective_prox_newton18, prox_legacy -> prox_newton_step; the
+    residual-checked bodies are _perspective_prox_checked and prox_checked; _perspective_prox and prox dispatch.
+  - Drivers:
+    - --prox-solver in run_geodesic_references.py (default newton18), jko_timing.py and jko_chain_check.py (default
+      newton_step), and --prox-solver=NAME in run_drs_refine.py;
+    - with a non-default solver, the output files of run_geodesic_references.py and run_drs_refine.py get a
+      suffix, and the rows of jko_timing.py and jko_chain_check.py record the solver;
+    - run_beta_sweep.py and nonnegative-diffusivity/experiment.py use newton18.
+  - The frozen copy in revision-20261026/kernels/ is unchanged; its records use the key "legacy".
+  - Test (scratchpad test_solver_choice.py, old code of HEAD against new code, small grids): all 14 arrays are
+    bit-identical, for the default paths and for newton18/newton_step against the old kernels.
+  - Not in the repository: the producers of the b-sweep arrays (bsweep_DIFFUSIVE_*_b1.npz) and of
+    historical_fine_comparison.json.
+- revision-20261026/README.txt still uses "legacy", "historical" and "mock review".
+- Build: 175 pages, 0 errors, 0 undefined references, 0 overfull boxes.
+
+### 13 November 2026 — final.tex: line 92, review rule, reference MSS26
+
+- Extended abstract, PDF line 92: "unit proximal scale" meant b = gamma dx/(h beta) = 1, defined only in Section B2.
+  The passage now states Proposition prop:constant in words: an exact formula for the convergence factor of the
+  linearization at one value of the proximal parameter, a lower bound at every value, and a lower bound that tends to
+  one under grid refinement at fixed DR parameters. It cites app:spectrum, because the limit is in the unlabeled remark
+  after the proposition. The next sentence now names the linearization at the minimizer of the entropic step.
+  Not changed: the Introduction (source line 496) still says "gives its exact convergence factor on the uniform
+  geodesic" without the condition b = 1.
+- Review rule (author's request): a separate review of changed passages, by a reviewer subagent and a verifier
+  subagent, is now optional and runs only on request (~/.codex/AGENTS.md and AGENTS.md of this repository). By default
+  only the check of each passage against the rules is done.
+- New reference MSS26: D. Matthes, G. Savare, A. Schlichting, arXiv:2608.16792 (17 August 2026). It constructs a
+  contraction semigroup (Hellinger distance) for DLSS in the variable u = sqrt(rho), on bounded convex domains with
+  Neumann conditions, for every nonnegative integrable initial density, with a weak formulation that allows vacuum
+  (their Theorem 4.14). It contains no numerical study. It is cited in the remark "Role of the positivity floor" of
+  Part A2, with the open question whether the limits of the modified JKO scheme satisfy the periodic analogue of their
+  conditions without (P), and in the remark "Related variational formulations" of Section B1 (their Euler step is a
+  variational inequality, the entropic step is a convex minimization).
+- Open, not started: Fischer's uniqueness theorem (CPDE 38 (2013), periodic conditions, d <= 3, class rho^{1/2},
+  rho^{1/4} in L^2_loc(H^2)) may supply the uniqueness hypothesis of jko:thm:main for DLSS under (P). This requires
+  showing that the limit lies in Fischer's class; (P) and the energy inequality give the Hessian of log rho in L^2, and
+  an upper bound on rho or a bound on the Fisher information seems needed. Fischer is not cited; check the paper first.
+- Build: 176 pages, 0 errors, 0 undefined references, 0 overfull boxes; the front matter ends on page 4.
+- Title of final.tex (author's choice): "Martingale and signed diffusive optimal transport: geodesics and gradient flows"
+  (\title and pdftitle). merged.tex and the README files keep the old title.
+- Co-author changes integrated (13 November). The Overleaf file `numerical part fx/merged.tex` was downloaded again
+  (doc 6af2c928760c87a4427c0a07). Compared with the 11 November download, it changes four places, merged into final.tex
+  by a three-way merge (base: the 11 November download), with no conflict:
+  - Part A1, subsection "Convergence of the coupling scheme for the geodesic problem": a new paragraph on the
+    Dambis-Dubins-Schwarz time change, the strategy of the proof of the sharp upper bound;
+  - Appendix L.8, proof of Theorem A4.6 (mart:c:thm:sharp-upper-bound): rewritten, cites [MR16, Theorem 1.1];
+  - Appendix L.13, proof of Proposition A5.4 (mart:prop:pointwise): rewritten (two-atom minimizer K_{a,b}, extreme point,
+    cites Pin12);
+  - new reference MR16 (Marinelli, Roeckner, Expo. Math. 34 (2016)), last in the list.
+  The co-author's text is unchanged. Overleaf still has the old title and none of the final.tex changes of 11-13 November.
+- Build: 175 pages, 0 errors, 0 undefined references, 0 overfull boxes.
+- Audit of the theory (author's request, 13 November): Part A with Appendices J, K, L; Part B propositions with
+  Appendices A-G; claims of the extended abstract, Introduction and Conclusions. Seven reviewer subagents; every
+  finding checked against the source. Report: `paper/audit-theory-2026-11-13.md`. final.tex not modified.
+  - Major: the rate of prop:lfp for T_inf != 0 cites LFP17 Theorem 5.6(i), whose general statement fails
+    (counterexample G=0, J=y^2/2+x^4+(x^2+y)_+^3: the projected error decays like 1/k^2, checked numerically);
+    the case T_inf=0 (prop:constant, bounds under eq:constrained-hessian) is unaffected. A problem-specific repair
+    is sketched in the report.
+  - Major: the extended abstract (line 296) claims certified optimization errors for trajectories; the
+    certificates are per step.
+  - The two proofs rewritten by the co-author on 13 November: A4.6 correct ([MR16, Thm 1.1] applies); A5.4
+    correct but the identity f**(0) = inf over centered laws is unproved (three-line fix in the report).
+  - Main-text description of the entropic certificate (lines 2919-2921) uses D_tau and eq:gap (mass one); the
+    computation uses D_{tau,varsigma} of app:mass.
+- Corrections of the audit applied (author's request "apply all corrections in the simplest possible way",
+  13 November). Seven agents edited private copies of final.tex in disjoint line ranges; the copies were merged
+  by three-way merge without conflict. Previous version: `paper/final-avant-audit.tex`.
+  - M1: the LFP17 rate is used only for T_inf = 0; for T_inf != 0, prop:lfp and the text claim no rate (no repair
+    proof written). M2 and the summary-text items: applied. C1-C6 (certificate with D_{tau,varsigma}): applied.
+  - Proof of A5.4: the identity f**(0) = inf over centered laws is now proved; proof of A4.6: the paragraph before it
+    now describes the actual proof; stopping times renamed S_k.
+  - Not applied: the Section 10 strengthenings; the unreferenced lemma mart:g:thm:sharp-triangle (co-author's, left
+    for the author); a finite-horizon variant of (P); some symbol collisions across different proofs (listed in the
+    report to the author: w, e_k, r of (G2), K, mu-bar, d, a, C, B, sigma in the BDG lemma, R_t versus R, the residual
+    r_l, eta in geo:lem:joint-grid-liminf). Lines 4256, 7115, 7718 still write J_tau - D_tau for floating-point screens.
+  - New symbols: hat c_T, hat tau_T (floor on [0,T+1]); \mathsf K, \mathsf J (JKO appendix); \mathsf k_eps, \mathsf a_j,
+    eps_M, P_M^*, k', k_0, upsilon (geodesic appendix); G^+_{[0,T]} (continuous martingale value), S_k, \widehat R,
+    \underline s, Omega_N, zeta (martingale appendix); L_0, \mathcal B, C'_tau (A5); varrho_i, \mathcal F, d_\partial
+    (DR); \mathsf s (positive dual).
+  - Build: 177 pages, 0 errors, 0 undefined references, 0 overfull boxes.
+- Section 10 of the audit report applied (author's request, 14 November); the previous version is in the scratchpad only
+  (final-avant-audit.tex is the version before all audit corrections).
+  - Deleted the unreferenced lemma mart:g:thm:sharp-triangle and its subsection "A fourth-moment triangle inequality"
+    (labels mart:g:eq:m4-sharp-triangle, mart:g:eq:m4-relaxed had no reference either).
+  - eq:rate and prop:constant now hold for every M >= 3 with K = floor(M/2): app:spectrum treats each Fourier index
+    separately; for even M the index -M/2 corresponds to the real eigenvector ((-1)^i) of L, eigenvalue -pi^2 M^2.
+    Check: full matrix T for M = 4, 6, 8, 10, N = 2..5, six beta, b = 1, 0.3, 3 (288 cases): spr(T) equals
+    max{1/2, 1 - sigma^2_{M/2,1}} at b = 1 to 2e-14; the general-b bound and the 2/3 bound hold in every case
+    (scratchpad evenM/check.py). "Odd" removed in the extended abstract, the Introduction and the numerical conclusions.
+    Unchanged: the odd-M circulant formula of app:geointerval and the odd-M input of the geodesic IPM algorithm.
+  - app:lfp: for a positive geodesic, eq:constrained-hessian holds iff the minimizing density path is unique (proof in
+    the text: kernel directions are flat rays, J is affine along them by 1-homogeneity; conversely strict local minimum
+    and convexity). The open question is now stated as open uniqueness; the remark after prop:geodesic-existence
+    points to it.
+  - mart:rem:static-proxy: the identity liminf c^pi = c-bar_BB asked in [HT19, Section 6] (checked in arXiv:1707.01493v2,
+    phrased there as a possible statement, for c as in their Theorem 3.1; |z|^4 satisfies it with p = 2) fails for the
+    cost |y-x|^4 in dimension one: uniform partitions give 3 fB_N -> MB^2_1, while c-bar(a) = 3a^2 gives 3 MB^2_1;
+    example MB^2_1(delta_0, N(0,1)) = 1. The paragraph opening Section A3 says so.
+  - Build: 176 pages, 0 errors, 0 undefined references, 0 overfull boxes.
+
+### 14 November 2026 — final.tex is the manuscript; merged files removed
+
+At the author's request ("remove all merged files; we just keep final and update just the GitHub"):
+- Removed from paper/: merged.tex, merged.pdf, merged-avant-relecture.tex/.pdf, merged-diff.pdf (tracked; last
+  versions in commit 05dff73, which also records the uncommitted 7 November changes of merged.tex), and the untracked
+  merged-diff.tex and build files. paper/merged-evidence/ is kept: final.tex cites it and reads four figures from it
+  through paper/figures/.
+- final-avant-audit.tex removed; its content is paper/final.tex in commit 772366a, the version to which the line
+  numbers of the audit report refer.
+- READMEs, AGENTS.md, notebooks/README.md, the evidence READMEs and two script comments now point to final.tex. The
+  dated records (this file, the review of 30-31 October, merged-evidence/sources and MANIFEST.json) keep merged.tex.
+- GitHub (origin/main) updated with commits 05dff73 (Figure 14 evidence, last merged.tex), ef258c4 (proximal-solver
+  choice of the DR drivers, 12 November), 772366a (final.tex before the audit, paper/figures/), cc20ccc (audit and
+  corrections) and the commit of this cleanup. Overleaf is not updated.
